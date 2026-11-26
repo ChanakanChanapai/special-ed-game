@@ -1,0 +1,63 @@
+[
+  {
+    "key": "tts",
+    "label": "พากย์เสียงทุกข้อความ (Text-to-Speech)",
+    "description": "อ่านออกเสียงคําสั่ง คําถาม และตัวเลือกทุกจุดด้วยเสียงสังเคราะห์ภาษาไทยที่ชัดเจน",
+    "autoCategories": ["visual", "intellectual", "autism", "behavioral", "ld"]
+  },
+  {
+    "key": "highContrastLargeFont",
+    "label": "โหมดคอนทราสต์สูง + ปรับขนาดตัวอักษร",
+    "description": "ใช้คู่สีตัดกันตามมาตรฐาน WCAG AAA และสามารถขยายขนาดตัวอักษรได้ตามต้องการ",
+    "autoCategories": ["visual", "autism", "ld"]
+  },
+  {
+    "key": "subtitlesVisualFirst",
+    "label": "คําบรรยายทุกเสียง + สื่อสารด้วยภาพเป็นหลัก (Visual-first)",
+    "description": "แปลงสัญญาณเสียงทั้งหมดเป็นข้อความ แสงกะพริบ หรือภาพแอนิเมชันนําทาง",
+    "autoCategories": ["hearing"]
+  },
+  {
+    "key": "singleSwitchScanning",
+    "label": "รองรับสวิตช์เดี่ยว (Single Switch Scanning) และควบคุมด้วยคีย์บอร์ด",
+    "description": "วนไฮไลต์ตัวเลือกทีละตัวอัตโนมัติ กด Spacebar หรือแตะหน้าจอเพื่อยืนยันคําตอบ",
+    "autoCategories": ["physical"]
+  },
+  {
+    "key": "fewChoicesStart2",
+    "label": "ตัวเลือกน้อย (เริ่มที่ 2 ตัวเลือก)",
+    "description": "เริ่มต้นด้วย 2 ตัวเลือก (เช่น ใช่/ไม่ใช่) แล้วค่อยเพิ่มเมื่อผู้เรียนทําได้ต่อเนื่อง",
+    "autoCategories": ["intellectual", "autism"]
+  },
+  {
+    "key": "instantFeedbackReward",
+    "label": "ฟีดแบ็กทันที + ดาว/รางวัล + ภาพฉลอง",
+    "description": "เสริมแรงเชิงบวกเมื่อทําสําเร็จ แสดงดาวและคําชมอย่างชัดเจนเพื่อสร้างกําลังใจ",
+    "autoCategories": ["visual", "hearing", "physical", "behavioral", "intellectual", "autism", "ld"]
+  },
+  {
+    "key": "visualSchedule",
+    "label": "ตารางภาพขั้นตอนของด่าน (Visual Schedule)",
+    "description": "แสดงแถบไทม์ไลน์ภาพให้เห็นชัดเจนว่าผ่านไปกี่ข้อและเหลืออีกกี่ข้อจะเสร็จ",
+    "autoCategories": ["hearing", "intellectual", "autism"]
+  },
+  {
+    "key": "sensoryReductionMode",
+    "label": "โหมดลดสิ่งเร้า (ลดสีฉูดฉาด ลดแอนิเมชัน ลดเสียงพื้นหลัง)",
+    "description": "ใช้โทนสีพาสเทลอ่อนสบายตา ตัดแสงแฟลช/เอฟเฟกต์หมุนวน และลดเสียงรบกวน",
+    "autoCategories": ["autism", "behavioral", "ld"]
+  },
+  {
+    "key": "friendlyFixedCharacter",
+    "label": "ตัวละครคงที่ สีหน้าชัด ท่าทางเป็นมิตร ไม่ข่มขู่",
+    "description": "ใช้น้องตะวันหรือน้องฟ้าใสเป็นเพื่อนร่วมทางตลอดเกม ไม่มีการทําหน้าดุเมื่อตอบผิด",
+    "autoCategories": ["intellectual", "autism"]
+  },
+  {
+    "key": "dyslexiaFriendlyFont",
+    "label": "ฟอนต์อ่านง่าย ระยะบรรทัดกว้าง ไม่ใช้ตัวเอียง/ขีดเส้นใต้",
+    "description": "จัดระยะห่างระหว่างตัวอักษรและบรรทัดให้โปร่งตา หลีกเลี่ยงตัวหนังสือเอียงซับซ้อน",
+    "autoCategories": ["ld"]
+  }
+]
+

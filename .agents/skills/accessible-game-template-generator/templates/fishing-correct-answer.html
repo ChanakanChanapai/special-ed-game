@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="th" data-profile="autism">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hook & Catch: Matching Fish - เกมการศึกษาตกปลาคำตอบ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Universal Accessible Choice & Auto-Fit Text Engine -->
+    <link rel="stylesheet" href="shared-ui.css">
+    <script src="fit-text.js"></script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .bubble-glow {
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.6);
+        }
+
+        .pulse-soft {
+            animation: pulseSoft 2.5s infinite ease-in-out;
+        }
+
+        @keyframes pulseSoft {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.03);
+            }
+        }
+
+        .float-gentle {
+            animation: floatGentle 4s infinite ease-in-out;
+        }
+
+        @keyframes floatGentle {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-sky-50 text-slate-800 h-screen w-screen overflow-hidden flex flex-col justify-between">
+
+    <!-- INITIAL HELP & ACCESSIBILITY GUIDE MODAL (SHOWN BEFORE GAME START) -->
+    <div id="guideModal"
+        class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6">
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl border-4 border-[#4A3525] animate-pop my-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <!-- Left Column: Title & Mascot & CTA -->
+                <div class="flex flex-col items-center text-center p-2">
+                    <span class="text-6xl mb-2 animate-bounce-gentle">🎣</span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-sky-700 mb-1">คู่มือการเล่น: Hook & Catch</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 font-semibold mb-3">เกมตกปลาเลือกคำตอบ</p>
+
+                    <!-- Autism suitability banner -->
+                    <div class="bg-gradient-to-r from-amber-50 to-amber-100 border-2 border-amber-300 rounded-2xl p-3.5 mb-4 text-left w-full shadow-xs">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xl">🌟</span>
+                            <span class="font-extrabold text-amber-900 text-xs sm:text-sm">เหมาะกับผู้มีความบกพร่องด้านออทิสติก</span>
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-amber-800 leading-relaxed">
+                            สภาพแวดล้อมคาดเดาได้ (Predictable) ไร้เสียงตกใจหรือแสงกะพริบฉับพลัน ปลาว่ายช้าเป็นระเบียบ และเสริมแรงเชิงบวก 100% ไม่มีหักคะแนน
+                        </p>
+                    </div>
+
+                    <button onclick="startGameFromGuide()"
+                        class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 active:scale-95 text-white font-extrabold text-base sm:text-lg py-3.5 px-6 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🚀 เริ่มเล่นเกมตกปลาเลย!</span>
+                    </button>
+                </div>
+
+                <!-- Right Column: How to play steps -->
+                <div class="bg-sky-50 rounded-2xl p-4 sm:p-5 border-2 border-sky-100 flex flex-col justify-between space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-extrabold text-sm text-sky-800 uppercase tracking-wider flex items-center gap-2">
+                            📖 วิธีเล่นง่ายๆ 3 ขั้นตอน
+                        </h2>
+                        <button onclick="readGuideAudio()"
+                            class="bg-white hover:bg-sky-100 text-sky-700 font-bold px-2.5 py-1 rounded-xl text-xs flex items-center gap-1 transition shadow-xs cursor-pointer">
+                            🔊 ฟังเสียง
+                        </button>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div class="flex items-start gap-3 bg-white p-3 rounded-xl border border-sky-100 shadow-xs">
+                            <span class="text-2xl shrink-0">🐟</span>
+                            <div>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800">อ่านโจทย์ด้านบน</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">แล้วแตะปลาที่มีภาพหรือคำตอบที่ถูกต้องเพื่อเหวี่ยงเบ็ดจับปลาเข้าตะกร้า</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 bg-white p-3 rounded-xl border border-emerald-100 shadow-xs">
+                            <span class="text-2xl shrink-0">🛡️</span>
+                            <div>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800">ไร้ความกดดัน</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">ไม่มีเวลาจำกัด หากตอบผิดปลาแค่ส่ายหัวเบาๆ ให้ลองใหม่ได้ทันที</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 bg-white p-3 rounded-xl border border-purple-100 shadow-xs">
+                            <span class="text-2xl shrink-0">🎮</span>
+                            <div>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800">ควบคุมง่าย</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">รองรับการแตะหน้าจอ หรือกดแป้นตัวเลข 1, 2, 3, 4 บนคีย์บอร์ด</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN GAME CONTAINER -->
+    <div id="gameContainer" class="flex-1 flex flex-col justify-between relative overflow-hidden hidden">
+        <!-- TOP HUD -->
+        <header
+            class="bg-white/90 backdrop-blur-md shadow-md px-4 py-3 flex items-center justify-between z-20 border-b border-sky-100">
+            <div class="flex items-center gap-3">
+                <div
+                    class="bg-[#4A3525] text-white font-extrabold px-3 py-1.5 rounded-xl shadow-inner text-sm sm:text-base">
+                    🏆 คะแนน: <span id="scoreDisplay">0</span>
+                </div>
+                <div
+                    class="flex items-center gap-1.5 bg-amber-100 text-amber-800 font-bold px-3 py-1.5 rounded-xl text-sm">
+                    <span>🐟 ตะกร้าปลา:</span>
+                    <span id="basketCount">0</span>/6
+                </div>
+            </div>
+
+            <!-- Progress Bar / Fish Basket -->
+            <div
+                class="hidden md:flex flex-1 max-w-xs mx-4 items-center bg-slate-200 rounded-full h-4 overflow-hidden shadow-inner">
+                <div id="progressBar"
+                    class="bg-gradient-to-r from-emerald-400 to-teal-500 h-full w-0 transition-all duration-500"></div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="toggleFreezeFish()" id="freezeBtn"
+                    class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold px-3 py-1.5 rounded-xl shadow text-xs sm:text-sm flex items-center gap-1 transition">
+                    ⏸ <span id="freezeBtnText">หยุดปลา</span>
+                </button>
+                <button onclick="openTeacherModal()"
+                    class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm transition">
+                    ⚙️ โหมดครู
+                </button>
+                <button onclick="openHelpModal()"
+                    class="bg-[#70A9D4] hover:bg-[#4A3525] text-white font-extrabold w-9 h-9 rounded-xl shadow flex items-center justify-center text-base transition">
+                    ?
+                </button>
+            </div>
+        </header>
+
+        <!-- QUESTION BANNER AREA -->
+        <section
+            class="bg-white/85 backdrop-blur shadow-xs px-3 py-2 z-20 flex flex-col items-center border-b border-sky-100">
+            <div class="flex items-center gap-2 mb-1">
+                <span id="subjectBadge"
+                    class="bg-sky-100 text-sky-800 text-xs font-extrabold px-2.5 py-0.5 rounded-full">ทักษะชีวิต</span>
+                <span id="gradeBadge"
+                    class="bg-slate-100 text-slate-600 text-[11px] font-semibold px-2 py-0.5 rounded-full">ประถมต้น</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <h2 id="questionText" class="font-extrabold text-slate-800 text-center leading-snug"
+                    style="font-size: clamp(15px, 2.4vw, 24px);">กำลังโหลดโจทย์...</h2>
+                <button onclick="repeatQuestionAudio()"
+                    class="bg-sky-100 hover:bg-sky-200 text-sky-700 p-1.5 rounded-xl text-xs transition"
+                    title="ฟังโจทย์ซ้ำ">
+                    🔊
+                </button>
+            </div>
+        </section>
+
+        <!-- CANVAS GAMEPLAY AREA (SIDE VIEW OCEAN & CAT FISHERMAN) -->
+        <main class="flex-1 relative overflow-hidden bg-gradient-to-b from-sky-200 via-sky-300 to-sky-600">
+            <canvas id="gameCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+
+            <!-- FEEDBACK BANNER OVERLAY -->
+            <div id="feedbackBanner"
+                class="absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white/95 backdrop-blur shadow-2xl border-4 border-emerald-400 rounded-3xl p-6 text-center z-30 hidden transition-all duration-300 scale-90">
+                <div id="feedbackIcon" class="text-5xl mb-2">🎉</div>
+                <h3 id="feedbackTitle" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mb-1">ถูกต้อง!</h3>
+                <p id="feedbackDesc" class="text-slate-600 text-sm sm:text-base font-semibold">เก่งมากครับ
+                    ปลาเข้าตะกร้าแล้ว</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- TEACHER / PARENT SETTINGS MODAL -->
+    <div id="teacherModal"
+        class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-md flex items-center justify-center p-4 hidden">
+        <div
+            class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border-4 border-slate-300 flex flex-col max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-2xl font-extrabold text-slate-800">⚙️ โหมดครู / ผู้ปกครอง</h2>
+                <button onclick="closeTeacherModal()"
+                    class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+            </div>
+
+            <div class="space-y-4 text-slate-700 text-sm mb-6">
+                <div>
+                    <label class="font-bold block mb-1">เลือกชุดวิชาและทักษะ:</label>
+                    <select id="subjectSelect"
+                        class="w-full border-2 border-slate-200 rounded-xl p-3 font-semibold bg-slate-50">
+                        <option value="life">ทักษะชีวิต (Life Skills)</option>
+                        <option value="science">วิทยาศาสตร์ทั่วไป (General Science)</option>
+                        <option value="biology">ชีววิทยาศาสตร์ (Biology & Life Science)</option>
+                        <option value="math">คณิตศาสตร์ประถม (Math)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold block mb-1">ความเร็วปลา:</label>
+                    <select id="speedSelect"
+                        class="w-full border-2 border-slate-200 rounded-xl p-3 font-semibold bg-slate-50">
+                        <option value="0">ปลาลอยนิ่ง (ไม่ว่ายเลย - เหมาะสำหรับผู้เริ่มต้น)</option>
+                        <option value="0.12" selected>ช้ามากๆๆ (ค่าเริ่มต้น - สบายตา อ่านง่ายสุดๆ)</option>
+                        <option value="0.3">ช้ามาก (ฝึกสมาธิ)</option>
+                        <option value="0.6">ปานกลาง</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="applyTeacherSettings()"
+                    class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-extrabold py-3 rounded-2xl shadow transition">
+                    บันทึกและเริ่มใหม่
+                </button>
+                <button onclick="closeTeacherModal()"
+                    class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-5 py-3 rounded-2xl transition">
+                    ปิด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUDIO & GAME LOGIC SCRIPT -->
+    <script>
+        /* --- QUESTION BANKS (JSON) WITH SCIENCE, BIOLOGY, & LIFE SKILLS --- */
+        const questionBanks = {
+            life: [
+                {
+                    id: 1, subject: "วิทยาศาสตร์", grade: "ป.2",
+                    question: "สัตว์ชนิดใดอาศัยอยู่ในน้ำและหายใจด้วยเหงือก?",
+                    choices: [
+                        { label: "ปลา", icon: "🐟" },
+                        { label: "นก", icon: "🐦" },
+                        { label: "ลิง", icon: "🐒" }
+                    ],
+                    correctIndex: 0,
+                    explanation: "ปลาเป็นสัตว์น้ำที่ใช้เหงือกในการหายใจจ้า"
+                },
+                {
+                    id: 2, subject: "วิทยาศาสตร์", grade: "ป.2",
+                    question: "สัตว์ชนิดใดมีปีกและบินได้บนท้องฟ้า?",
+                    choices: [
+                        { label: "เต่า", icon: "🐢" },
+                        { label: "นก", icon: "🐦" },
+                        { label: "กบ", icon: "🐸" }
+                    ],
+                    correctIndex: 1,
+                    explanation: "นกมีปีกช่วยในการบินร่อนบนท้องฟ้าจ้า"
+                },
+                {
+                    id: 3, subject: "วิทยาศาสตร์", grade: "ป.2",
+                    question: "สัตว์บกชนิดใดมีคอยาวที่สุดในโลก?",
+                    choices: [
+                        { label: "ยีราฟ", icon: "🦒" },
+                        { label: "ช้าง", icon: "🐘" },
+                        { label: "สุนัข", icon: "🐶" }
+                    ],
+                    correctIndex: 0,
+                    explanation: "ยีราฟมีคอยาวเพื่อกินใบไม้บนต้นไม้สูงจ้า"
+                },
+                {
+                    id: 4, subject: "วิทยาศาสตร์", grade: "ป.2",
+                    question: "สัตว์เลื้อยคลานชนิดใดมีกระดองแข็งปกป้องร่างกาย?",
+                    choices: [
+                        { label: "กระต่าย", icon: "🐰" },
+                        { label: "ม้า", icon: "🐴" },
+                        { label: "เต่า", icon: "🐢" }
+                    ],
+                    correctIndex: 2,
+                    explanation: "เต่ามีกระดองแข็งป้องกันศัตรูจ้า"
+                },
+                {
+                    id: 5, subject: "วิทยาศาสตร์", grade: "ป.2",
+                    question: "สัตว์ชนิดใดกระโดดได้ไกลและมีกระเป๋าหน้าท้อง?",
+                    choices: [
+                        { label: "จิงโจ้", icon: "🦘" },
+                        { label: "แมว", icon: "🐱" },
+                        { label: "เป็ด", icon: "🦆" }
+                    ],
+                    correctIndex: 0,
+                    explanation: "จิงโจ้มีขาหลังแข็งแรงใช้กระโดดและมีกระเป๋าหน้าท้องเลี้ยงลูกจ้า"
+                }
+            ]
+        };
+
+        /* --- GAME STATE VARIABLES --- */
+        let gameState = {
+            subjectKey: "life",
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            basketCount: 0,
+            fishSpeed: 0.12, // Default extremely slow
+            isFrozen: false,
+            animating: false,
+            hookProgress: 0,
+            targetFish: null
+        };
+
+        let canvas, ctx;
+        let fishes = [];
+        let animationFrameId;
+
+        function ensureCanvas() {
+            if (!canvas) {
+                canvas = document.getElementById("gameCanvas");
+                if (canvas) {
+                    ctx = canvas.getContext("2d");
+                    resizeCanvas();
+                    canvas.removeEventListener("click", handleCanvasClick);
+                    canvas.removeEventListener("pointerdown", handleCanvasClick);
+                    canvas.removeEventListener("mousemove", handleCanvasHover);
+                    canvas.addEventListener("click", handleCanvasClick);
+                    canvas.addEventListener("pointerdown", handleCanvasClick);
+                    canvas.addEventListener("mousemove", handleCanvasHover);
+                }
+            }
+        }
+
+        window.onload = function () {
+            ensureCanvas();
+            window.addEventListener("resize", () => {
+                resizeCanvas();
+            });
+        };
+
+        function resizeCanvas() {
+            if (!canvas) canvas = document.getElementById("gameCanvas");
+            if (!canvas) return;
+            const parent = canvas.parentElement;
+            canvas.width = (parent && parent.clientWidth > 50) ? parent.clientWidth : (window.innerWidth || 800);
+            canvas.height = (parent && parent.clientHeight > 50) ? parent.clientHeight : (window.innerHeight ? window.innerHeight - 70 : 600);
+        }
+
+        /* --- MODAL & GUIDE CONTROLS --- */
+        function openHelpModal() {
+            document.getElementById("guideModal").classList.remove("hidden");
+        }
+
+        function startGameFromGuide() {
+            document.getElementById("guideModal").classList.add("hidden");
+            document.getElementById("gameContainer").classList.remove("hidden");
+            // Ensure canvas gets actual dimensions after container is shown
+            setTimeout(() => {
+                ensureCanvas();
+                resizeCanvas();
+                initGame();
+            }, 20);
+        }
+
+        function readGuideAudio() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                let utterance = new SpeechSynthesisUtterance("ยินดีต้อนรับสู่เกมตกปลาคำตอบ เกมนี้ออกแบบมาเพื่อช่วยให้นักเรียนฝึกฝนทักษะอย่างมีความสุข ไม่มีเวลาจำกัด ปลาว่ายช้า และมีปุ่มหยุดปลาช่วยให้เล่นได้อย่างสบายใจครับ");
+                utterance.lang = "th-TH";
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function openTeacherModal() {
+            document.getElementById("teacherModal").classList.remove("hidden");
+        }
+
+        function closeTeacherModal() {
+            document.getElementById("teacherModal").classList.add("hidden");
+        }
+
+        function applyTeacherSettings() {
+            gameState.subjectKey = document.getElementById("subjectSelect").value;
+            gameState.fishSpeed = parseFloat(document.getElementById("speedSelect").value);
+            closeTeacherModal();
+            initGame();
+        }
+
+        /* --- GAME INITIALIZATION & LOOP --- */
+        function applyInjectedQuestions(injected) {
+            let list = [];
+            if (Array.isArray(injected)) list = injected;
+            else if (injected && Array.isArray(injected.questions)) list = injected.questions;
+            else if (injected && Array.isArray(injected.items)) list = injected.items;
+            else if (injected && typeof injected === 'object') list = [injected];
+            if (list.length === 0) return;
+
+            try {
+                const fishIcons = ["🐟", "🐠", "🐡", "🦐", "🐙"];
+                const customList = list.map((item, idx) => {
+                    const rawChoices = ((item.payload && Array.isArray(item.payload.choices)) ? item.payload.choices : (item.choices || [])).slice(0, 3);
+                    while (rawChoices.length < 3) {
+                        rawChoices.push({ id: 'dummy_' + rawChoices.length, text: 'ตัวเลือกสำรอง' });
+                    }
+                    const correctChoice = rawChoices.find(c => c.isCorrect || c.id === item.correctChoiceId || (item.payload && item.payload.answer && item.payload.answer.choice_ids && item.payload.answer.choice_ids.includes(c.id))) || rawChoices[0];
+                    const answer = correctChoice.text || correctChoice.label || String(correctChoice);
+                    const shuffledRaw = [...rawChoices].sort(() => Math.random() - 0.5);
+                    let correctIdx = shuffledRaw.findIndex(c => (c.text || c.label || String(c)) === answer);
+                    if (correctIdx < 0) correctIdx = 0;
+                    return {
+                        id: idx + 1,
+                        subject: item.subject || item.skill_tag || "บทเรียน",
+                        grade: "ทั่วไป",
+                        question: item.prompt || item.title || item.question || `ข้อที่ ${idx + 1}`,
+                        choices: shuffledRaw.map((c, cIdx) => ({
+                            label: c.text || c.label || String(c),
+                            icon: fishIcons[cIdx % fishIcons.length]
+                        })),
+                        correctIndex: correctIdx,
+                        explanation: item.explanation || (item.payload && item.payload.feedback && item.payload.feedback.correct) || "ถูกต้องแล้ว เก่งมากเลย!"
+                    };
+                });
+                questionBanks['custom'] = customList;
+                gameState.subjectKey = 'custom';
+                if (typeof resizeCanvas === 'function') resizeCanvas();
+                if (typeof initGame === 'function') initGame();
+            } catch (e) { console.warn(e); }
+        }
+
+        if (window.INJECTED_QUESTIONS) {
+            applyInjectedQuestions(window.INJECTED_QUESTIONS);
+        }
+        window.addEventListener('message', (e) => {
+            if (e.data && e.data.type === 'INJECT_QUESTIONS' && e.data.questions) {
+                applyInjectedQuestions(e.data.questions);
+                if (typeof initGame === 'function') initGame();
+            }
+        });
+        window.parent?.postMessage({ type: 'TEMPLATE_READY' }, '*');
+
+        function initGame() {
+            ensureCanvas();
+            resizeCanvas();
+            if (window.INJECTED_QUESTIONS && !questionBanks['custom']) {
+                applyInjectedQuestions(window.INJECTED_QUESTIONS);
+            }
+            gameState.questions = [...(questionBanks[gameState.subjectKey] || questionBanks['life'])];
+            gameState.currentIndex = 0;
+            gameState.score = 0;
+            gameState.basketCount = 0;
+            updateHUD();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (gameState.currentIndex >= gameState.questions.length) {
+                gameState.currentIndex = 0; // Loop questions for continuous play
+            }
+            let q = gameState.questions[gameState.currentIndex];
+            document.getElementById("questionText").textContent = q.question;
+            document.getElementById("subjectBadge").textContent = q.subject;
+            document.getElementById("gradeBadge").textContent = q.grade;
+
+            speakText(q.question);
+            spawnFishes(q);
+
+            if (!animationFrameId) {
+                gameLoop();
+            }
+        }
+
+        function spawnFishes(q) {
+            fishes = [];
+            let lanes = [canvas.height * 0.48, canvas.height * 0.64, canvas.height * 0.80];
+            let shapes = ['round', 'chubby', 'long'];
+            let colors = [
+                { body: '#ff8a80', fin: '#ff5252', stripe: '#ffcdd2' }, // Coral Pastel
+                { body: '#82b1ff', fin: '#448aff', stripe: '#bbdefb' }, // Sky Pastel
+                { body: '#b9f6ca', fin: '#00e676', stripe: '#e8f5e9' }, // Mint Pastel
+                { body: '#ffd180', fin: '#ffab40', stripe: '#fff3e0' }  // Peach Pastel
+            ];
+
+            q.choices.forEach((choice, idx) => {
+                let laneY = lanes[idx % lanes.length];
+                let startX = 140 + (idx * ((canvas.width - 280) / Math.max(q.choices.length - 1, 1)));
+                let speed = (idx % 2 === 0 ? 1 : -1) * gameState.fishSpeed;
+                if (gameState.isFrozen || gameState.fishSpeed === 0) speed = 0;
+
+                fishes.push({
+                    index: idx,
+                    choice: choice,
+                    isCorrect: (idx === q.correctIndex),
+                    x: startX,
+                    y: laneY,
+                    vx: speed,
+                    radius: 48,
+                    faded: false,
+                    shape: shapes[idx % shapes.length],
+                    palette: colors[idx % colors.length],
+                    wobbleOffset: idx * 1.5
+                });
+            });
+        }
+
+        function toggleFreezeFish() {
+            gameState.isFrozen = !gameState.isFrozen;
+            let btnText = document.getElementById("freezeBtnText");
+            if (gameState.isFrozen) {
+                btnText.textContent = "ปล่อยปลา";
+                fishes.forEach(f => f.vx = 0);
+            } else {
+                btnText.textContent = "หยุดปลา";
+                fishes.forEach(f => f.vx = (Math.random() > 0.5 ? 1 : -1) * gameState.fishSpeed);
+            }
+        }
+
+        /* --- RENDERING & ANIMATION LOOP --- */
+        function gameLoop() {
+            update();
+            render();
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        function update() {
+            if (!gameState.animating) {
+                fishes.forEach(f => {
+                    if (!gameState.isFrozen && gameState.fishSpeed > 0 && !f.faded) {
+                        f.x += f.vx;
+                        // Bounce smoothly at edges keeping bubble and fish well inside screen
+                        if (f.x < 120) {
+                            f.x = 120;
+                            f.vx = Math.abs(f.vx);
+                        } else if (f.x > canvas.width - 120) {
+                            f.x = canvas.width - 120;
+                            f.vx = -Math.abs(f.vx);
+                        }
+                    }
+                });
+            } else {
+                // Hook animation progress
+                gameState.hookProgress += 0.025;
+                if (gameState.hookProgress >= 1) {
+                    finishHookAction();
+                }
+            }
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let time = Date.now() * 0.0015;
+            let waterLineY = canvas.height * 0.30;
+
+            // 1. Pastel Sky (Blue to Soft Pink)
+            let skyGrad = ctx.createLinearGradient(0, 0, 0, waterLineY);
+            skyGrad.addColorStop(0, '#bae6fd');
+            skyGrad.addColorStop(0.65, '#e0f2fe');
+            skyGrad.addColorStop(1, '#fce7f3');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, canvas.width, waterLineY);
+
+            // Soft Sun & Fluffy Clouds
+            drawSkyDecorations(time, waterLineY);
+
+            // 2. Layered Pastel Ocean
+            let waterGrad = ctx.createLinearGradient(0, waterLineY, 0, canvas.height);
+            waterGrad.addColorStop(0, '#7dd3fc');
+            waterGrad.addColorStop(0.45, '#38bdf8');
+            waterGrad.addColorStop(0.85, '#0284c7');
+            waterGrad.addColorStop(1, '#0369a1');
+            ctx.fillStyle = waterGrad;
+            ctx.fillRect(0, waterLineY, canvas.width, canvas.height - waterLineY);
+
+            // Gentle Underwater Depth Bands & Sunbeams
+            drawUnderwaterDecorations(time, waterLineY);
+
+            // 3. Cute Boat & Cat Fisherman at top center
+            let boatX = canvas.width / 2;
+            let boatBob = Math.sin(time * 1.5) * 4;
+            let boatY = waterLineY - 6 + boatBob;
+            drawBoatAndCat(boatX, boatY, boatBob);
+
+            // 4. Fishing Line & Hook
+            if (gameState.animating && gameState.targetFish) {
+                drawFishingLine(boatX, boatY, gameState.targetFish.x, gameState.targetFish.y, gameState.hookProgress);
+            } else {
+                // Idle dangling hook
+                drawFishingLine(boatX, boatY, boatX + 75, waterLineY + 35 + Math.sin(time * 2) * 3, 1);
+            }
+
+            // 5. Cute Answer Fishes
+            fishes.forEach(f => {
+                drawCuteFish(f, time);
+            });
+        }
+
+        function drawSkyDecorations(time, waterLineY) {
+            ctx.save();
+            // Calm Cozy Sky & Soft Sun
+            ctx.fillStyle = '#FDE2B8';
+            ctx.beginPath();
+            ctx.arc(canvas.width * 0.16, waterLineY * 0.32, 28, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Soft Sage Green Rolling Hills
+            ctx.fillStyle = '#D5E0CF';
+            ctx.beginPath();
+            ctx.moveTo(0, waterLineY);
+            ctx.quadraticCurveTo(canvas.width * 0.2, waterLineY - 48, canvas.width * 0.45, waterLineY);
+            ctx.fill();
+
+            ctx.fillStyle = '#A3B899';
+            ctx.beginPath();
+            ctx.moveTo(canvas.width * 0.55, waterLineY);
+            ctx.quadraticCurveTo(canvas.width * 0.78, waterLineY - 42, canvas.width, waterLineY);
+            ctx.lineTo(canvas.width, waterLineY);
+            ctx.fill();
+
+            // Cozy Wooden Cabin on Left Shoreline
+            let cabinX = canvas.width * 0.05;
+            let cabinY = waterLineY - 38;
+            if (cabinX > 10) {
+                // Cabin Wall (Warm Wood)
+                ctx.fillStyle = '#D4A373';
+                ctx.strokeStyle = '#4A3525';
+                ctx.lineWidth = 2;
+                ctx.fillRect(cabinX, cabinY, 44, 32);
+                ctx.strokeRect(cabinX, cabinY, 44, 32);
+                // Sage Green Roof
+                ctx.fillStyle = '#6C8A62';
+                ctx.beginPath();
+                ctx.moveTo(cabinX - 6, cabinY);
+                ctx.lineTo(cabinX + 22, cabinY - 22);
+                ctx.lineTo(cabinX + 50, cabinY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                // Door & Window
+                ctx.fillStyle = '#8A5A36';
+                ctx.fillRect(cabinX + 16, cabinY + 12, 12, 20);
+                ctx.fillStyle = '#FDE2B8';
+                ctx.fillRect(cabinX + 5, cabinY + 8, 8, 8);
+                // Chimney with gentle smoke
+                ctx.fillStyle = '#E59886';
+                ctx.fillRect(cabinX + 32, cabinY - 18, 6, 12);
+                ctx.strokeStyle = '#BDE0FE';
+                ctx.beginPath();
+                ctx.arc(cabinX + 35, cabinY - 24, 4, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Small Wooden Pier extending into calm water
+            let pierX = canvas.width * 0.12;
+            ctx.fillStyle = '#C68B59';
+            ctx.strokeStyle = '#4A3525';
+            ctx.lineWidth = 2;
+            // Pier Posts
+            ctx.fillRect(pierX + 10, waterLineY - 4, 6, 22);
+            ctx.fillRect(pierX + 45, waterLineY - 4, 6, 26);
+            // Pier Planks
+            ctx.fillStyle = '#D4A373';
+            ctx.beginPath();
+            ctx.roundRect(pierX, waterLineY - 8, 55, 10, 3);
+            ctx.fill();
+            ctx.stroke();
+
+            // Potted plant on pier
+            ctx.fillStyle = '#E59886';
+            ctx.fillRect(pierX + 4, waterLineY - 16, 7, 8);
+            ctx.fillStyle = '#6C8A62';
+            ctx.beginPath();
+            ctx.arc(pierX + 7.5, waterLineY - 18, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Fluffy Soft Clouds
+            drawCloud(canvas.width * 0.32 + Math.sin(time * 0.2) * 12, waterLineY * 0.22, 0.85);
+            drawCloud(canvas.width * 0.78 + Math.cos(time * 0.18) * 12, waterLineY * 0.2, 0.95);
+            ctx.restore();
+        }
+
+        function drawCloud(cx, cy, scale) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = 'rgba(255, 253, 249, 0.92)';
+            ctx.beginPath();
+            ctx.arc(0, 0, 18, 0, Math.PI * 2);
+            ctx.arc(18, -5, 22, 0, Math.PI * 2);
+            ctx.arc(38, 0, 16, 0, Math.PI * 2);
+            ctx.arc(18, 8, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawUnderwaterDecorations(time, waterLineY) {
+            ctx.save();
+            // Calm blue water gradient
+            let waterGrad = ctx.createLinearGradient(0, waterLineY, 0, canvas.height);
+            waterGrad.addColorStop(0, '#BDE0FE');
+            waterGrad.addColorStop(0.6, '#A0C4E2');
+            waterGrad.addColorStop(1, '#8FB8DC');
+            ctx.fillStyle = waterGrad;
+            ctx.fillRect(0, waterLineY, canvas.width, canvas.height - waterLineY);
+
+            // Water ripples
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.lineWidth = 2;
+            for (let r = 0; r < 4; r++) {
+                let rx = (canvas.width * (0.2 + r * 0.22) + time * 8) % canvas.width;
+                let ry = waterLineY + 20 + r * 35;
+                ctx.beginPath();
+                ctx.arc(rx, ry, 25, 0.2, Math.PI - 0.2);
+                ctx.stroke();
+            }
+
+            // Soft Sandy Seabed with Scattered Rocks
+            let sandY = canvas.height - 28;
+            ctx.fillStyle = '#EEDCC8';
+            ctx.beginPath();
+            ctx.moveTo(0, sandY);
+            ctx.quadraticCurveTo(canvas.width * 0.5, sandY - 12, canvas.width, sandY);
+            ctx.lineTo(canvas.width, canvas.height);
+            ctx.lineTo(0, canvas.height);
+            ctx.fill();
+
+            // Scattered Smooth River Rocks
+            ctx.fillStyle = '#D5E0CF';
+            ctx.strokeStyle = '#4A3525';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.ellipse(canvas.width * 0.18, canvas.height - 14, 16, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(canvas.width * 0.72, canvas.height - 12, 18, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Potted underwater plant / Seagrass
+            ctx.strokeStyle = '#6C8A62';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            for (let i = 0; i < 3; i++) {
+                let gx = canvas.width * 0.45 + i * 14;
+                ctx.beginPath();
+                ctx.moveTo(gx, canvas.height - 18);
+                ctx.quadraticCurveTo(gx + Math.sin(time + i) * 8, canvas.height - 45, gx + Math.sin(time + i) * 12, canvas.height - 65);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        // Cute Little Bunny Floating on a Tube by Calm Water
+        function drawBoatAndCat(x, y, bob) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(bob * 0.01);
+
+            // Water Ripple Rings around Tube
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(0, 16, 54, 20, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Pastel Striped Swim Tube (Outer Ring)
+            ctx.fillStyle = '#F8C3AC';
+            ctx.strokeStyle = '#4A3525';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(0, 10, 48, 22, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Tube Inner Hole
+            ctx.fillStyle = '#A0C4E2';
+            ctx.beginPath();
+            ctx.ellipse(0, 10, 26, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Tube Stripes
+            ctx.strokeStyle = '#E2EAD9';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(-26, 10, 12, -0.8, 0.8);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(26, 10, 12, 2.3, 3.9);
+            ctx.stroke();
+
+            // Cute Bunny Body
+            ctx.fillStyle = '#FFFDF9';
+            ctx.strokeStyle = '#4A3525';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 22, 18, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Little Paws resting on the tube
+            ctx.beginPath();
+            ctx.arc(-14, 8, 6, 0, Math.PI * 2);
+            ctx.arc(14, 8, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Bunny Head
+            ctx.beginPath();
+            ctx.arc(0, -20, 20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Floppy Bunny Ears
+            // Left Ear
+            ctx.beginPath();
+            ctx.moveTo(-10, -36);
+            ctx.quadraticCurveTo(-26, -60, -18, -72);
+            ctx.quadraticCurveTo(-6, -60, -4, -36);
+            ctx.fill();
+            ctx.stroke();
+            // Left Ear Inner Pink
+            ctx.fillStyle = '#F8C3AC';
+            ctx.beginPath();
+            ctx.moveTo(-10, -40);
+            ctx.quadraticCurveTo(-22, -58, -16, -68);
+            ctx.quadraticCurveTo(-8, -58, -6, -40);
+            ctx.fill();
+
+            // Right Ear
+            ctx.fillStyle = '#FFFDF9';
+            ctx.beginPath();
+            ctx.moveTo(4, -36);
+            ctx.quadraticCurveTo(6, -60, 18, -72);
+            ctx.quadraticCurveTo(26, -60, 10, -36);
+            ctx.fill();
+            ctx.stroke();
+            // Right Ear Inner Pink
+            ctx.fillStyle = '#F8C3AC';
+            ctx.beginPath();
+            ctx.moveTo(6, -40);
+            ctx.quadraticCurveTo(8, -58, 16, -68);
+            ctx.quadraticCurveTo(22, -58, 10, -40);
+            ctx.fill();
+
+            // Friendly Bunny Face (Dark Brown Eyes & Rosy Cheeks)
+            ctx.fillStyle = '#4A3525';
+            ctx.beginPath();
+            ctx.arc(-7, -21, 2.8, 0, Math.PI * 2);
+            ctx.arc(7, -21, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+            // Catchlights
+            ctx.fillStyle = '#FFFDF9';
+            ctx.beginPath();
+            ctx.arc(-8, -22, 1, 0, Math.PI * 2);
+            ctx.arc(6, -22, 1, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Rosy Pink Cheeks
+            ctx.fillStyle = 'rgba(248, 195, 172, 0.85)';
+            ctx.beginPath();
+            ctx.arc(-13, -16, 4.5, 0, Math.PI * 2);
+            ctx.arc(13, -16, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Y-Nose & Smile
+            ctx.strokeStyle = '#4A3525';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(0, -17);
+            ctx.lineTo(0, -14);
+            ctx.moveTo(-3, -12);
+            ctx.quadraticCurveTo(0, -10, 3, -12);
+            ctx.stroke();
+
+            // Miniature Wooden Fishing Rod
+            ctx.strokeStyle = '#C68B59';
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(14, 6);
+            ctx.lineTo(62, -26);
+            ctx.stroke();
+            // Tip line eyelet
+            ctx.fillStyle = '#D4A373';
+            ctx.beginPath();
+            ctx.arc(62, -26, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawCuteFish(f, time) {
+            ctx.save();
+            ctx.globalAlpha = f.faded ? 0.35 : 1.0;
+
+            let swimBob = Math.sin(time * 2.5 + f.wobbleOffset) * 3;
+            let fx = f.x;
+            let fy = f.y + swimBob;
+            let facingRight = f.vx >= 0;
+            let dir = facingRight ? 1 : -1;
+
+            // Body dimensions by distinct fish shape
+            let rx = f.shape === 'long' ? 54 : (f.shape === 'round' ? 42 : 48);
+            let ry = f.shape === 'round' ? 34 : (f.shape === 'long' ? 24 : 30);
+
+            // Tail Fin (Wagging gently)
+            let tailWag = Math.sin(time * 5 + f.wobbleOffset) * 4;
+            ctx.fillStyle = f.palette.fin;
+            ctx.beginPath();
+            ctx.moveTo(fx - dir * (rx - 6), fy);
+            ctx.quadraticCurveTo(fx - dir * (rx + 26), fy - 24 + tailWag, fx - dir * (rx + 22), fy);
+            ctx.quadraticCurveTo(fx - dir * (rx + 26), fy + 24 + tailWag, fx - dir * (rx - 6), fy);
+            ctx.fill();
+
+            // Top Dorsal Fin
+            ctx.beginPath();
+            ctx.arc(fx, fy - ry + 4, 16, Math.PI, 0);
+            ctx.fill();
+
+            // Main Fish Body
+            ctx.fillStyle = f.palette.body;
+            ctx.beginPath();
+            ctx.ellipse(fx, fy, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+            ctx.stroke();
+
+            // Distinct Pattern (Stripes or Polka Dots so color isn't the only cue)
+            ctx.fillStyle = f.palette.stripe;
+            if (f.shape === 'round') {
+                // Polka dots
+                ctx.beginPath();
+                ctx.arc(fx - dir * 8, fy - 6, 5, 0, Math.PI * 2);
+                ctx.arc(fx - dir * 18, fy + 6, 4, 0, Math.PI * 2);
+                ctx.arc(fx - dir * 2, fy + 10, 4, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                // Cute Stripes
+                ctx.beginPath();
+                ctx.roundRect(fx - dir * 12 - 3, fy - ry + 6, 6, (ry - 6) * 2, 3);
+                ctx.roundRect(fx - dir * 24 - 3, fy - ry + 10, 6, (ry - 10) * 2, 3);
+                ctx.fill();
+            }
+
+            // Cute Side Fin
+            ctx.fillStyle = f.palette.fin;
+            ctx.beginPath();
+            ctx.ellipse(fx - dir * 4, fy + 6, 10, 6, dir * 0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Big Friendly Eye
+            let eyeX = fx + dir * (rx * 0.45);
+            let eyeY = fy - 6;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(eyeX, eyeY, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(eyeX + dir * 2, eyeY, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            // Eye Sparkle
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(eyeX + dir * 3.5, eyeY - 2, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Friendly Smile (No sharp teeth!)
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(fx + dir * (rx * 0.65), fy + 5, 6, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+
+            // Answer Sign Bubble Above Fish (Auto-sized so text never overlaps)
+            let text = `${f.choice.icon} ${f.choice.label}`;
+            let maxBubbleW = Math.max(120, canvas.width - 24);
+            let fontSize = 17;
+            ctx.font = `bold ${fontSize}px Sarabun`;
+            let textWidth = ctx.measureText(text).width;
+            while (textWidth + 52 > maxBubbleW && fontSize > 11) {
+                fontSize -= 1;
+                ctx.font = `bold ${fontSize}px Sarabun`;
+                textWidth = ctx.measureText(text).width;
+            }
+            let bubbleWidth = Math.min(Math.max(textWidth + 52, 125), maxBubbleW);
+            let bubbleHeight = 40;
+            let bx = fx - bubbleWidth / 2;
+            let by = fy - ry - 48;
+
+            // Keep bubble strictly inside canvas borders
+            if (bx < 12) bx = 12;
+            if (bx + bubbleWidth > canvas.width - 12) bx = canvas.width - bubbleWidth - 12;
+
+            // Pointer Triangle to Fish
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(fx - 7, by + bubbleHeight - 2);
+            ctx.lineTo(fx + 7, by + bubbleHeight - 2);
+            ctx.lineTo(fx, by + bubbleHeight + 8);
+            ctx.closePath();
+            ctx.fill();
+
+            // Bubble Card
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, bubbleWidth, bubbleHeight, 20);
+            ctx.fill();
+            ctx.stroke();
+
+            // Number Badge (1-4)
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.arc(bx + 20, by + 20, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'extrabold 15px Sarabun';
+            ctx.textAlign = 'center';
+            ctx.fillText(f.index + 1, bx + 20, by + 25);
+
+            // Choice Icon & Text with strict clip
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(bx + 35, by + 2, bubbleWidth - 40, bubbleHeight - 4, 10);
+            ctx.clip();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `bold ${fontSize}px Sarabun`;
+            ctx.textAlign = 'left';
+            ctx.fillText(text, bx + 40, by + 26);
+            ctx.restore();
+
+            // Store bubble hitbox for accurate click & tap detection
+            f.hitBox = { bx: bx, by: by, bw: bubbleWidth, bh: bubbleHeight };
+
+            ctx.restore();
+        }
+
+        function drawFishingLine(boatX, boatY, targetX, targetY, progress) {
+            ctx.save();
+            let rodTipX = boatX + 75;
+            let rodTipY = boatY - 52;
+            let currentX = rodTipX + (targetX - rodTipX) * progress;
+            let currentY = rodTipY + (targetY - rodTipY) * progress;
+
+            // Smooth Bezier Curve Line
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(rodTipX, rodTipY);
+            ctx.quadraticCurveTo(rodTipX + 20, (rodTipY + currentY) * 0.5 + 30, currentX, currentY);
+            ctx.stroke();
+
+            // Cute Small Hook at End
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(currentX, currentY + 5, 5, 0, Math.PI * 1.3);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        /* --- INTERACTION & FEEDBACK (CLICK, TOUCH, POINTER & KEYBOARD) --- */
+        function handleCanvasClick(e) {
+            if (gameState.animating || !canvas) return;
+            let rect = canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+
+            let scaleX = canvas.width / rect.width;
+            let scaleY = canvas.height / rect.height;
+            let mouseX = (e.clientX - rect.left) * scaleX;
+            let mouseY = (e.clientY - rect.top) * scaleY;
+
+            for (let i = 0; i < fishes.length; i++) {
+                let f = fishes[i];
+                if (f.faded) continue;
+
+                // 1. Check Fish Body (generous hit circle)
+                let dist = Math.hypot(mouseX - f.x, mouseY - f.y);
+                let hitBody = dist < (f.radius + 35);
+
+                // 2. Check Answer Bubble Card above fish
+                let hitBubble = false;
+                if (f.hitBox) {
+                    hitBubble = (
+                        mouseX >= f.hitBox.bx - 12 &&
+                        mouseX <= f.hitBox.bx + f.hitBox.bw + 12 &&
+                        mouseY >= f.hitBox.by - 12 &&
+                        mouseY <= f.hitBox.by + f.hitBox.bh + 18
+                    );
+                } else {
+                    hitBubble = (
+                        Math.abs(mouseX - f.x) < 85 &&
+                        mouseY >= f.y - 110 &&
+                        mouseY <= f.y - 20
+                    );
+                }
+
+                if (hitBody || hitBubble) {
+                    selectFish(f);
+                    break;
+                }
+            }
+        }
+
+        function handleCanvasHover(e) {
+            if (gameState.animating || !canvas) {
+                if (canvas) canvas.style.cursor = 'default';
+                return;
+            }
+            let rect = canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            let scaleX = canvas.width / rect.width;
+            let scaleY = canvas.height / rect.height;
+            let mouseX = (e.clientX - rect.left) * scaleX;
+            let mouseY = (e.clientY - rect.top) * scaleY;
+
+            let hovering = false;
+            for (let i = 0; i < fishes.length; i++) {
+                let f = fishes[i];
+                if (f.faded) continue;
+                let dist = Math.hypot(mouseX - f.x, mouseY - f.y);
+                let hitBody = dist < (f.radius + 35);
+                let hitBubble = f.hitBox && (
+                    mouseX >= f.hitBox.bx - 12 &&
+                    mouseX <= f.hitBox.bx + f.hitBox.bw + 12 &&
+                    mouseY >= f.hitBox.by - 12 &&
+                    mouseY <= f.hitBox.by + f.hitBox.bh + 18
+                );
+                if (hitBody || hitBubble) {
+                    hovering = true;
+                    break;
+                }
+            }
+            canvas.style.cursor = hovering ? 'pointer' : 'default';
+        }
+
+        // Support Keyboard (1, 2, 3, 4)
+        window.addEventListener("keydown", function (e) {
+            if (gameState.animating) return;
+            let num = parseInt(e.key, 10);
+            if (!isNaN(num) && num >= 1 && num <= fishes.length) {
+                let target = fishes[num - 1];
+                if (target && !target.faded) {
+                    selectFish(target);
+                }
+            }
+        });
+
+        function handleCanvasHover(e) {
+            if (gameState.animating || !canvas) {
+                if (canvas) canvas.style.cursor = 'default';
+                return;
+            }
+            let rect = canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            let scaleX = canvas.width / rect.width;
+            let scaleY = canvas.height / rect.height;
+            let mouseX = (e.clientX - rect.left) * scaleX;
+            let mouseY = (e.clientY - rect.top) * scaleY;
+
+            let hovering = false;
+            for (let i = 0; i < fishes.length; i++) {
+                let f = fishes[i];
+                if (f.faded) continue;
+                let dist = Math.hypot(mouseX - f.x, mouseY - f.y);
+                let hitBody = dist < (f.radius + 35);
+                let hitBubble = f.hitBox && (
+                    mouseX >= f.hitBox.bx - 12 &&
+                    mouseX <= f.hitBox.bx + f.hitBox.bw + 12 &&
+                    mouseY >= f.hitBox.by - 12 &&
+                    mouseY <= f.hitBox.by + f.hitBox.bh + 18
+                );
+                if (hitBody || hitBubble) {
+                    hovering = true;
+                    break;
+                }
+            }
+            canvas.style.cursor = hovering ? 'pointer' : 'default';
+        }
+
+        // Support Keyboard (1, 2, 3, 4)
+        window.addEventListener("keydown", function(e) {
+            if (gameState.animating) return;
+            let num = parseInt(e.key, 10);
+            if (!isNaN(num) && num >= 1 && num <= fishes.length) {
+                let target = fishes[num - 1];
+                if (target && !target.faded) {
+                    selectFish(target);
+                }
+            }
+        });
+
+        function selectFish(f) {
+            gameState.targetFish = f;
+            gameState.animating = true;
+            gameState.hookProgress = 0;
+            speakText(f.choice.label);
+        }
+
+        function finishHookAction() {
+            let f = gameState.targetFish;
+            let q = gameState.questions[gameState.currentIndex];
+            gameState.animating = false;
+
+            if (f.isCorrect) {
+                // Correct Choice
+                gameState.score += 100;
+                gameState.basketCount++;
+                updateHUD();
+                showFeedback(true, "ถูกต้อง!", "เก่งมากครับ ปลาเข้าตะกร้าแล้ว");
+                speakText("ถูกต้องครับ");
+
+                setTimeout(() => {
+                    hideFeedback();
+                    gameState.currentIndex++;
+                    loadQuestion();
+                }, 2000);
+            } else {
+                // Incorrect Choice
+                f.faded = true;
+                let explanationText = (q && q.explanation) ? q.explanation : "ปลาตัวนี้ยังไม่ใช่คำตอบที่ถูกต้อง";
+                showFeedback(false, "ลองดูอีกครั้งนะ", explanationText);
+                speakText("ลองดูอีกครั้งนะครับ");
+
+                setTimeout(() => {
+                    hideFeedback();
+                }, 2500);
+            }
+        }
+
+        function showFeedback(isSuccess, title, desc) {
+            let banner = document.getElementById("feedbackBanner");
+            let icon = document.getElementById("feedbackIcon");
+            let titleEl = document.getElementById("feedbackTitle");
+            let descEl = document.getElementById("feedbackDesc");
+
+            icon.textContent = isSuccess ? "🎉" : "💡";
+            titleEl.textContent = title;
+            titleEl.className = isSuccess ? "text-2xl sm:text-3xl font-extrabold text-emerald-600 mb-1" : "text-2xl sm:text-3xl font-extrabold text-amber-600 mb-1";
+            banner.className = isSuccess
+                ? "absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white/95 backdrop-blur shadow-2xl border-4 border-emerald-400 rounded-3xl p-6 text-center z-30 transition-all duration-300 scale-100"
+                : "absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white/95 backdrop-blur shadow-2xl border-4 border-amber-400 rounded-3xl p-6 text-center z-30 transition-all duration-300 scale-100";
+            descEl.textContent = desc;
+            banner.classList.remove("hidden");
+        }
+
+        function hideFeedback() {
+            document.getElementById("feedbackBanner").classList.add("hidden");
+        }
+
+        function updateHUD() {
+            document.getElementById("scoreDisplay").textContent = gameState.score;
+            document.getElementById("basketCount").textContent = gameState.basketCount;
+            let progressPercent = Math.min((gameState.basketCount / 6) * 100, 100);
+            document.getElementById("progressBar").style.width = progressPercent + "%";
+        }
+
+        function repeatQuestionAudio() {
+            let q = gameState.questions[gameState.currentIndex];
+            if (q) speakText(q.question);
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                let utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = "th-TH";
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+    </script>
+</body>
+
+</html>

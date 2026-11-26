@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "profiles": {
+    "visual": {"audio_priority":"high","image_priority":"low","font_scale_default":1.25,"minimum_touch_target":56,"high_contrast":true,"captions":true,"visual_only_answer":false,"color_only_instruction":false},
+    "hearing": {"audio_priority":"none","image_priority":"high","font_scale_default":1.1,"minimum_touch_target":48,"captions":true,"visual_first":true,"audio_required":false,"animation_required":false},
+    "physical": {"audio_priority":"medium","image_priority":"medium","font_scale_default":1.1,"minimum_touch_target":64,"single_switch":true,"keyboard_support":true,"drag_required":false},
+    "intellectual": {"audio_priority":"high","image_priority":"high","font_scale_default":1.15,"minimum_touch_target":56,"default_choice_count":2,"short_instruction":true,"instant_feedback":true,"visual_schedule":true},
+    "behavioral": {"audio_priority":"medium","image_priority":"medium","font_scale_default":1.1,"minimum_touch_target":56,"short_rounds":true,"pause_anytime":true,"low_distraction":true,"reduced_motion":true},
+    "autism": {"audio_priority":"optional","image_priority":"high","font_scale_default":1.15,"minimum_touch_target":56,"fixed_layout":true,"fixed_character":true,"predictable_sequence":true,"sensory_reduction":true,"few_choices":true},
+    "ld": {"audio_priority":"high","image_priority":"medium","font_scale_default":1.2,"minimum_touch_target":56,"dyslexia_friendly_font":true,"wide_line_spacing":true,"short_sentences":true,"no_italic":true,"no_underline":true}
+  },
+  "learner_type_map": {"มองเห็น":"visual","ได้ยิน":"hearing","ร่างกาย":"physical","สติปัญญา":"intellectual","สมาธิสั้น":"behavioral","ออทิสติก":"autism","อ่านเขียน":"ld"}
+}

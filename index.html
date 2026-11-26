@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ระบบสร้างเกมการศึกษาเพื่อทุกคน - Accessible Educational Game Builder</title>
+    <script>
+      // ตรวจจับหากเปิดผ่าน file:/// (ดับเบิ้ลคลิกไฟล์ตรงๆ โดยไม่มี Web Server)
+      // ให้สลับไปยังหน้า Showcase อัตโนมัติ ไม่ขึ้นหน้าจอขาว
+      if (window.location.protocol === 'file:') {
+        window.location.replace('showcase.html');
+      }
+    </script>
+    <meta name="description" content="ระบบสำหรับอาจารย์เพื่อสร้างเกมการศึกษาจากเนื้อหา PDF และวิดีโอ สำหรับผู้เรียนที่มีความต้องการจำเป็นพิเศษและความพิการซ้อน" />
+    <meta property="og:title" content="ระบบสร้างเกมการศึกษาเพื่อทุกคน" />
+    <meta property="og:description" content="สร้างเกมการศึกษาที่ปรับการเข้าถึงอัตโนมัติสำหรับผู้เรียนที่มีความต้องการจำเป็นพิเศษ" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      html, body {
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+    </style>
+  </head>
+  <body class="bg-zinc-50 text-zinc-900 antialiased font-['Noto_Sans_Thai',sans-serif]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

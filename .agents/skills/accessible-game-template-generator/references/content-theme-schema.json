@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "type": "content_theme",
+  "required": ["theme_name","palette","visual_motifs","background_style","motion_style","content_grounding"],
+  "properties": {
+    "theme_name": {"type":"string"},
+    "palette": {"type":"object","required":["primary","secondary","background","accent","success","danger"]},
+    "visual_motifs": {"type":"array","items":{"type":"string"}},
+    "background_style": {"type":"string"},
+    "character_style": {"type":"string"},
+    "motion_style": {"enum":["none","gentle","moderate"]},
+    "content_grounding": {"type":"array","description":"segment IDs or explicit source phrases supporting the theme"},
+    "accessibility_overrides": {"type":"object"}
+  },
+  "safety_rules": [
+    "derive theme from source title/topic/visible motifs only",
+    "do not invent educational facts, characters, locations, or claims",
+    "run contrast validation after theme generation",
+    "accessibility profile and user features override theme choices",
+    "never use color alone to encode correctness",
+    "never use flashing, forced autoplay, or audio-only instructions"
+  ]
+}

@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="th" data-profile="body">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ตอบคำถามเข้าเส้นชัย - เกมการศึกษาสำหรับเด็ก</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Kanit & Prompt -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Universal Accessible Choice & Auto-Fit Text -->
+    <link rel="stylesheet" href="shared-ui.css">
+    <script src="fit-text.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Kanit', 'Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        pastelPink: '#FFF0F5',
+                        bubblePink: '#FFB6C1',
+                        cardPurple: '#EDE7F6',
+                        cardOrange: '#FFF3E0',
+                        brandBlue: '#4A90E2',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #F5F2EB;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        /* Floating score animation */
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-50px) scale(1.2); }
+        }
+        .float-score {
+            animation: floatUp 1s ease-out forwards;
+        }
+        /* Cat bounce animation */
+        @keyframes bounceCat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .cat-bounce {
+            animation: bounceCat 0.6s ease-in-out infinite;
+        }
+        /* Pulse highlight for accessibility scanning */
+        .scan-highlight {
+            box-shadow: 0 0 0 4px #ff5722, 0 0 20px rgba(255, 87, 34, 0.6) !important;
+            transform: scale(1.02);
+            transition: all 0.1s ease;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    
+        /* Option Button styling for finish-line-race */
+        .option-btn {
+            font-family: 'Kanit', 'Prompt', sans-serif;
+            background-color: #FFFFFF;
+            border-radius: 1.25rem;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+            cursor: pointer;
+            width: 100%;
+            min-height: 72px;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+        }
+        .option-btn .choice-badge,
+        .option-btn .choice__badge {
+            width: 2.25rem;
+            height: 2.25rem;
+            min-width: 2.25rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 700;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+        }
+        .option-btn .choice-text,
+        .option-btn .choice__text {
+            font-family: 'Kanit', 'Prompt', sans-serif;
+            font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+            font-weight: 600;
+            color: #1E293B;
+            line-height: 1.3;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+    </style>
+</head>
+<body class="bg-pastelPink text-slate-800 min-h-screen flex flex-col items-center justify-between overflow-x-hidden p-3 sm:p-4">
+
+    <!-- TOP HEADER -->
+    <header class="w-full max-w-6xl flex items-center justify-between bg-white/80 backdrop-blur-md px-4 py-3 rounded-2xl shadow-sm mb-3">
+        <div class="flex items-center space-x-2">
+            <div class="w-10 h-10 rounded-full bg-pink-100 flex items-center justify-center text-xl shadow-inner">🐱</div>
+            <div>
+                <h1 class="font-bold text-base sm:text-lg text-slate-700 leading-tight">ตะลุยเส้นชัย</h1>
+                <p class="text-xs text-slate-500" id="header-progress-text">ข้อ 1 / 8</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button onclick="openParentModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition shadow-sm" title="โหมดผู้ปกครอง/คุณครู">
+                <i class="fa-solid fa-gear"></i>
+            </button>
+            <button onclick="openHelpModal()" class="w-10 h-10 rounded-full bg-blue-100 hover:bg-blue-200 text-brandBlue flex items-center justify-center transition shadow-sm font-bold text-lg" title="ช่วยเหลือ">
+                ?
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN GAME CONTAINER -->
+    <main id="app-container" class="w-full max-w-6xl flex-1 flex flex-col justify-between space-y-2 relative">
+
+        <!-- UNIFIED CARD BLOCK (Race Track + Question Card Combined) -->
+        <div class="bg-cardPurple rounded-3xl p-3 sm:p-4 shadow-md border-2 border-purple-200 flex flex-col items-center relative transition-all space-y-3">
+            
+            <!-- RACE TRACK VIEW (Embedded inside the unified block) -->
+            <div class="w-full bg-white/90 backdrop-blur-md rounded-2xl p-2.5 shadow-sm border border-purple-100 relative">
+                <div class="flex justify-between items-center mb-1.5 text-xs font-semibold text-slate-500">
+                    <span><i class="fa-solid fa-flag-checkered text-amber-500 mr-1"></i> สตาร์ท</span>
+                    <span><span id="remaining-to-finish-text" class="text-pink-600 font-bold">เหลืออีก 10 ข้อ</span> <i class="fa-solid fa-trophy text-yellow-500 ml-1"></i> เส้นชัย</span>
+                </div>
+                <!-- Track Segments Container -->
+                <div class="relative bg-slate-100 rounded-xl h-10 flex items-center justify-between px-2 border border-slate-200 overflow-hidden" id="track-segments-container">
+                    <!-- Segments generated dynamically via JS -->
+                </div>
+                <!-- Cat Mascot Tracker overlay or indicator info -->
+                <div class="flex justify-between items-center mt-1 text-[10px] text-slate-400 px-1">
+                    <span>ก้าวที่ <span id="current-step-num">0</span> / <span id="total-step-num">10</span></span>
+                    <span id="track-encouragement">สู้ๆ นะเจ้าเหมียว! 🐾</span>
+                </div>
+            </div>
+
+            <!-- QUESTION & MASCOT CARD AREA (Widescreen 16:9 Side-by-Side Grid) -->
+            <div id="question-card" class="w-full relative transition-all">
+                <!-- Floating Score Container -->
+                <div id="floating-score-box" class="absolute top-2 right-4 pointer-events-none z-20"></div>
+
+                <!-- Sign Badge / Hint Notification -->
+                <div id="feedback-badge" class="hidden absolute -top-4 left-1/2 -translate-x-1/2 bg-pink-500 text-white font-bold px-4 py-1 rounded-full text-sm shadow-lg animate-bounce z-30">
+                    เก่งมาก!
+                </div>
+
+                <!-- Widescreen 2-Column Gameplay Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 w-full items-stretch">
+                    <!-- Left Column: Question Visual & Text (5 cols) -->
+                    <div class="md:col-span-5 flex flex-col justify-between bg-white rounded-2xl p-4 shadow-inner border border-purple-100">
+                        <!-- Question Header -->
+                        <div class="flex items-center justify-between w-full mb-3">
+                            <span id="question-type-tag" class="px-3 py-1 bg-purple-100 text-purple-800 text-xs font-bold rounded-full border border-purple-200">
+                                <i class="fa-solid fa-image mr-1"></i> ภาพ ➔ ตัวอักษร
+                            </span>
+                            <button onclick="readQuestionAudio()" class="w-9 h-9 rounded-full bg-purple-50 text-purple-600 hover:bg-purple-100 flex items-center justify-center shadow-xs transition cursor-pointer" title="ฟังเสียงคำถาม">
+                                <i class="fa-solid fa-volume-high text-base"></i>
+                            </button>
+                        </div>
+
+                        <!-- Prompt Visual & Question -->
+                        <div class="flex-1 flex flex-col items-center justify-center my-auto py-2">
+                            <div id="prompt-visual" class="mb-2 drop-shadow-xs" style="font-size: clamp(48px, 6vw, 72px); line-height: 1;">
+                                🐔
+                            </div>
+                            <h2 id="prompt-text" class="font-extrabold text-slate-800 text-center leading-snug px-2" style="font-size: clamp(16px, 2vw, 22px);">
+                                ภาพนี้ขึ้นต้นด้วยพยัญชนะอะไร?
+                            </h2>
+                        </div>
+
+                        <p class="text-[11px] text-center text-slate-400 mt-2">
+                            แตะคำตอบด้านขวา หรือกดแป้นตัวเลข 1, 2, 3, 4
+                        </p>
+                    </div>
+
+                    <!-- Right Column: Answer Options (7 cols) -->
+                    <div class="md:col-span-7 flex flex-col justify-center">
+                        <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full h-full">
+                            <!-- Dynamically populated options -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- HEALTH BREAK BANNER -->
+        <div id="break-banner" class="hidden bg-amber-100 border border-amber-300 text-amber-800 px-4 py-2 rounded-2xl text-xs text-center flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-mug-hot text-amber-600 text-sm"></i>
+            <span>เล่นมาสักพักแล้ว อย่าลืมพักสายตาและขยับร่างกายบ้างนะจ๊ะ!</span>
+        </div>
+
+    </main>
+
+    <!-- FOOTER STATUS -->
+    <footer class="w-full max-w-6xl text-center text-xs text-slate-400 mt-2">
+        <p>สร้างเสริมการเรียนรู้ภาษาไทยเพื่อเด็กๆ 💖</p>
+    </footer>
+
+    <!-- START SCREEN OVERLAY (ก่อนกดเข้าเกม) -->
+    <div id="start-screen-modal" class="fixed inset-0 bg-pastelPink/95 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl border-4 border-pink-300 animate-pop my-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <!-- Left Column: Title & Mascot & CTA -->
+                <div class="flex flex-col items-center text-center p-2">
+                    <div class="w-20 h-20 rounded-full bg-pink-100 flex items-center justify-center text-5xl mx-auto mb-3 shadow-inner cat-bounce">🐱</div>
+                    <h1 class="font-extrabold text-2xl sm:text-3xl text-slate-800 mb-1">ตอบคำถามเข้าเส้นชัย</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 mb-4">Step & Run: Finish Line Trivia</p>
+
+                    <!-- Accessibility suitability -->
+                    <div class="bg-amber-50 rounded-2xl p-3.5 mb-5 border-2 border-amber-300 text-left w-full shadow-xs">
+                        <h2 class="font-bold text-xs sm:text-sm text-amber-900 mb-1 flex items-center">
+                            🌟 <mark class="bg-amber-200 text-amber-900 px-1 rounded ml-1">เหมาะกับผู้พิการทางร่างกาย/การเคลื่อนไหว</mark>
+                        </h2>
+                        <ul class="text-[11px] sm:text-xs text-amber-800 space-y-1 list-disc list-inside mt-1">
+                            <li><strong>ปุ่มใหญ่พิเศษ:</strong> แตะแทนลาก ป้องกันการกดพลาด</li>
+                            <li><strong>รองรับ Single Switch & Keyboard:</strong> กดแป้น 1-4 หรือ Spacebar</li>
+                            <li><strong>ไม่จับเวลา:</strong> ไร้ความกดดัน ตอบได้ตามจังหวะของตนเอง</li>
+                        </ul>
+                    </div>
+
+                    <!-- Start Button -->
+                    <button onclick="startGameFromIntro()" class="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 active:scale-95 text-white font-extrabold py-3.5 px-6 rounded-2xl shadow-lg transition text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer">
+                        <span>เริ่มเล่นเกมเลย!</span>
+                        <i class="fa-solid fa-play"></i>
+                    </button>
+                </div>
+
+                <!-- Right Column: How to play steps -->
+                <div class="bg-purple-50 rounded-2xl p-4 sm:p-5 border-2 border-purple-100 flex flex-col justify-between space-y-3">
+                    <h2 class="font-bold text-sm text-purple-900 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-gamepad text-purple-600"></i> วิธีเล่นง่ายๆ 3 ขั้นตอน
+                    </h2>
+
+                    <div class="space-y-2.5">
+                        <div class="flex items-start gap-3 bg-white p-3 rounded-xl border border-purple-100 shadow-xs">
+                            <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 font-black text-sm flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800">ดูภาพและฟังคำถาม</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">สังเกตภาพ/ตัวอักษร หรือกดปุ่มลำโพงเพื่อฟังเสียงโจทย์</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 bg-white p-3 rounded-xl border border-pink-100 shadow-xs">
+                            <span class="w-8 h-8 rounded-xl bg-pink-100 text-pink-700 font-black text-sm flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800">เลือกคำตอบด้านขวา</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">แตะการ์ดคำตอบ หรือกดเลข 1, 2, 3, 4 บนคีย์บอร์ด</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 bg-white p-3 rounded-xl border border-amber-100 shadow-xs">
+                            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 font-black text-sm flex items-center justify-center shrink-0">3</span>
+                            <div>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800">พาน้องแมวเข้าเส้นชัย</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">ตอบถูกน้องแมวจะวิ่งไปข้างหน้า 1 ก้าว วิ่งถึงเส้นชัยเพื่อชนะ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: HELP / ABOUT -->
+    <div id="help-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-pink-100">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg text-slate-800 flex items-center">
+                    <span class="text-xl mr-2">💡</span> วิธีเล่นเกม
+                </h3>
+                <button onclick="closeHelpModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-600 mb-6">
+                <p>1. ดูภาพ หรือฟังเสียงคำถามที่ปรากฏบนหน้าจอ</p>
+                <p>2. แตะเลือกคำตอบที่ถูกต้องจากตัวด้านล่าง เพื่อช่วยให้เจ้าแมวเหมียววิ่งไปข้างหน้า</p>
+                <p>3. ตอบถูกสะสมคะแนนและพาแมวเข้าสู่เส้นชัยรับดาวสูงสุด 3 ดวง!</p>
+                <p>4. หากตอบผิดไม่ต้องเสียใจ มีคำแนะนำและตัวช่วยค่อยๆ พาไปถึงเป้าหมาย</p>
+            </div>
+            <button onclick="closeHelpModal()" class="w-full bg-brandBlue hover:bg-blue-600 text-white font-bold py-3 rounded-2xl shadow transition">
+                เข้าใจแล้ว, เริ่มเล่นเลย!
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: PARENT / TEACHER SETTINGS -->
+    <div id="parent-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-purple-100 my-8">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg text-slate-800 flex items-center">
+                    <i class="fa-solid fa-gear text-purple-600 mr-2"></i> โหมดครู / ผู้ปกครอง
+                </h3>
+                <button onclick="closeParentModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold">✕</button>
+            </div>
+
+            <div class="space-y-4 text-sm text-slate-700 max-h-[60vh] overflow-y-auto pr-2">
+                <!-- Config Options -->
+                <div class="bg-purple-50 p-3 rounded-2xl space-y-3 border border-purple-100">
+                    <h4 class="font-bold text-purple-800 text-xs uppercase tracking-wider">ตั้งค่าเกม</h4>
+                    
+                    <div class="flex justify-between items-center">
+                        <span>จำนวนข้อต่อรอบ:</span>
+                        <select id="setting-total-questions" class="bg-white border border-slate-300 rounded-xl px-3 py-1 font-semibold text-slate-700">
+                            <option value="5">5 ข้อ</option>
+                            <option value="8">8 ข้อ</option>
+                            <option value="10" selected>10 ข้อ (เต็มเส้นทาง)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <span>ตัวเลือกเริ่มต้น:</span>
+                        <select id="setting-initial-choices" class="bg-white border border-slate-300 rounded-xl px-3 py-1 font-semibold text-slate-700">
+                            <option value="2" selected>2 ตัวเลือก (ง่าย)</option>
+                            <option value="3">3 ตัวเลือก</option>
+                            <option value="4">4 ตัวเลือก</option>
+                        </select>
+                    </div>
+
+                    <!-- Opponent setting removed as requested -->
+
+                    <div class="flex justify-between items-center">
+                        <span>โหมดภาษามือ (เปิดช่องแสดงท่ามือ):</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="setting-signlang" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                        </label>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <span>เปิดเสียงพากย์อัตโนมัติ:</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="setting-speech" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                        </label>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <span>คีย์บอร์ดสวิตช์ / สแกนอัตโนมัติ:</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="setting-switch-scan" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                        </label>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <span>รางวัลจริงเมื่อถึงเส้นชัย:</span>
+                        <input type="text" id="setting-real-reward" value="สติกเกอร์รูปแมวสุดน่ารัก 🐱" class="bg-white border border-slate-300 rounded-xl px-3 py-1 text-xs font-medium text-slate-700 w-44">
+                    </div>
+                </div>
+
+                <!-- Session Activity Log -->
+                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                    <h4 class="font-bold text-slate-700 text-xs uppercase tracking-wider mb-2">บันทึกการเรียนรู้ (Log)</h4>
+                    <div id="activity-log-list" class="space-y-1 text-xs text-slate-600 max-h-32 overflow-y-auto">
+                        <p class="text-slate-400 italic">ยังไม่มีประวัติในรอบนี้</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 flex space-x-2">
+                <button onclick="applySettings()" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-2xl shadow transition">
+                    บันทึกและเริ่มใหม่
+                </button>
+                <button onclick="closeParentModal()" class="px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 rounded-2xl transition">
+                    ปิด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: VICTORY CELEBRATION -->
+    <div id="victory-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-yellow-300 text-center relative overflow-hidden">
+            <div class="absolute -top-10 -right-10 text-8xl opacity-10">🏆</div>
+            <div class="text-6xl mb-2">🎉🐱🏆</div>
+            <h3 class="font-bold text-2xl text-slate-800 mb-1">ยินดีด้วย! ถึงเส้นชัยแล้ว</h3>
+            <p id="victory-reward-display" class="text-sm font-semibold text-pink-600 mb-4 bg-pink-50 py-1.5 px-3 rounded-full inline-block">รางวัล: สติกเกอร์รูปแมวสุดน่ารัก 🐱</p>
+            
+            <!-- Stars -->
+            <div id="victory-stars" class="flex justify-center space-x-2 text-3xl mb-4 text-yellow-400">
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+            </div>
+
+            <!-- Stats Summary -->
+            <div class="bg-slate-50 rounded-2xl p-3 text-xs text-slate-600 mb-6 space-y-1 text-left border border-slate-100">
+                <div class="flex justify-between"><span>คะแนนรวมทั้งหมด:</span> <strong id="summary-score" class="text-purple-600">0</strong></div>
+                <div class="flex justify-between"><span>ตอบถูก / ทั้งหมด:</span> <strong id="summary-correct" class="text-emerald-600">0 / 0</strong></div>
+                <div class="flex justify-between"><span>ใช้ตัวช่วย Hint:</span> <strong id="summary-hints" class="text-amber-600">0 ครั้ง</strong></div>
+            </div>
+
+            <button onclick="restartGame()" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 rounded-2xl shadow-lg transition text-base">
+                เล่นรอบใหม่อีกครั้ง 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- MESSAGE BOX (NO ALERT/CONFIRM) -->
+    <div id="msg-box" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl text-center border border-pink-100">
+            <div id="msg-icon" class="text-3xl mb-2">✨</div>
+            <p id="msg-text" class="text-sm font-semibold text-slate-700 mb-4">ข้อความแจ้งเตือน</p>
+            <button onclick="closeMsgBox()" class="w-full bg-brandBlue text-white font-bold py-2 rounded-xl text-sm">ตกลง</button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT GAME LOGIC -->
+    <script>
+        // --- GAME CONFIG & STATE (Declared at top to prevent TDZ ReferenceErrors) ---
+        let gameState = {
+            totalQuestions: 10,
+            initialChoices: 2,
+            signLangEnabled: false,
+            speechEnabled: true,
+            switchScanEnabled: false,
+            realReward: 'สติกเกอร์รูปแมวสุดน่ารัก 🐱',
+            
+            currentIndex: 0,
+            score: 0,
+            correctCount: 0,
+            incorrectStreak: 0,
+            correctStreak: 0,
+            hintLevel: 0, // 0: None, 1: Audio repeat, 2: Highlight, 3: Eliminate wrong
+            currentChoicesCount: 2,
+            
+            playerPosition: 0, // 0 to maxSteps
+            maxSteps: 10,
+            
+            shuffledQuestions: [],
+            currentQuestion: null,
+            activeOptions: [],
+            
+            activityLogs: [],
+            scanIndex: 0,
+            scanTimer: null
+        };
+
+        // --- DATA BANK (JSON format, easily extendable) ---
+        let questionBank = [
+            { id: 1, type: 'opposite', visual: '🪨', question: "คำว่า 'หนัก' ตรงข้ามกับคำใด?", answer: '🪶 เบา', options: ["🪶 เบา", "🧱 หนา", "📦 แน่น", "🗺️ กว้าง"] },
+            { id: 2, type: 'opposite', visual: '☀️', question: "คำว่า 'ร้อน' ตรงข้ามกับคำใด?", answer: '❄️ เย็น', options: ["❄️ เย็น", "🍵 อุ่น", "🏜️ แห้ง", "🌧️ ชื้น"] },
+            { id: 3, type: 'opposite', visual: '🐘', question: "คำว่า 'ใหญ่' ตรงข้ามกับคำใด?", answer: '🐜 เล็ก', options: ["🐜 เล็ก", "🚪 แคบ", "📄 บาง", "📏 สั้น"] },
+            { id: 4, type: 'opposite', visual: '🏎️', question: "คำว่า 'เร็ว' ตรงข้ามกับคำใด?", answer: '🐢 ช้า', options: ["🐢 ช้า", "⏰ รีบ", "⚡ ไว", "🚨 ด่วน"] },
+            { id: 5, type: 'opposite', visual: '🦒', question: "คำว่า 'สูง' ตรงข้ามกับคำใด?", answer: '🌱 เตี้ย', options: ["🌱 เตี้ย", "🐍 ยาว", "📚 หนา", "🐘 ใหญ่"] },
+            { id: 6, type: 'opposite', visual: '💡', question: "คำว่า 'สว่าง' ตรงข้ามกับคำใด?", answer: '🌑 มืด', options: ["🌑 มืด", "💎 ใส", "☀️ แจ่ม", "🔍 ชัด"] },
+            { id: 7, type: 'opposite', visual: '🔓', question: "คำว่า 'เปิด' ตรงข้ามกับคำใด?", answer: '🔒 ปิด', options: ["🔒 ปิด", "👋 ผลัก", "🪢 ดึง", "🚪 แง้ม"] },
+            { id: 8, type: 'opposite', visual: '✨', question: "คำว่า 'สะอาด' ตรงข้ามกับคำใด?", answer: '🗑️ สกปรก', options: ["🗑️ สกปรก", "🌸 หอม", "🥗 สด", "🎁 ใหม่"] },
+            { id: 9, type: 'opposite', visual: '🪢', question: "คำว่า 'ดึง' ตรงข้ามกับคำใด?", answer: '✋ ผลัก', options: ["✋ ผลัก", "✊ จับ", "🤛 กำ", "⚓ ยึด"] },
+            { id: 10, type: 'opposite', visual: '🏠', question: "คำว่า 'เข้า' ตรงข้ามกับคำใด?", answer: '🚪 ออก', options: ["🚪 ออก", "🚶 เดิน", "👣 ก้าว", "🛋️ พัก"] },
+        ];
+
+        function applyInjectedQuestions(injected) {
+            let list = [];
+            if (Array.isArray(injected)) list = injected;
+            else if (injected && Array.isArray(injected.questions)) list = injected.questions;
+            else if (injected && Array.isArray(injected.items)) list = injected.items;
+            else if (injected && typeof injected === 'object') list = [injected];
+            if (list.length === 0) return;
+
+            try {
+                const visualIcons = ['🏃', '🌟', '🎯', '🚀', '🔥', '🏆', '🏁'];
+                questionBank = list.map((item, idx) => {
+                    const rawChoices = ((item.payload && Array.isArray(item.payload.choices)) ? item.payload.choices : (item.choices || [])).slice(0, 4);
+                    while (rawChoices.length < 2) {
+                        rawChoices.push({ id: 'dummy_' + rawChoices.length, text: 'ตัวเลือกสำรอง' });
+                    }
+                    const correctChoice = rawChoices.find(c => c.isCorrect || c.id === item.correctChoiceId || (item.payload && item.payload.answer && item.payload.answer.choice_ids && item.payload.answer.choice_ids.includes(c.id))) || rawChoices[0];
+                    const answer = correctChoice.text || correctChoice.label || String(correctChoice);
+                    const shuffledChoices = [...rawChoices].sort(() => Math.random() - 0.5);
+                    const options = shuffledChoices.map(c => c.text || c.label || String(c));
+                    const prompt = item.prompt || item.title || item.question || `ข้อที่ ${idx + 1}`;
+                    return {
+                        id: idx + 1,
+                        type: 'custom',
+                        visual: item.icon || visualIcons[idx % visualIcons.length],
+                        question: prompt,
+                        answer: answer,
+                        options: options
+                    };
+                });
+                gameState.totalQuestions = questionBank.length;
+                gameState.maxSteps = questionBank.length;
+                initGame();
+            } catch(e) { console.warn(e); }
+        }
+
+        if (window.INJECTED_QUESTIONS) {
+            applyInjectedQuestions(window.INJECTED_QUESTIONS);
+        }
+        window.addEventListener('message', (e) => {
+            if (e.data && e.data.type === 'INJECT_QUESTIONS' && e.data.questions) {
+                applyInjectedQuestions(e.data.questions);
+                const modal = document.getElementById('start-screen-modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.style.display = 'none';
+                }
+                initGame();
+            }
+        });
+        window.parent?.postMessage({ type: 'TEMPLATE_READY' }, '*');
+
+        // --- INIT & BOOT LOADER ---
+        function bootGame() {
+            setupKeyboardListeners();
+            if (window.INJECTED_QUESTIONS) {
+                applyInjectedQuestions(window.INJECTED_QUESTIONS);
+            } else {
+                initGame();
+            }
+        }
+
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            setTimeout(bootGame, 20);
+        } else {
+            window.addEventListener('DOMContentLoaded', bootGame);
+            window.addEventListener('load', bootGame);
+        }
+
+        function startGameFromIntro() {
+            const modal = document.getElementById('start-screen-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }
+            initGame();
+        }
+
+        function initGame() {
+            // Read settings from modal if available
+            const totalQSel = document.getElementById('setting-total-questions');
+            const initChoicesSel = document.getElementById('setting-initial-choices');
+            const signCb = document.getElementById('setting-signlang');
+            const speechCb = document.getElementById('setting-speech');
+            const switchCb = document.getElementById('setting-switch-scan');
+            const rewardInput = document.getElementById('setting-real-reward');
+
+            const isCustom = questionBank.length > 0 && questionBank[0].type === 'custom';
+            if (isCustom) {
+                gameState.totalQuestions = questionBank.length;
+                gameState.currentChoicesCount = Math.min(3, questionBank[0].options ? questionBank[0].options.length : 3);
+            } else {
+                if (totalQSel) gameState.totalQuestions = parseInt(totalQSel.value);
+                if (initChoicesSel) gameState.initialChoices = parseInt(initChoicesSel.value);
+                gameState.currentChoicesCount = gameState.initialChoices;
+            }
+            if (signCb) gameState.signLangEnabled = signCb.checked;
+            if (speechCb) gameState.speechEnabled = speechCb.checked;
+            if (switchCb) gameState.switchScanEnabled = switchCb.checked;
+            if (rewardInput) gameState.realReward = rewardInput.value;
+
+            // Reset dynamic variables
+            gameState.currentIndex = 0;
+            gameState.score = 0;
+            gameState.correctCount = 0;
+            gameState.incorrectStreak = 0;
+            gameState.correctStreak = 0;
+            gameState.playerPosition = 0;
+            gameState.activityLogs = [];
+            
+            // Setup questions pool
+            if (isCustom) {
+                gameState.shuffledQuestions = [...questionBank];
+                gameState.totalQuestions = questionBank.length;
+                gameState.maxSteps = questionBank.length;
+            } else {
+                let pool = [...questionBank];
+                while(pool.length < gameState.totalQuestions) {
+                    pool = pool.concat([...questionBank]);
+                }
+                gameState.shuffledQuestions = pool.sort(() => 0.5 - Math.random()).slice(0, gameState.totalQuestions);
+                gameState.maxSteps = gameState.shuffledQuestions.length;
+            }
+
+            loadQuestion();
+            updateTrackUI();
+            stopSwitchScan();
+            if (gameState.switchScanEnabled) {
+                startSwitchScan();
+            }
+        }
+
+        // --- LOAD QUESTION ---
+        function loadQuestion() {
+            if (gameState.currentIndex >= gameState.shuffledQuestions.length) {
+                triggerVictory();
+                return;
+            }
+
+            gameState.currentQuestion = gameState.shuffledQuestions[gameState.currentIndex];
+            gameState.hintLevel = 0;
+
+            // Update Progress Text
+            document.getElementById('header-progress-text').innerText = `ข้อ ${gameState.currentIndex + 1} / ${gameState.totalQuestions}`;
+            
+            // Update Remaining to Finish text
+            const remainingCount = gameState.totalQuestions - gameState.currentIndex;
+            const remainingEl = document.getElementById('remaining-to-finish-text');
+            if (remainingEl) {
+                remainingEl.innerText = `เหลืออีก ${remainingCount} ข้อ`;
+            }
+
+            // Sign language box toggle (Null-guarded to prevent JS crash)
+            const signBox = document.getElementById('sign-lang-box');
+            if (signBox) {
+                if (gameState.signLangEnabled) {
+                    signBox.classList.remove('hidden');
+                    const placeholder = document.getElementById('sign-lang-placeholder');
+                    if (placeholder) {
+                        placeholder.innerText = `[ แสดงภาษามือ: ${gameState.currentQuestion.answer} ]`;
+                    }
+                } else {
+                    signBox.classList.add('hidden');
+                }
+            }
+
+            // Question Type Tag & Visual
+            const typeTag = document.getElementById('question-type-tag');
+            if (gameState.currentQuestion.type === 'image-to-letter') {
+                typeTag.innerHTML = `<i class="fa-solid fa-image mr-1"></i> ภาพ ➔ ตัวอักษร`;
+            } else if (gameState.currentQuestion.type === 'letter-to-image') {
+                typeTag.innerHTML = `<i class="fa-solid fa-font mr-1"></i> ตัวอักษร ➔ ภาพ`;
+            } else {
+                typeTag.innerHTML = `<i class="fa-solid fa-flag-checkered mr-1"></i> ตะลุยเส้นชัย`;
+            }
+
+            document.getElementById('prompt-visual').innerText = gameState.currentQuestion.visual;
+            document.getElementById('prompt-text').innerText = gameState.currentQuestion.question;
+
+            // Build Options based on current difficulty choices count
+            buildOptions();
+
+            // Speak question if enabled
+            if (gameState.speechEnabled) {
+                speakText(gameState.currentQuestion.question);
+            }
+        }
+
+        // --- BUILD OPTIONS ---
+        function buildOptions() {
+            const correctAns = gameState.currentQuestion.answer;
+            const isLetterAnswer = gameState.currentQuestion.type === 'image-to-letter';
+
+            let selectedChoices = [];
+            if (gameState.currentQuestion.options && Array.isArray(gameState.currentQuestion.options) && gameState.currentQuestion.options.length >= 2) {
+                const rawOpts = [...gameState.currentQuestion.options];
+                if (!rawOpts.includes(correctAns)) {
+                    rawOpts[0] = correctAns;
+                }
+                selectedChoices = rawOpts;
+            } else {
+                const letterPool = ['ก', 'ข', 'ค', 'ง', 'จ', 'ช', 'ร', 'ม'];
+                const imagePool = ['🐔', '🥚', '🐘', '🐃', '🐍', '🍽️', '⛵', '🐴'];
+                
+                const targetPool = isLetterAnswer ? letterPool : imagePool;
+                let distractors = targetPool.filter(item => item !== correctAns);
+                distractors.sort(() => 0.5 - Math.random());
+
+                selectedChoices = [correctAns, ...distractors.slice(0, gameState.currentChoicesCount - 1)];
+                selectedChoices.sort(() => 0.5 - Math.random());
+            }
+            gameState.activeOptions = selectedChoices;
+
+            const grid = document.getElementById('options-grid');
+            if (grid) {
+                grid.innerHTML = '';
+
+                // ปรับสีขอบการ์ดตัวเลือกตามประเภท (ตัวอักษร = ม่วง, ภาพ = ส้ม)
+                const borderColorClass = isLetterAnswer ? 'border-purple-300 hover:bg-purple-50' : 'border-orange-300 hover:bg-orange-50';
+                const badgeColorClass = isLetterAnswer ? 'bg-purple-100 text-purple-700' : 'bg-orange-100 text-orange-700';
+
+                gameState.activeOptions.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.id = `option-btn-${idx}`;
+                    btn.className = `choice option-btn border-2 ${borderColorClass}`;
+                    
+                    // เลย์เอาต์ Flex มาตรฐาน: [ป้ายหมายเลข static] [ข้อความ choice-text]
+                    btn.innerHTML = `
+                        <span class="choice-badge ${badgeColorClass}">
+                            ${idx + 1}
+                        </span>
+                        <span class="choice-text">${opt}</span>
+                    `;
+                    btn.onclick = () => handleAnswer(opt, idx);
+                    grid.appendChild(btn);
+                });
+                try {
+                    if (typeof window.fitAllChoices === 'function') {
+                        window.fitAllChoices(grid);
+                    }
+                } catch (e) {
+                    console.warn('fitAllChoices warning:', e);
+                }
+            }
+        }
+
+        // --- HANDLE ANSWER ---
+        function handleAnswer(selectedOpt, btnIndex) {
+            const correctAns = gameState.currentQuestion.answer;
+            const isCorrect = (selectedOpt === correctAns);
+
+            logActivity(gameState.currentQuestion.question, selectedOpt, isCorrect, gameState.hintLevel);
+
+            if (isCorrect) {
+                // Correct!
+                gameState.correctCount++;
+                gameState.correctStreak++;
+                gameState.incorrectStreak = 0;
+                gameState.score += 125;
+
+                // Increase adaptive difficulty if correct streak >= 3
+                if (gameState.correctStreak >= 3 && gameState.currentChoicesCount < 4) {
+                    gameState.currentChoicesCount++;
+                    gameState.correctStreak = 0;
+                }
+
+                // Advance player on track
+                gameState.playerPosition = Math.min(gameState.maxSteps, gameState.playerPosition + 1);
+
+                showFeedbackBadge("เก่งมาก! 🌟");
+                showFloatingScore("+125");
+                speakText("เก่งมากค่ะ");
+
+                // Next question after short delay
+                setTimeout(() => {
+                    gameState.currentIndex++;
+                    loadQuestion();
+                    updateTrackUI();
+                }, 1000);
+
+            } else {
+                // Incorrect! No penalty, show hint or feedback
+                gameState.incorrectStreak++;
+                gameState.correctStreak = 0;
+
+                // Decrease choices or trigger hint if incorrect streak >= 2
+                if (gameState.incorrectStreak >= 2) {
+                    applyHint();
+                    gameState.incorrectStreak = 0;
+                } else {
+                    showFeedbackBadge("ลองใหม่นะจ๊ะ 💪");
+                    speakText("ลองใหม่นะจ๊ะ");
+                }
+            }
+            updateTrackUI();
+        }
+
+        // --- HINT SYSTEM (3 Levels) ---
+        function applyHint() {
+            gameState.hintLevel++;
+            if (gameState.hintLevel === 1) {
+                // Level 1: Repeat Audio
+                speakText(gameState.currentQuestion.question);
+                showCustomMsg("คำแนะนำ", "ฟังเสียงคำถามอีกครั้ง ตั้งใจฟังดีๆ นะคะ 🎧");
+            } else if (gameState.hintLevel === 2) {
+                // Level 2: Highlight correct answer
+                showCustomMsg("คำแนะนำ", "ลองมองหาตัวเลือกที่ซ่อนอยู่ดีๆ นะคะ 💡");
+                gameState.activeOptions.forEach((opt, idx) => {
+                    if (opt === gameState.currentQuestion.answer) {
+                        const btn = document.getElementById(`option-btn-${idx}`);
+                        if (btn) btn.classList.add('border-amber-400', 'bg-amber-50');
+                    }
+                });
+            } else {
+                // Level 3: Eliminate one wrong answer
+                showCustomMsg("คำแนะนำ", "ตัดตัวเลือกที่ไม่ใช่ออกให้แล้ว ลองเลือกดูจ้า! 🐱");
+                let wrongIndices = [];
+                gameState.activeOptions.forEach((opt, idx) => {
+                    if (opt !== gameState.currentQuestion.answer) wrongIndices.push(idx);
+                });
+                if (wrongIndices.length > 0) {
+                    const toDisable = wrongIndices[0];
+                    const btn = document.getElementById(`option-btn-${toDisable}`);
+                    if (btn) {
+                        btn.style.opacity = '0.3';
+                        btn.style.pointerEvents = 'none';
+                    }
+                }
+            }
+        }
+
+        // --- TRACK UI & SEGMENTED MILESTONES ---
+        function updateTrackUI() {
+            const container = document.getElementById('track-segments-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const total = gameState.maxSteps;
+            const current = gameState.playerPosition;
+
+            document.getElementById('current-step-num').innerText = current;
+            document.getElementById('total-step-num').innerText = total;
+
+            for (let i = 1; i <= total; i++) {
+                const seg = document.createElement('div');
+                seg.className = `flex-1 h-8 mx-0.5 rounded-lg flex items-center justify-center text-xs font-bold transition-all relative border ${
+                    i <= current 
+                        ? 'bg-pink-500 text-white border-pink-600 shadow-sm' 
+                        : 'bg-white text-slate-400 border-slate-200'
+                }`;
+                
+                if (i === current) {
+                    seg.innerHTML = `<span class="cat-bounce text-base">🐱</span>`;
+                } else if (i === total) {
+                    seg.innerHTML = `<i class="fa-solid fa-trophy text-yellow-500"></i>`;
+                } else {
+                    seg.innerText = i;
+                }
+                container.appendChild(seg);
+            }
+        }
+
+        // --- FEEDBACK & NOTIFICATIONS ---
+        function showFeedbackBadge(text) {
+            const badge = document.getElementById('feedback-badge');
+            badge.innerText = text;
+            badge.classList.remove('hidden');
+            setTimeout(() => {
+                badge.classList.add('hidden');
+            }, 1200);
+        }
+
+        function showFloatingScore(text) {
+            const box = document.getElementById('floating-score-box');
+            const el = document.createElement('div');
+            el.className = 'text-pink-600 font-extrabold text-xl float-score';
+            el.innerText = text;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        }
+
+        // --- SPEECH SYNTHESIS (Web Speech API) ---
+        function speakText(text) {
+            if (!gameState.speechEnabled) return;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'th-TH';
+                utterance.rate = 0.85; // slightly slower for maximum clarity
+                utterance.pitch = 1.1; // friendly child-friendly pitch
+                utterance.volume = 1.0;
+
+                // Try to find a high quality Thai voice if available
+                const voices = window.speechSynthesis.getVoices();
+                const thaiVoice = voices.find(v => v.lang.includes('th') || v.lang.includes('TH'));
+                if (thaiVoice) {
+                    utterance.voice = thaiVoice;
+                }
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function readQuestionAudio() {
+            if (gameState.currentQuestion) {
+                speakText(gameState.currentQuestion.question);
+            }
+        }
+
+        // --- VICTORY CELEBRATION ---
+        function triggerVictory() {
+            stopSwitchScan();
+            const modal = document.getElementById('victory-modal');
+            document.getElementById('summary-score').innerText = gameState.score;
+            document.getElementById('summary-correct').innerText = `${gameState.correctCount} / ${gameState.totalQuestions}`;
+            
+            // Calculate stars based on correct ratio
+            const ratio = gameState.correctCount / gameState.totalQuestions;
+            const starsContainer = document.getElementById('victory-stars');
+            if (ratio >= 0.8) {
+                starsContainer.innerHTML = '<i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>';
+            } else if (ratio >= 0.5) {
+                starsContainer.innerHTML = '<i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star text-slate-300"></i>';
+            } else {
+                starsContainer.innerHTML = '<i class="fa-solid fa-star"></i><i class="fa-regular fa-star text-slate-300"></i><i class="fa-regular fa-star text-slate-300"></i>';
+            }
+
+            document.getElementById('victory-reward-display').innerText = `รางวัล: ${gameState.realReward}`;
+            modal.classList.remove('hidden');
+            speakText("ยินดีด้วยค่ะ ถึงเส้นชัยแล้ว");
+        }
+
+        function restartGame() {
+            document.getElementById('victory-modal').classList.add('hidden');
+            initGame();
+        }
+
+        // --- MODALS CONTROL ---
+        function openHelpModal() {
+            document.getElementById('help-modal').classList.remove('hidden');
+        }
+        function closeHelpModal() {
+            document.getElementById('help-modal').classList.add('hidden');
+        }
+
+        function openParentModal() {
+            renderActivityLog();
+            document.getElementById('parent-modal').classList.remove('hidden');
+        }
+        function closeParentModal() {
+            document.getElementById('parent-modal').classList.add('hidden');
+        }
+
+        function showCustomMsg(title, text) {
+            document.getElementById('msg-text').innerText = text;
+            document.getElementById('msg-box').classList.remove('hidden');
+        }
+        function closeMsgBox() {
+            document.getElementById('msg-box').classList.add('hidden');
+        }
+
+        // --- TEACHER / PARENT LOGGING ---
+        function logActivity(qText, chosen, isCorrect, hintLv) {
+            gameState.activityLogs.unshift({
+                time: new Date().toLocaleTimeString(),
+                question: qText,
+                chosen: chosen,
+                correct: isCorrect ? 'ถูก' : 'ผิด',
+                hint: hintLv
+            });
+        }
+
+        function renderActivityLog() {
+            const list = document.getElementById('activity-log-list');
+            if (gameState.activityLogs.length === 0) {
+                list.innerHTML = `<p class="text-slate-400 italic">ยังไม่มีประวัติในรอบนี้</p>`;
+                return;
+            }
+            list.innerHTML = '';
+            gameState.activityLogs.forEach(log => {
+                const item = document.createElement('div');
+                item.className = `flex justify-between items-center py-1 border-b border-slate-100 ${log.correct === 'ถูก' ? 'text-emerald-700' : 'text-rose-600'}`;
+                item.innerHTML = `<span>[${log.time}] ตอบ "${log.chosen}" (${log.correct})</span><span class="text-slate-400 text-[10px]">Hint: L${log.hint}</span>`;
+                list.appendChild(item);
+            });
+        }
+
+        function applySettings() {
+            closeParentModal();
+            initGame();
+        }
+
+        // --- ACCESSIBILITY: KEYBOARD / SWITCH SCANNING ---
+        function setupKeyboardListeners() {
+            window.addEventListener('keydown', (e) => {
+                // ป้องกันการกดปุ่มคีย์บอร์ดทำงานขณะที่หน้าต่าง Modal (เช่น หน้าเริ่มเกม, ตั้งค่า, ชนะ) เปิดอยู่
+                const startHidden = document.getElementById('start-screen-modal').classList.contains('hidden');
+                const parentHidden = document.getElementById('parent-modal').classList.contains('hidden');
+                const helpHidden = document.getElementById('help-modal').classList.contains('hidden');
+                const victoryHidden = document.getElementById('victory-modal').classList.contains('hidden');
+
+                if (!startHidden || !parentHidden || !helpHidden || !victoryHidden) return;
+
+                // รองรับการกดปุ่มตัวเลข 1, 2, 3, 4 เพื่อเลือกคำตอบ
+                if (['1', '2', '3', '4'].includes(e.key)) {
+                    const idx = parseInt(e.key) - 1;
+                    const targetBtn = document.getElementById(`option-btn-${idx}`);
+                    if (targetBtn && targetBtn.style.pointerEvents !== 'none') {
+                        targetBtn.click();
+                    }
+                }
+
+                // รองรับการกด Enter หรือ Spacebar สำหรับโหมดสแกนอัตโนมัติ
+                if (e.key === 'Enter' || e.key === ' ') {
+                    if (gameState.switchScanEnabled) {
+                        e.preventDefault();
+                        const activeBtn = document.getElementById(`option-btn-${gameState.scanIndex}`);
+                        if (activeBtn && activeBtn.style.pointerEvents !== 'none') {
+                            activeBtn.click();
+                        }
+                    }
+                }
+            });
+        }
+
+        function startSwitchScan() {
+            gameState.scanIndex = 0;
+            gameState.scanTimer = setInterval(() => {
+                const totalOpt = gameState.activeOptions.length;
+                if (totalOpt === 0) return;
+                
+                // Clear previous highlight
+                for (let i = 0; i < totalOpt; i++) {
+                    const btn = document.getElementById(`option-btn-${i}`);
+                    if (btn) btn.classList.remove('scan-highlight');
+                }
+
+                // Highlight current
+                const currentBtn = document.getElementById(`option-btn-${gameState.scanIndex}`);
+                if (currentBtn) currentBtn.classList.add('scan-highlight');
+
+                gameState.scanIndex = (gameState.scanIndex + 1) % totalOpt;
+            }, 1200);
+        }
+
+        function stopSwitchScan() {
+            if (gameState.scanTimer) {
+                clearInterval(gameState.scanTimer);
+                gameState.scanTimer = null;
+            }
+        }
+    </script>
+</body>
+</html>

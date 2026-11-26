@@ -1,0 +1,165 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "version": "1.0.0",
+  "description": "Central registry of accessible educational game templates for OKRP",
+  "templates": [
+    {
+      "canonical_id": "wave_play_ar_world",
+      "aliases": [
+        "wave-play",
+        "mole-audio-2choice",
+        "vision_audio_mole",
+        "whack_a_mole"
+      ],
+      "name_th": "Wave & Play: AR World",
+      "primary_learner_category": "visual",
+      "supported_learner_categories": [
+        "visual",
+        "physical"
+      ],
+      "question_type": "mcq_single",
+      "choices_count": {
+        "min": 2,
+        "max": 2
+      },
+      "items_count": {
+        "min": 5,
+        "max": 10
+      },
+      "description_th": "เกม AR หรือคีย์บอร์ด 2 ตัวเลือก Wave & Play ตอบด้วยการยกมือซ้าย/ขวา หรือแตะเลือก พร้อมเสียงอ่านนำทาง",
+      "name_en": "Wave & Play: AR World"
+    },
+    {
+      "canonical_id": "fill-blank",
+      "aliases": [
+        "fill_blank_reading_writing"
+      ],
+      "name_th": "เติมคำในช่องว่าง",
+      "primary_learner_category": "ld",
+      "supported_learner_categories": [
+        "ld",
+        "hearing"
+      ],
+      "question_type": "fill_blank",
+      "choices_count": {
+        "min": 0,
+        "max": 4
+      },
+      "items_count": {
+        "min": 5,
+        "max": 10
+      },
+      "description_th": "เกมเติมคำในช่องว่างสำหรับผู้เรียนด้านการอ่านเขียน ตรวจตาม accepted_answers ใน source"
+    },
+    {
+      "canonical_id": "memory-card-matching",
+      "aliases": [
+        "memory_card_matching"
+      ],
+      "name_th": "เปิดแผ่นป้ายจับคู่",
+      "primary_learner_category": "hearing",
+      "supported_learner_categories": [
+        "hearing",
+        "autism"
+      ],
+      "question_type": "matching",
+      "choices_count": {
+        "min": 0,
+        "max": 0
+      },
+      "items_count": {
+        "min": 5,
+        "max": 8
+      },
+      "description_th": "เกมเปิดแผ่นป้ายจับคู่สำหรับผู้เรียนด้านการได้ยิน ใช้คู่ความสัมพันธ์ pairs ที่ source ระบุจริง"
+    },
+    {
+      "canonical_id": "categorize",
+      "aliases": [
+        "categorize_intellectual"
+      ],
+      "name_th": "จัดหมวดหมู่",
+      "primary_learner_category": "intellectual",
+      "supported_learner_categories": [
+        "intellectual",
+        "autism"
+      ],
+      "question_type": "categorize",
+      "choices_count": {
+        "min": 2,
+        "max": 4
+      },
+      "items_count": {
+        "min": 5,
+        "max": 10
+      },
+      "description_th": "เกมจำแนกรายการลงหมวดหมู่สำหรับผู้เรียนด้านสติปัญญา แต่ละรายการมีหมวดที่ถูกต้องแน่นอน"
+    },
+    {
+      "canonical_id": "finish-line-race",
+      "aliases": [
+        "finish_line_body"
+      ],
+      "name_th": "แข่งตอบเข้าเส้นชัย",
+      "primary_learner_category": "physical",
+      "supported_learner_categories": [
+        "physical",
+        "intellectual"
+      ],
+      "question_type": "mcq_single",
+      "choices_count": {
+        "min": 3,
+        "max": 4
+      },
+      "items_count": {
+        "min": 5,
+        "max": 10
+      },
+      "description_th": "เกมแข่งตอบคำถามเข้าเส้นชัย ปุ่มใหญ่พิเศษ ลู่วิ่งปรับความยาว 5-10 ข้อตามจำนวนจริง"
+    },
+    {
+      "canonical_id": "subway-correct-lane",
+      "aliases": [
+        "subway_correct_lane_adhd"
+      ],
+      "name_th": "วิ่งลู่เลือกคำตอบ (Subway Runner)",
+      "primary_learner_category": "behavioral",
+      "supported_learner_categories": [
+        "behavioral",
+        "physical"
+      ],
+      "question_type": "mcq_single",
+      "choices_count": {
+        "min": 3,
+        "max": 3
+      },
+      "items_count": {
+        "min": 5,
+        "max": 10
+      },
+      "description_th": "เกมสไตล์วิ่ง 3 ลู่ สลับเลนเข้าประตูคำตอบที่ถูกต้อง คำถามสั้น ตัดสินใจเร็ว"
+    },
+    {
+      "canonical_id": "fishing-correct-answer",
+      "aliases": [
+        "fishing_correct_answer_autism"
+      ],
+      "name_th": "ตกปลาเลือกคำตอบ",
+      "primary_learner_category": "autism",
+      "supported_learner_categories": [
+        "autism",
+        "intellectual"
+      ],
+      "question_type": "mcq_single",
+      "choices_count": {
+        "min": 2,
+        "max": 3
+      },
+      "items_count": {
+        "min": 5,
+        "max": 10
+      },
+      "description_th": "เกมตกปลาเลือกคำตอบ บรรยากาศสงบ ผ่อนคลาย คำสั่งสม่ำเสมอ ลดสิ่งเร้า"
+    }
+  ]
+}

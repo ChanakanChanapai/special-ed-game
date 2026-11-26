@@ -1,0 +1,353 @@
+/* ==========================================================================
+   shared-ui.css - 2D Top-Down Cozy Game Art / Cozy Life-Sim Design System
+   Aesthetic:
+   - Dark warm brown outlines (#4A3525)
+   - Soft sage green grass (#A3B899, #E2EAD9, #6C8A62)
+   - Warm wood tones (#C68B59, #D4A373, #8A5A36, #EEDCC8)
+   - Calm blue water (#BDE0FE, #A0C4E2, #D4ECEF)
+   - Muted pastel color palette, calm and low-stimulation
+   - Cute miniature props (wooden cabin, small pier, bunny on tube, potted plants, rocks)
+   - Clean composition, NO harsh shadows (soft warm stamp depth 0 3px 0 #4A3525)
+   ========================================================================== */
+
+@layer tokens, components, template, profile, theme;
+
+@layer tokens {
+  :root {
+    /* Dark Warm Brown Outlines */
+    --color-navy: #4A3525;
+    --color-border: #4A3525;
+    --ill-line: #4A3525;
+
+    /* Base Surfaces */
+    --color-white: #FFFFFF;
+    --color-bg: #F5F2EB;
+    --color-surface: #FFFDF9;
+    --color-surface-hover: #F8F3EA;
+    --color-cream: #FAF6EE;
+    --color-cream-card: #FFFDF9;
+
+    /* Soft Sage Green Grass */
+    --color-green: #6C8A62;
+    --color-sage: #A3B899;
+    --color-sage-light: #E2EAD9;
+    --color-sage-dark: #55714C;
+    --ill-accent: #A3B899;
+
+    /* Warm Wood Tones & Wooden Cabin */
+    --color-yellow: #D4A373;
+    --color-wood: #C68B59;
+    --color-wood-light: #EEDCC8;
+    --color-wood-dark: #8A5A36;
+    --color-wood-plank: #D4A373;
+    --ill-wood: #D4A373;
+
+    /* Calm Blue Water & Pier */
+    --color-blue: #70A9D4;
+    --color-water: #BDE0FE;
+    --color-water-deep: #A0C4E2;
+    --color-water-pier: #BEE1E6;
+    --ill-water: #BDE0FE;
+
+    /* Muted Pastel Accents */
+    --color-coral: #E59886;
+    --color-pastel-yellow: #FDE2B8;
+    --color-pastel-mint: #D5E0CF;
+    --color-pastel-blue: #BDE0FE;
+    --color-pastel-coral: #F8C3AC;
+    --color-pastel-lavender: #E6DCED;
+
+    /* Typography & Text */
+    --color-text-primary: #3D2817;
+    --color-text-secondary: #6B5441;
+    --color-badge-bg: #EEDCC8;
+    --color-badge-text: #4A3525;
+    --color-focus: #70A9D4;
+
+    --font-thai: 'Noto Sans Thai Looped', 'Sarabun', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-choice-min: 16px;
+    --font-choice-max: 24px;
+    --font-prompt-min: 20px;
+    --font-prompt-max: 28px;
+    --line-height-base: 1.55;
+    --letter-spacing-base: 0.02em;
+
+    --target-min-size: 56px;
+    --choice-gap: 12px;
+    --badge-size: max(36px, 1.4em);
+    --badge-font-size: max(16px, 0.75em);
+    --radius-choice: 18px;
+    --radius-badge: 50%;
+
+    --motion-duration: 0.2s;
+    --motion-scale-active: 0.98;
+    --text-scale: 1;
+  }
+
+  html[data-text-size="normal"] { --text-scale: 1; }
+  html[data-text-size="large"] { --text-scale: 1.15; }
+  html[data-text-size="xlarge"] { --text-scale: 1.3; }
+
+  html[data-contrast="high"]:not([data-profile*="vision"]) {
+    --color-bg: #2C2016;
+    --color-surface: #3D2817;
+    --color-border: #FDE2B8;
+    --color-text-primary: #FDE2B8;
+    --color-text-secondary: #EEDCC8;
+    --color-badge-bg: #4A3525;
+    --color-badge-text: #FDE2B8;
+    --color-focus: #BDE0FE;
+  }
+
+  html[data-motion="reduced"] {
+    --motion-duration: 0s;
+    --motion-scale-active: 1;
+  }
+}
+
+@layer profile {
+  html[data-profile*="hearing"] {
+    --font-choice-min: max(20px, var(--font-choice-min));
+    --font-choice-max: max(26px, var(--font-choice-max));
+    --font-prompt-min: max(24px, var(--font-prompt-min));
+    --font-prompt-max: max(32px, var(--font-prompt-max));
+  }
+  html[data-profile*="adhd"] {
+    --font-choice-min: max(20px, var(--font-choice-min));
+    --font-choice-max: max(26px, var(--font-choice-max));
+    --motion-duration: 0.1s;
+  }
+  html[data-profile*="autism"] {
+    --font-choice-min: max(20px, var(--font-choice-min));
+    --font-choice-max: max(26px, var(--font-choice-max));
+    --color-bg: #F5F2EB;
+    --motion-duration: 0s;
+    --motion-scale-active: 1;
+  }
+  html[data-profile*="reading"] {
+    --font-choice-min: max(22px, var(--font-choice-min));
+    --font-choice-max: max(30px, var(--font-choice-max));
+    --line-height-base: 1.85;
+    --letter-spacing-base: 0.04em;
+    --color-bg: #FAF6EE;
+  }
+  html[data-profile*="intellectual"] {
+    --font-choice-min: max(24px, var(--font-choice-min));
+    --font-choice-max: max(32px, var(--font-choice-max));
+    --target-min-size: max(64px, var(--target-min-size));
+  }
+  html[data-profile*="body"] {
+    --font-choice-min: max(22px, var(--font-choice-min));
+    --target-min-size: max(88px, var(--target-min-size));
+    --choice-gap: max(22px, var(--choice-gap));
+  }
+  html[data-profile*="vision"] {
+    --font-choice-min: max(28px, var(--font-choice-min));
+    --font-choice-max: max(40px, var(--font-choice-max));
+    --target-min-size: max(96px, var(--target-min-size));
+    --color-bg: #2C2016;
+    --color-surface: #1E150E;
+    --color-border: #FDE2B8;
+    --color-text-primary: #FDE2B8;
+    --color-text-secondary: #FFFFFF;
+    --color-badge-bg: #FDE2B8;
+    --color-badge-text: #2C2016;
+    --color-focus: #FFFFFF;
+  }
+}
+
+@layer components {
+  /* Cozy Game Shell & Base */
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+    font-family: var(--font-thai);
+  }
+
+  .game-shell {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px;
+    box-sizing: border-box;
+    font-family: var(--font-thai);
+    color: var(--color-text-primary);
+  }
+
+  /* Style Lock Header Bar (Warm Wood Planks / Cream Surface) */
+  .style-lock-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    background-color: var(--color-surface);
+    border: 2.5px solid var(--color-navy);
+    border-radius: 20px;
+    box-shadow: 0 3px 0 #4A3525;
+    margin-bottom: 14px;
+    box-sizing: border-box;
+  }
+
+  /* Mascot Row with Cozy Bunny / Miniature Prop */
+  .mascot-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  .mascot-avatar {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 2.5px solid var(--color-navy);
+    background: var(--color-surface);
+    box-shadow: 0 3px 0 #4A3525;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .mascot-svg {
+    width: 100%;
+    height: 100%;
+  }
+  .speech-bubble {
+    background: var(--color-surface);
+    border: 2.5px solid var(--color-navy);
+    border-radius: 20px;
+    padding: 14px 20px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--color-text-primary);
+    box-shadow: 0 3px 0 #4A3525;
+    flex: 1;
+  }
+
+  /* Question Prompt Card (Soft Cream with Warm Wood / Sage Accents) */
+  .prompt {
+    font-size: calc(clamp(var(--font-prompt-min), 2.5vw + 8px, var(--font-prompt-max)) * var(--text-scale));
+    font-weight: 800;
+    line-height: var(--line-height-base);
+    color: var(--color-text-primary);
+    text-align: center;
+    background-color: var(--color-surface);
+    border: 2.5px solid var(--color-navy);
+    border-radius: 22px;
+    padding: 18px 24px;
+    box-shadow: 0 3px 0 #4A3525;
+    margin-bottom: 16px;
+  }
+
+  /* Choices Grid */
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--choice-gap);
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Interactive Choice Buttons (Cozy Wood & Pastel Blocks) */
+  .choice {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 14px 20px;
+    min-height: var(--target-min-size);
+    border-radius: var(--radius-choice);
+    background-color: var(--color-surface);
+    border: 2.5px solid var(--color-navy);
+    box-shadow: 0 3px 0 #4A3525;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    transition: transform var(--motion-duration) ease, box-shadow var(--motion-duration) ease, filter var(--motion-duration) ease;
+  }
+  .choice:hover {
+    filter: brightness(1.03);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 #4A3525;
+  }
+  .choice:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #4A3525;
+  }
+  .choice:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  /* Muted pastel alternating cards */
+  .choices .choice:nth-child(4n+1) { background-color: #BDE0FE; } /* Calm Water */
+  .choices .choice:nth-child(4n+2) { background-color: #D5E0CF; } /* Soft Sage */
+  .choices .choice:nth-child(4n+3) { background-color: #FDE2B8; } /* Warm Wood Butter */
+  .choices .choice:nth-child(4n+4) { background-color: #F8C3AC; } /* Soft Peach */
+
+  .choice.choice--correct {
+    background-color: #D5E0CF;
+    border-color: #6C8A62;
+    color: #3D2817;
+  }
+  .choice.choice--incorrect {
+    background-color: #F8C3AC;
+    border-color: #8A5A36;
+    color: #3D2817;
+    opacity: 0.65;
+  }
+
+  /* Chunky Warm Wood Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 22px;
+    font-family: var(--font-thai);
+    font-size: 18px;
+    font-weight: 800;
+    border-radius: 18px;
+    border: 2.5px solid var(--color-navy);
+    background-color: var(--color-pastel-yellow);
+    color: var(--color-navy);
+    cursor: pointer;
+    box-shadow: 0 3px 0 #4A3525;
+    transition: transform var(--motion-duration) ease, box-shadow var(--motion-duration) ease;
+  }
+  .btn:hover { filter: brightness(1.04); }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #4A3525; }
+
+  .btn-icon-round {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2.5px solid var(--color-navy);
+    background: var(--color-pastel-yellow);
+    color: var(--color-navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #4A3525;
+  }
+
+  /* Minimalist Cozy Illustration Slot */
+  .minimalist-illustration-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 8px auto 14px auto;
+    width: 96px;
+    height: 96px;
+    background: #FFFDF9;
+    border: 2.5px solid #4A3525;
+    border-radius: 22px;
+    padding: 6px;
+    box-shadow: 0 3px 0 #4A3525;
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "version": "1.0.0",
+  "description": "Standardized learner categories and Thai terminology mapping for OKRP",
+  "enum_values": [
+    "visual",
+    "hearing",
+    "physical",
+    "behavioral",
+    "intellectual",
+    "autism",
+    "ld"
+  ],
+  "categories": [
+    {
+      "id": "visual",
+      "name_th": "ความบกพร่องทางการมองเห็น",
+      "short_name_th": "การมองเห็น",
+      "aliases_th": ["มองเห็น", "ตาบอด", "สายตาเลือนราง", "สายตา"],
+      "description_th": "ต้องการเสียงพากย์ (TTS) คอนทราสต์สูง และการนำทางด้วยเสียง/คีย์บอร์ด"
+    },
+    {
+      "id": "hearing",
+      "name_th": "ความบกพร่องทางการได้ยินหรือสื่อความหมาย",
+      "short_name_th": "การได้ยิน",
+      "aliases_th": ["ได้ยิน", "หูตึง", "หูหนวก"],
+      "description_th": "เน้นสื่อสารด้วยภาพ คำบรรยาย (Captions) และไม่พึ่งเสียงในการเล่น"
+    },
+    {
+      "id": "physical",
+      "name_th": "ความบกพร่องทางร่างกายหรือการเคลื่อนไหว",
+      "short_name_th": "ร่างกาย",
+      "aliases_th": ["ร่างกายและการเคลื่อนไหว", "กล้ามเนื้อ"],
+      "description_th": "ต้องการปุ่มขนาดใหญ่ แตะแทนลาก และสวิตช์เดี่ยว (Single Switch)"
+    },
+    {
+      "id": "behavioral",
+      "name_th": "ความบกพร่องทางจิตใจหรือพฤติกรรม (รวมสมาธิสั้น)",
+      "short_name_th": "สมาธิสั้น/พฤติกรรม",
+      "aliases_th": ["สมาธิสั้น", "พฤติกรรม", "ADHD"],
+      "description_th": "ต้องการลดสิ่งเร้า รอบเล่นสั้น ตัดสินใจเร็ว และคำชมเสริมแรงเชิงบวก"
+    },
+    {
+      "id": "intellectual",
+      "name_th": "ความบกพร่องทางสติปัญญา",
+      "short_name_th": "สติปัญญา",
+      "aliases_th": ["พัฒนาการช้า", "สติปัญญา"],
+      "description_th": "ต้องการเนื้อหาเรียบง่าย ตัวเลือกน้อย สาธิตนำ และ Hint ชัดเจน"
+    },
+    {
+      "id": "autism",
+      "name_th": "ออทิสติก",
+      "short_name_th": "ออทิสติก",
+      "aliases_th": ["ออทิซึม", "Autism"],
+      "description_th": "ต้องการขั้นตอนและตัวละครคงที่ ลดสิ่งเร้าฉูดฉาด และเสียงที่คุ้นเคย"
+    },
+    {
+      "id": "ld",
+      "name_th": "ความบกพร่องทางการเรียนรู้ (LD)",
+      "short_name_th": "การอ่านเขียน/LD",
+      "aliases_th": ["อ่านเขียน", "LD", "การเรียนรู้", "ดิสเล็กเซีย"],
+      "description_th": "ต้องการฟอนต์อ่านง่าย ระยะบรรทัดกว้าง และเสียงอ่านคู่ข้อความ"
+    }
+  ]
+}
+

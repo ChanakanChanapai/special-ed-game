@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="th" data-profile="intellectual">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>จัดของในร้านค้า - เกมการศึกษาสำหรับเด็กพิเศษ</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Universal Accessible Choice & Auto-Fit Text Engine -->
+    <link rel="stylesheet" href="shared-ui.css">
+    <script src="fit-text.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pastelPink: '#FFF0F5',
+                        pastelBlue: '#E0F7FA',
+                        pastelGreen: '#E8F5E9',
+                        pastelOrange: '#FFF3E0',
+                        softYellow: '#FFFDE7',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Sarabun', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            background-color: #F5F2EB;
+        }
+        .item-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            touch-action: none; /* Crucial for smooth mobile drag and drop */
+        }
+        .item-card:hover {
+            transform: scale(1.05);
+        }
+        .item-card.dragging {
+            opacity: 0.85;
+            transform: scale(1.15);
+            z-index: 50;
+        }
+        @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-bounce-gentle {
+            animation: bounce-gentle 2s infinite ease-in-out;
+        }
+        @keyframes pop-in {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        /* Custom scrollbar for settings & teacher mode */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col items-center justify-between overflow-x-hidden p-2 sm:p-4">
+
+    <!-- Welcome / Onboarding Overlay (Shown before entering the game) -->
+    <div id="welcome-modal" class="fixed inset-0 bg-[#E2EAD9]/95 backdrop-blur-sm z-50 flex items-center justify-center p-4 sm:p-6">
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl border-4 border-[#4A3525] animate-pop">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <!-- Left Column: Title & Mascot & CTA -->
+                <div class="flex flex-col items-center text-center p-2">
+                    <div class="text-6xl mb-2 animate-bounce-gentle">🐱🛒</div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#3D2817] mb-1">จัดของในร้านค้า</h1>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-500 mb-3">Logic Match: Categorize & Win</p>
+                    
+                    <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 mb-4 text-xs font-bold text-amber-900 leading-relaxed text-left w-full shadow-xs">
+                        🌟 <mark class="bg-amber-200 text-amber-900 px-1 rounded">เหมาะกับผู้พิการทางสติปัญญา</mark>: ฝึกทักษะคิดรวบยอด แยกแยะหมวดหมู่ และการใช้ชีวิตประจำวันผ่านภาพและเสียงโดยไม่มีความกดดัน
+                    </div>
+
+                    <button onclick="startGameFromWelcome()" class="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-extrabold text-base sm:text-lg py-3.5 px-6 rounded-2xl shadow-lg transition transform active:scale-95 cursor-pointer">
+                        🚀 เริ่มเล่นเกมกันเลย!
+                    </button>
+                </div>
+
+                <!-- Right Column: How to play steps -->
+                <div class="bg-slate-50 border-2 border-pink-100 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3">
+                    <h2 class="text-sm font-extrabold text-pink-600 uppercase tracking-wider flex items-center gap-2">
+                        📖 วิธีการเล่นง่ายๆ 2 ขั้นตอน
+                    </h2>
+
+                    <div class="space-y-2.5">
+                        <div class="flex items-start gap-3 bg-white p-3 rounded-xl border border-sky-100 shadow-xs">
+                            <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 font-black text-sm flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800">แตะเลือกสินค้าด้านล่าง</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">คลิกการ์ดสินค้าที่ต้องการจัดเข้าตู้ การ์ดจะเรืองแสงสีชมพู</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 bg-white p-3 rounded-xl border border-pink-100 shadow-xs">
+                            <span class="w-8 h-8 rounded-xl bg-[#E2EAD9] text-[#3D2817] font-black text-sm flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800">แตะตู้หมวดหมู่ด้านบน</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">แตะตู้ที่ตรงหมวดหมู่ หรือใช้นิ้วลากการ์ดสินค้าไปหย่อนลงตู้ได้เลย</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 text-xs text-slate-600 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+                            <span class="text-base shrink-0">💡</span>
+                            <span>ไม่ต้องกังวล! ไม่มีเวลาจำกัด หากตอบผิดมีคำใบ้ช่วยตลอดเวลาจ้า</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full max-w-6xl bg-white/90 backdrop-blur shadow-md rounded-2xl p-3 flex items-center justify-between mb-3 z-20">
+        <div class="flex items-center space-x-2">
+            <span class="text-2xl">🐱</span>
+            <h1 class="text-base sm:text-lg font-bold text-slate-800">เกมจัดหมวดหมู่สิ่งของ</h1>
+        </div>
+        <div class="flex items-center space-x-2">
+            <!-- Score Display Badge -->
+            <span id="score-display" class="bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full border border-amber-200 shadow-xs">
+                คะแนน: 0
+            </span>
+            <!-- Accessibility Settings Button -->
+            <button onclick="openSettingsModal()" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 p-2.5 rounded-full font-bold shadow transition flex items-center justify-center text-lg w-10 h-10 cursor-pointer" aria-label="ตั้งค่าการเข้าถึง">
+                🛠️
+            </button>
+            <!-- Help / Instructions Button -->
+            <button onclick="openHelpModal()" class="bg-sky-400 hover:bg-sky-500 text-white p-2.5 rounded-full font-bold shadow transition flex items-center justify-center text-lg w-10 h-10 cursor-pointer" aria-label="วิธีเล่น">
+                ❓
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Game Container (Landscape / Horizontal Friendly Frame) -->
+    <main id="game-main" class="w-full max-w-6xl bg-white shadow-xl rounded-3xl p-4 sm:p-6 flex flex-col justify-between flex-grow relative border-4 border-pink-200 mb-3">
+        
+        <!-- Gagné Phase Banner / Mascot Guidance Header -->
+        <div id="mascot-box" class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 mb-3 flex items-center space-x-3 shadow-sm">
+            <div class="text-4xl animate-bounce-gentle shrink-0" id="mascot-avatar">🐱</div>
+            <div class="flex-grow">
+                <p id="mascot-text" class="text-sm sm:text-base font-bold text-amber-900 leading-tight">สวัสดีจ้า! มาช่วยพี่แมวจัดของเข้าตู้นะคะ</p>
+                <p id="mascot-subtext" class="text-xs sm:text-sm text-amber-700 mt-0.5">แตะของ แล้วแตะตู้ หรือลากไปวางได้เลยจ้า</p>
+            </div>
+        </div>
+
+        <!-- Store Shelves / Target Cabinets Area -->
+        <section aria-label="ตู้จัดเก็บสินค้า" class="mb-4">
+            <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 text-center">🎯 ตู้สินค้าในร้าน (แตะหรือวางของที่นี่)</h2>
+            <div id="cabinets-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+                <!-- Dynamically populated cabinets -->
+            </div>
+        </section>
+
+        <!-- Divider / Work Area -->
+        <div class="border-t-2 border-dashed border-slate-200 my-2"></div>
+
+        <!-- Waiting Items Area (Unsorted Items - Landscape 3x2 Grid) -->
+        <section aria-label="รายการสินค้าที่รอจัด" class="flex-grow flex flex-col justify-center">
+            <div class="flex justify-between items-center mb-2">
+                <h2 class="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-wider">📦 ของที่ต้องจัด</h2>
+                <span id="remaining-count" class="text-xs sm:text-sm font-bold text-sky-600 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-100">เหลือ 6 ชิ้น</span>
+            </div>
+            <div id="items-container" class="grid grid-cols-3 gap-3 sm:gap-4 min-h-[140px] p-3 sm:p-4 bg-slate-50 rounded-2xl border-2 border-slate-100 items-center justify-items-center">
+                <!-- Dynamically populated items (3 columns x 2 rows) -->
+            </div>
+        </section>
+
+        <!-- Sign Language Window Overlay (Optional) -->
+        <div id="sign-language-box" class="hidden absolute bottom-16 right-4 bg-white/95 border-2 border-sky-300 rounded-xl p-2 shadow-lg z-10 text-center w-28">
+            <div class="text-xs font-bold text-sky-800 mb-1">ภาษามือ</div>
+            <div id="sign-symbol" class="text-3xl">✋</div>
+            <div id="sign-label" class="text-[10px] text-slate-600 mt-1">ชื่อสิ่งของ</div>
+        </div>
+    </main>
+
+    <!-- Footer info / Break notification reminder -->
+    <footer class="w-full max-w-4xl text-center text-xs text-slate-500 py-1">
+        <span id="break-timer-text">💡 เรียนรู้สนุก ปลอดภัย ไร้ความเครียด</span>
+    </footer>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- 1. Help Modal -->
+    <div id="help-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-sky-700 flex items-center gap-2">❓ วิธีเล่นเกม</h3>
+                <button onclick="closeHelpModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-600">
+                <div class="flex items-start space-x-3 bg-sky-50 p-3 rounded-2xl">
+                    <span class="text-2xl">👆</span>
+                    <p><b>วิธีที่ 1 (แตะ 2 ครั้ง):</b> แตะเลือกของที่ต้องการ แล้วแตะที่ตู้เป้าหมาย</p>
+                </div>
+                <div class="flex items-start space-x-3 bg-pink-50 p-3 rounded-2xl">
+                    <span class="text-2xl">🖐️</span>
+                    <p><b>วิธีที่ 2 (ลากวาง):</b> ใช้นิ้วลากการ์ดสินค้าไปปล่อยลงในตู้ที่ถูกต้องได้เลย</p>
+                </div>
+                <div class="flex items-start space-x-3 bg-emerald-50 p-3 rounded-2xl">
+                    <span class="text-2xl">💝</span>
+                    <p><b>คำแนะนำ:</b> หากวางผิดตู้ ไม่ต้องตกใจ! แมวใจดีจะช่วยบอกใบ้และให้กำลังใจเสมอ ไม่มีหักคะแนน</p>
+                </div>
+            </div>
+            <button onclick="closeHelpModal()" class="w-full mt-6 bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 rounded-2xl shadow transition">เข้าใจแล้ว เริ่มเล่นกันเลย!</button>
+        </div>
+    </div>
+
+    <!-- 2. Settings Modal (Accessibility & Sensory) -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto animate-pop">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-emerald-700 flex items-center gap-2">🛠️ ตั้งค่าการเข้าถึง (Accessibility)</h3>
+                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+            </div>
+            <div class="space-y-4 text-sm">
+                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl">
+                    <span>🔊 เปิดเสียงพากย์และเอฟเฟกต์</span>
+                    <input type="checkbox" id="setting-sound" checked onchange="saveSettings()" class="w-6 h-6 accent-emerald-600 rounded">
+                </div>
+                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl">
+                    <span>✋ เปิดโหมดภาษามือ (จำลอง)</span>
+                    <input type="checkbox" id="setting-sign" onchange="saveSettings()" class="w-6 h-6 accent-emerald-600 rounded">
+                </div>
+                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl">
+                    <span>⚡ ลดแอนิเมชันวับวาบ (Sensory Friendly)</span>
+                    <input type="checkbox" id="setting-animation" onchange="saveSettings()" class="w-6 h-6 accent-emerald-600 rounded">
+                </div>
+                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl">
+                    <span>🔤 ขนาดตัวอักษรใหญ่พิเศษ</span>
+                    <select id="setting-fontsize" onchange="saveSettings()" class="bg-white border border-slate-300 rounded-xl p-2 font-bold text-slate-700">
+                        <option value="normal">ปกติ (Standard)</option>
+                        <option value="large">ใหญ่ (Large)</option>
+                        <option value="xlarge">ใหญ่มาก (Extra Large)</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl">
+                    <span>⏱️ ความเร็วระบบช่วยเหลือ (Hint)</span>
+                    <select id="setting-hinttime" onchange="saveSettings()" class="bg-white border border-slate-300 rounded-xl p-2 font-bold text-slate-700">
+                        <option value="5">5 วินาที (ไว)</option>
+                        <option value="10" selected>10 วินาที (ปานกลาง)</option>
+                        <option value="15">15 วินาที (ช้า)</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="closeSettingsModal()" class="w-full mt-6 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl shadow transition">บันทึกการตั้งค่า</button>
+        </div>
+    </div>
+
+    <!-- 3. Teacher / Parent Mode Modal -->
+    <div id="teacher-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto animate-pop">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-indigo-700 flex items-center gap-2">⚙️ โหมดคุณครู / ผู้ปกครอง</h3>
+                <button onclick="closeTeacherModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+            </div>
+            <div class="space-y-4 text-sm text-slate-700">
+                <div class="bg-indigo-50 p-3 rounded-2xl">
+                    <p class="font-bold text-indigo-900 mb-1">📊 สถิติการเรียนรู้ (IEP Tracker)</p>
+                    <div id="iep-stats" class="space-y-1 text-xs text-indigo-800">
+                        <p>ด่านปัจจุบัน: <span id="stat-level">1</span></p>
+                        <p>คะแนนสะสม: <span id="stat-score">0</span> คะแนน</p>
+                        <p>ความแม่นยำรวม: <span id="stat-accuracy">100%</span></p>
+                        <p>จำนวนครั้งที่ตอบผิดซ้ำ: <span id="stat-errors">0</span> ครั้ง</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-2xl">
+                    <label class="font-bold block mb-2">🎙️ บันทึกเสียงพากย์เฉพาะตัว (Custom Voice Record)</label>
+                    <p class="text-xs text-slate-500 mb-2">เสียงของคนใกล้ชิดช่วยกระตุ้นความจำเด็กออทิสติกและสติปัญญาได้ดี</p>
+                    <select id="record-item-select" class="w-full bg-white border border-slate-300 rounded-xl p-2 mb-2 font-semibold">
+                        <option value="นมกล่อง">นมกล่อง</option>
+                        <option value="น้ำผลไม้">น้ำผลไม้</option>
+                        <option value="น้ำอัดลม">น้ำอัดลม</option>
+                        <option value="เค้ก">เค้ก</option>
+                        <option value="ลูกหวาด">ลูกหวาด</option>
+                        <option value="คุกกี้">คุกกี้</option>
+                        <option value="แตงโม">แตงโม</option>
+                        <option value="ทุเรียน">ทุเรียน</option>
+                    </select>
+                    <div class="flex gap-2">
+                        <button onclick="startVoiceRecording()" id="rec-btn" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white py-2 rounded-xl font-bold text-xs shadow">🔴 เริ่มอัดเสียง</button>
+                        <button onclick="testCustomVoice()" class="bg-slate-200 hover:bg-slate-300 px-3 py-2 rounded-xl font-bold text-xs">▶️ ฟังทดสอบ</button>
+                    </div>
+                    <span id="rec-status" class="text-xs text-rose-600 block mt-1 font-semibold"></span>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-2xl">
+                    <span class="font-bold block mb-2">🎁 รางวัลเสริมแรงนอกเกม (Reward / Reinforcer)</span>
+                    <input type="text" id="reward-input" placeholder="เช่น ได้สติ๊กเกอร์ 1 ดวง, ไปกินไอศกรีม" class="w-full bg-white border border-slate-300 rounded-xl p-2 text-xs">
+                </div>
+            </div>
+            <button onclick="closeTeacherModal()" class="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-2xl shadow transition">ปิดหน้าต่างผู้ปกครอง</button>
+        </div>
+    </div>
+
+    <!-- 4. Level Complete Modal (Celebration & Stars) -->
+    <div id="complete-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center animate-pop">
+            <div class="text-6xl mb-2 animate-bounce-gentle">🎉</div>
+            <h3 class="text-2xl font-extrabold text-pink-600 mb-1">เก่งมาก! ยอดเยี่ยมที่สุด</h3>
+            <p id="complete-msg" class="text-sm text-slate-600 mb-4">จัดของในร้านค้าสำเร็จครบทุกชิ้นแล้วจ้า</p>
+            
+            <div id="stars-container" class="flex justify-center space-x-2 text-4xl mb-4">
+                ⭐ ⭐ ⭐
+            </div>
+
+            <div class="bg-pink-50 p-3 rounded-2xl mb-6 text-sm">
+                <p class="font-bold text-pink-800">คะแนนด่านนี้: <span id="round-score">+375</span> คะแนน</p>
+                <p id="reward-display" class="text-xs text-pink-600 mt-1 hidden">🎁 รางวัลของคุณ: <span id="reward-text-val"></span></p>
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick="restartLevel()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 rounded-2xl transition">เล่นซ้ำ</button>
+                <button onclick="nextLevel()" id="next-level-btn" class="flex-1 bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 rounded-2xl shadow transition">ด่านถัดไป 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Feedback Toast (+125 / เก่งมาก!) -->
+    <div id="floating-toast" class="fixed top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-50 hidden transition-all duration-500 transform scale-50 opacity-0">
+        <div class="bg-pink-500 text-white font-extrabold text-2xl px-6 py-3 rounded-full shadow-2xl border-4 border-white flex items-center gap-2">
+            <span id="toast-icon">⭐</span>
+            <span id="toast-text">เก่งมาก! +125</span>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT GAME ENGINE ================= -->
+    <script>
+        // Store Database (Structured JSON for easy maintenance & expansion)
+        const storeData = {
+            cabinets: [
+                { id: 'living', name: 'สิ่งมีชีวิต', icon: '🌱', color: 'bg-[#E2EAD9] border-[#4A3525] text-[#3D2817]' },
+                { id: 'nonliving', name: 'สิ่งไม่มีชีวิต', icon: '🪨', color: 'bg-[#FAF6EE] border-[#4A3525] text-[#3D2817]' }
+            ],
+            items: [
+                // สิ่งมีชีวิต
+                { id: 'item_cat', name: 'แมว', icon: '🐱', targetCabinet: 'living', desc: 'แมวเป็นสิ่งมีชีวิต หายใจและกินอาหารได้จ้ะ', signSymbol: '🐱' },
+                { id: 'item_tree', name: 'ต้นไม้', icon: '🌳', targetCabinet: 'living', desc: 'ต้นไม้เป็นสิ่งมีชีวิต เจริญเติบโตได้จ้ะ', signSymbol: '🌳' },
+                { id: 'item_bird', name: 'นก', icon: '🐦', targetCabinet: 'living', desc: 'นกเป็นสิ่งมีชีวิต บินและกินอาหารได้จ้ะ', signSymbol: '🐦' },
+                
+                // สิ่งไม่มีชีวิต
+                { id: 'item_pencil', name: 'ดินสอ', icon: '✏️', targetCabinet: 'nonliving', desc: 'ดินสอเป็นสิ่งไม่มีชีวิต ไม่หายใจจ้ะ', signSymbol: '✏️' },
+                { id: 'item_book', name: 'หนังสือ', icon: '📚', targetCabinet: 'nonliving', desc: 'หนังสือเป็นสิ่งไม่มีชีวิตจ้ะ', signSymbol: '📚' },
+                { id: 'item_chair', name: 'เก้าอี้', icon: '🪑', targetCabinet: 'nonliving', desc: 'เก้าอี้เป็นสิ่งไม่มีชีวิตจ้ะ', signSymbol: '🪑' }
+            ]
+        };
+
+        // Game State Variables
+        let currentLevel = 1; // Level 1: 2 cabinets, 4 items. Level 2: 3 cabinets, 6 items. Level 3: 3 cabinets, 8 items.
+        let score = 0;
+        let totalCorrectMoves = 0;
+        let totalErrors = 0;
+        let activeItems = [];
+        let activeCabinets = [];
+        let selectedItem = null; // For tap-to-select mechanism
+        let consecutiveErrors = 0;
+        let consecutiveCorrect = 0;
+        let hintTimer = null;
+        let hintLevel = 0; // 0: None, 1: Speak/Desc, 2: Highlight Target, 3: Auto place
+        let customVoices = {}; // Custom recorded audio blobs/markers
+        let iepStats = { correctCount: 0, errorCount: 0 };
+        let gameStartTime = Date.now();
+
+        // Injected questions support
+        function applyInjectedQuestions(injected) {
+            let list = [];
+            if (Array.isArray(injected)) list = injected;
+            else if (injected && Array.isArray(injected.questions)) list = injected.questions;
+            else if (injected && Array.isArray(injected.items)) list = injected.items;
+            else if (injected && typeof injected === 'object') list = [injected];
+            if (list.length === 0) return;
+
+            try {
+                const cabinetMap = new Map();
+                const items = [];
+                const colorThemes = [
+                    'bg-[#FAF6EE] border-[#4A3525] text-[#3D2817]',
+                    'bg-orange-100 border-orange-400 text-orange-800',
+                    'bg-[#E2EAD9] border-[#4A3525] text-[#3D2817]',
+                    'bg-purple-100 border-purple-400 text-purple-800'
+                ];
+                const defaultIcons = ['🏷️', '📌', '🗂️', '📘', '✨', '🎯', '💡', '🌟'];
+
+                // 1. Check if injected items have Universal payload categories or legacy categories
+                list.forEach((q) => {
+                    const payloadCats = q.payload && Array.isArray(q.payload.categories) ? q.payload.categories : null;
+                    if (payloadCats) {
+                        payloadCats.forEach((c, cIdx) => {
+                            const catId = c.category_id || `cat_${cabinetMap.size}`;
+                            const catName = String(c.name || c.text || c).trim();
+                            if (!cabinetMap.has(catId)) {
+                                cabinetMap.set(catId, {
+                                    id: catId,
+                                    name: catName,
+                                    icon: defaultIcons[cabinetMap.size % defaultIcons.length],
+                                    color: colorThemes[cabinetMap.size % colorThemes.length]
+                                });
+                            }
+                        });
+                    } else if (q.categories && Array.isArray(q.categories)) {
+                        q.categories.forEach((catName, cIdx) => {
+                            const trimmed = String(catName).trim();
+                            if (!cabinetMap.has(trimmed)) {
+                                cabinetMap.set(trimmed, {
+                                    id: `cat_${cabinetMap.size}`,
+                                    name: trimmed,
+                                    icon: defaultIcons[cabinetMap.size % defaultIcons.length],
+                                    color: colorThemes[cabinetMap.size % colorThemes.length]
+                                });
+                            }
+                        });
+                    }
+                });
+
+                // 2. Build items from payload items or choices
+                list.forEach((q, idx) => {
+                    const payloadItems = q.payload && Array.isArray(q.payload.items) ? q.payload.items : null;
+                    if (payloadItems) {
+                        payloadItems.forEach((pi, pIdx) => {
+                            const targetCabId = pi.correct_category_id || Array.from(cabinetMap.keys())[0];
+                            const targetCab = cabinetMap.get(targetCabId) || Array.from(cabinetMap.values())[0];
+                            const itemName = pi.text || pi.name || `สิ่งของ ${pIdx + 1}`;
+                            items.push({
+                                id: pi.item_id || `item_${idx + 1}_${pIdx + 1}`,
+                                name: itemName,
+                                icon: pi.icon || defaultIcons[(idx + pIdx) % defaultIcons.length],
+                                targetCabinet: targetCab.id,
+                                desc: `${itemName} อยู่ในหมวด ${targetCab.name} จ้ะ`,
+                                signSymbol: '🏷️'
+                            });
+                        });
+                    } else {
+                        const rawChoices = (q.payload && Array.isArray(q.payload.choices)) ? q.payload.choices : (q.choices && Array.isArray(q.choices) ? q.choices : []);
+                        if (rawChoices.length >= 2) {
+                            rawChoices.forEach((c, cIdx) => {
+                                const catName = (c.text || c.label || c.id || `หมวด ${cIdx + 1}`).trim();
+                                if (!cabinetMap.has(catName)) {
+                                    cabinetMap.set(catName, {
+                                        id: `cat_${cabinetMap.size}`,
+                                        name: catName,
+                                        icon: defaultIcons[cabinetMap.size % defaultIcons.length],
+                                        color: colorThemes[cabinetMap.size % colorThemes.length]
+                                    });
+                                }
+                            });
+
+                            const correctChoice = rawChoices.find(c => c.isCorrect || c.id === q.correctChoiceId || (q.payload && q.payload.answer && q.payload.answer.choice_ids && q.payload.answer.choice_ids.includes(c.id))) || rawChoices[0];
+                            const correctCatName = (correctChoice.text || correctChoice.label || correctChoice.id || '').trim();
+                            const targetCab = cabinetMap.get(correctCatName) || Array.from(cabinetMap.values())[0];
+                            const rawName = q.prompt || q.title || q.question || `สิ่งของ ${idx + 1}`;
+                            let itemName = rawName;
+                            const quoteMatch = rawName.match(/(?:word|sentence|phrase|item)?\s*["']([^"']+)["']/i);
+                            if (quoteMatch && quoteMatch[1]) {
+                                itemName = quoteMatch[1];
+                            } else {
+                                itemName = rawName.replace(/^(?:Which|What)\s+category\s+(?:best\s+describes|does)?\s*(?:the\s+(?:word|sentence|phrase)\s*)?/i, '')
+                                                  .replace(/\s+belong\s+to\??$/i, '')
+                                                  .replace(/\??$/, '').trim();
+                            }
+
+                            items.push({
+                                id: `item_${idx + 1}`,
+                                name: itemName,
+                                icon: q.icon || defaultIcons[idx % defaultIcons.length],
+                                targetCabinet: targetCab.id,
+                                desc: `${itemName} อยู่ในหมวด ${targetCab.name} จ้ะ`,
+                                signSymbol: '🏷️'
+                            });
+                        }
+                    }
+                });
+
+                if (cabinetMap.size >= 2 && items.length > 0) {
+                    storeData.cabinets = Array.from(cabinetMap.values()).slice(0, 4);
+                    storeData.items = items;
+                    if (typeof loadLevel === 'function') loadLevel(1);
+                    else if (typeof initGame === 'function') initGame();
+                }
+            } catch (e) {
+                console.warn('Error applying injected questions:', e);
+            }
+        }
+
+        if (window.INJECTED_QUESTIONS) {
+            applyInjectedQuestions(window.INJECTED_QUESTIONS);
+        }
+
+        window.addEventListener('message', (e) => {
+            if (e.data && e.data.type === 'INJECT_QUESTIONS' && e.data.questions) {
+                applyInjectedQuestions(e.data.questions);
+                if (typeof loadLevel === 'function') loadLevel(1);
+            }
+        });
+        window.parent?.postMessage({ type: 'TEMPLATE_READY' }, '*');
+
+        // Track active pointer drag ghost element to clean up during automated hints
+        let currentGhostEl = null;
+        let globalPointerCleanup = null;
+
+        // Cleanup any active dragging states or floating elements
+        function cleanupActiveDrag() {
+            if (currentGhostEl) {
+                currentGhostEl.remove();
+                currentGhostEl = null;
+            }
+            if (globalPointerCleanup) {
+                globalPointerCleanup();
+                globalPointerCleanup = null;
+            }
+            document.querySelectorAll('.item-card').forEach(el => {
+                el.classList.remove('dragging', 'ring-4', 'ring-pink-400', 'bg-pink-50');
+            });
+            document.querySelectorAll('.cabinet-drop-zone').forEach(z => {
+                z.classList.remove('scale-105', 'bg-amber-100', 'border-amber-500');
+            });
+        }
+
+        // Initialize App on Load
+        window.onload = function() {
+            // Keep welcome modal open until user clicks start
+            setupDragAndDrop();
+            startBreakReminder();
+        };
+
+        // Start Game from Welcome Screen
+        function startGameFromWelcome() {
+            document.getElementById('welcome-modal').classList.add('hidden');
+            loadLevel(currentLevel);
+        }
+
+        // Load Level Setup
+        function loadLevel(level) {
+            cleanupActiveDrag();
+            currentLevel = level;
+            const lvlEl = document.getElementById('level-indicator');
+            if (lvlEl) lvlEl.remove();
+            
+            // Determine cabinet and item sets based on level rules
+            if (storeData.items.length > 0 && (storeData.items[0].id.startsWith('item_') || !storeData.cabinets.some(c => c.id === 'water'))) {
+                // Customized Injected Mode
+                activeCabinets = storeData.cabinets;
+                const validCabIds = new Set(activeCabinets.map(c => c.id));
+                const filtered = storeData.items.filter(i => validCabIds.has(i.targetCabinet));
+                activeItems = shuffleArray(filtered.length > 0 ? filtered : storeData.items);
+            } else if (level === 1) {
+                activeCabinets = storeData.cabinets.filter(c => c.id === 'water' || c.id === 'snacks');
+                // Select 2 items from water, 2 items from snacks
+                const waterItems = storeData.items.filter(i => i.targetCabinet === 'water').slice(0, 2);
+                const snackItems = storeData.items.filter(i => i.targetCabinet === 'snacks').slice(0, 2);
+                activeItems = shuffleArray([...waterItems, ...snackItems]);
+            } else if (level === 2) {
+                activeCabinets = storeData.cabinets;
+                const waterItems = storeData.items.filter(i => i.targetCabinet === 'water').slice(0, 2);
+                const snackItems = storeData.items.filter(i => i.targetCabinet === 'snacks').slice(0, 2);
+                const fruitItems = storeData.items.filter(i => i.targetCabinet === 'fruits').slice(0, 2);
+                activeItems = shuffleArray([...waterItems, ...snackItems, ...fruitItems]);
+            } else {
+                // Level 3: All cabinets & all items
+                activeCabinets = storeData.cabinets;
+                activeItems = shuffleArray([...storeData.items]);
+            }
+
+            renderCabinets();
+            renderItems();
+            updateRemainingCount();
+            resetHintTimer();
+
+            // Gagné: Stimulate interest & inform objective
+            speakText("มาช่วยพี่แมวจัดของเข้าตู้นร้านค้ากันเถอะจ้า");
+            updateMascot("สวัสดีจ้า! มาช่วยพี่แมวจัดของเข้าตู้นะคะ", "แตะของ แล้วแตะตู้ หรือลากไปวางได้เลยจ้า");
+        }
+
+        // Shuffle helper
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Render Cabinets
+        function renderCabinets() {
+            const container = document.getElementById('cabinets-container');
+            container.innerHTML = '';
+            activeCabinets.forEach(cab => {
+                const div = document.createElement('div');
+                div.className = `cabinet-drop-zone border-2 rounded-2xl p-3 text-center cursor-pointer flex flex-col items-center justify-center transition-all ${cab.color} shadow-sm`;
+                div.setAttribute('data-cabinet-id', cab.id);
+                div.innerHTML = `
+                    <span class="text-3xl mb-1">${cab.icon}</span>
+                    <span class="choice-text text-sm sm:text-base font-bold text-center">${cab.name}</span>
+                `;
+                // Tap support for Cabinet
+                div.onclick = () => handleCabinetTap(cab.id);
+                container.appendChild(div);
+            });
+            if (window.fitAllChoices) window.fitAllChoices(container);
+        }
+
+        // Render Items
+        function renderItems() {
+            const container = document.getElementById('items-container');
+            container.innerHTML = '';
+            
+            if (activeItems.length === 0) {
+                container.innerHTML = `<div class="col-span-3 text-center text-slate-400 py-6 font-bold">จัดของครบทุกชิ้นแล้ว! เยี่ยมมาก! 🌟</div>`;
+                return;
+            }
+
+            activeItems.forEach(item => {
+                const div = document.createElement('div');
+                div.className = `item-card bg-white border-2 border-slate-200 rounded-2xl p-3 flex flex-col items-center justify-center cursor-pointer shadow-sm relative w-full min-h-[96px] select-none`;
+                div.setAttribute('data-item-id', item.id);
+                div.setAttribute('draggable', 'true');
+                div.innerHTML = `
+                    <span class="text-4xl mb-1 pointer-events-none">${item.icon}</span>
+                    <span class="choice-text font-bold text-slate-700 pointer-events-none text-center">${item.name}</span>
+                `;
+
+                // Tap to select (Tap-to-place method)
+                div.onclick = (e) => {
+                    e.stopPropagation();
+                    handleItemSelect(item, div);
+                };
+
+                container.appendChild(div);
+            });
+            if (window.fitAllChoices) window.fitAllChoices(container);
+
+            setupDragAndDrop();
+        }
+
+        // Handle Item Tap Selection
+        function handleItemSelect(item, element) {
+            speakText(item.name);
+            showSignLanguage(item);
+
+            if (selectedItem && selectedItem.id === item.id) {
+                selectedItem = null;
+                document.querySelectorAll('.item-card').forEach(el => {
+                    el.classList.remove('ring-4', 'ring-pink-400', 'bg-pink-50', 'scale-105', 'border-pink-500');
+                });
+                document.querySelectorAll('.cabinet-drop-zone').forEach(z => {
+                    z.classList.remove('ring-4', 'ring-sky-400', 'animate-pulse');
+                });
+                updateMascot("แตะของ แล้วแตะตู้ได้เลยจ้า", "แตะการ์ดสินค้าเพื่อเริ่มจัด");
+                return;
+            }
+
+            document.querySelectorAll('.item-card').forEach(el => {
+                el.classList.remove('ring-4', 'ring-pink-400', 'bg-pink-50', 'scale-105', 'border-pink-500');
+            });
+
+            selectedItem = item;
+            element.classList.add('ring-4', 'ring-pink-400', 'bg-pink-50', 'scale-105', 'border-pink-500');
+            
+            // Highlight all cabinets to invite tap
+            document.querySelectorAll('.cabinet-drop-zone').forEach(z => {
+                z.classList.add('ring-4', 'ring-sky-400', 'animate-pulse');
+            });
+
+            updateMascot(`เลือก "${item.name}" แล้วจ้า!`, "👆 แตะตู้ด้านบนที่ต้องการนำของไปใส่ได้เลยจ้า");
+            resetHintTimer();
+        }
+
+        // Handle Cabinet Tap (when item is selected)
+        function handleCabinetTap(cabinetId) {
+            if (!selectedItem) {
+                updateMascot("ยังไม่ได้เลือกสินค้าเลยจ้า", "👇 แตะที่การ์ดสินค้าด้านล่างก่อนนะจ๊ะ");
+                speakText("กรุณาเลือกสินค้าด้านล่างก่อนจ้า");
+                // Pulse item cards to guide player
+                document.querySelectorAll('.item-card').forEach(el => {
+                    el.classList.add('ring-4', 'ring-amber-400', 'animate-pulse');
+                    setTimeout(() => el.classList.remove('ring-4', 'ring-amber-400', 'animate-pulse'), 1200);
+                });
+                return;
+            }
+
+            const currentSelected = selectedItem;
+            evaluateSorting(currentSelected, cabinetId);
+        }
+
+        // Enhanced Drag and Drop Logic with Pointer Events for Robust Touch & Mouse Support
+        function setupDragAndDrop() {
+            const cards = document.querySelectorAll('.item-card');
+            const zones = document.querySelectorAll('.cabinet-drop-zone');
+
+            cards.forEach(card => {
+                const itemId = card.getAttribute('data-item-id');
+                const item = activeItems.find(i => i.id === itemId);
+
+                // HTML5 Drag Events
+                card.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', itemId);
+                    card.classList.add('dragging');
+                    speakText(item.name);
+                    showSignLanguage(item);
+                });
+
+                card.addEventListener('dragend', () => {
+                    card.classList.remove('dragging');
+                });
+
+                // Pointer Events for smooth touch dragging on mobile/tablet
+                let isPointerDragging = false;
+
+                card.addEventListener('pointerdown', (e) => {
+                    // Only activate pointer drag if primary touch or left mouse button
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+                    
+                    const startX = e.clientX;
+                    const startY = e.clientY;
+
+                    const onPointerMove = (moveEvent) => {
+                        const dx = Math.abs(moveEvent.clientX - startX);
+                        const dy = Math.abs(moveEvent.clientY - startY);
+                        
+                        if ((dx > 10 || dy > 10) && !isPointerDragging) {
+                            isPointerDragging = true;
+                            card.classList.add('dragging');
+                            speakText(item.name);
+                            showSignLanguage(item);
+
+                            // Create floating ghost element for visual feedback during touch drag
+                            if (currentGhostEl) currentGhostEl.remove();
+                            currentGhostEl = card.cloneNode(true);
+                            currentGhostEl.style.position = 'fixed';
+                            currentGhostEl.style.width = `${card.offsetWidth}px`;
+                            currentGhostEl.style.height = `${card.offsetHeight}px`;
+                            currentGhostEl.style.zIndex = '1000';
+                            currentGhostEl.style.pointerEvents = 'none';
+                            currentGhostEl.style.opacity = '0.9';
+                            currentGhostEl.style.boxShadow = '0 15px 25px rgba(0,0,0,0.2)';
+                            document.body.appendChild(currentGhostEl);
+                        }
+
+                        if (isPointerDragging && currentGhostEl) {
+                            currentGhostEl.style.left = `${moveEvent.clientX - card.offsetWidth / 2}px`;
+                            currentGhostEl.style.top = `${moveEvent.clientY - card.offsetHeight / 2}px`;
+
+                            // Highlight overlapping cabinet zone
+                            zones.forEach(zone => {
+                                const rect = zone.getBoundingClientRect();
+                                if (
+                                    moveEvent.clientX >= rect.left &&
+                                    moveEvent.clientX <= rect.right &&
+                                    moveEvent.clientY >= rect.top &&
+                                    moveEvent.clientY <= rect.bottom
+                                ) {
+                                    zone.classList.add('scale-105', 'bg-amber-100', 'border-amber-500');
+                                } else {
+                                    zone.classList.remove('scale-105', 'bg-amber-100', 'border-amber-500');
+                                }
+                            });
+                        }
+                    };
+
+                    const onPointerUp = (upEvent) => {
+                        window.removeEventListener('pointermove', onPointerMove);
+                        window.removeEventListener('pointerup', onPointerUp);
+                        globalPointerCleanup = null;
+
+                        if (isPointerDragging) {
+                            isPointerDragging = false;
+                            card.classList.remove('dragging');
+                            if (currentGhostEl) {
+                                currentGhostEl.remove();
+                                currentGhostEl = null;
+                            }
+
+                            // Check drop target under pointer
+                            zones.forEach(zone => {
+                                const rect = zone.getBoundingClientRect();
+                                if (
+                                    upEvent.clientX >= rect.left &&
+                                    upEvent.clientX <= rect.right &&
+                                    upEvent.clientY >= rect.top &&
+                                    upEvent.clientY <= rect.bottom
+                                ) {
+                                    zone.classList.remove('scale-105', 'bg-amber-100', 'border-amber-500');
+                                    const cabinetId = zone.getAttribute('data-cabinet-id');
+                                    evaluateSorting(item, cabinetId);
+                                    selectedItem = null;
+                                } else {
+                                    zone.classList.remove('scale-105', 'bg-amber-100', 'border-amber-500');
+                                }
+                            });
+                        }
+                    };
+
+                    globalPointerCleanup = () => {
+                        window.removeEventListener('pointermove', onPointerMove);
+                        window.removeEventListener('pointerup', onPointerUp);
+                        isPointerDragging = false;
+                    };
+
+                    window.addEventListener('pointermove', onPointerMove);
+                    window.addEventListener('pointerup', onPointerUp);
+                });
+            });
+
+            zones.forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('scale-105', 'bg-amber-100', 'border-amber-500');
+                });
+
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('scale-105', 'bg-amber-100', 'border-amber-500');
+                });
+
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('scale-105', 'bg-amber-100', 'border-amber-500');
+                    const itemId = e.dataTransfer.getData('text/plain');
+                    const item = activeItems.find(i => i.id === itemId);
+                    const cabinetId = zone.getAttribute('data-cabinet-id');
+                    if (item) {
+                        evaluateSorting(item, cabinetId);
+                        selectedItem = null;
+                    }
+                });
+            });
+        }
+
+        // Core Evaluation Logic (Correct vs Incorrect)
+        function evaluateSorting(item, targetCabinetId) {
+            cleanupActiveDrag();
+            resetHintTimer();
+
+            // Clear cabinet pulses
+            document.querySelectorAll('.cabinet-drop-zone').forEach(z => {
+                z.classList.remove('ring-4', 'ring-sky-400', 'animate-pulse');
+            });
+
+            if (!item) return;
+
+            // Target cabinet lookup & matching
+            const targetCab = activeCabinets.find(c => c.id === targetCabinetId);
+            const isMatch = (
+                String(item.targetCabinet).trim().toLowerCase() === String(targetCabinetId).trim().toLowerCase() ||
+                (targetCab && String(item.targetCabinet).trim().toLowerCase() === String(targetCab.name).trim().toLowerCase())
+            );
+
+            if (isMatch) {
+                // Correct Match
+                totalCorrectMoves++;
+                consecutiveCorrect++;
+                consecutiveErrors = 0;
+                iepStats.correctCount++;
+                score += 125;
+                updateScoreDisplay();
+
+                // Visual flash on cabinet
+                const cabEl = document.querySelector(`.cabinet-drop-zone[data-cabinet-id="${targetCabinetId}"]`);
+                if (cabEl) {
+                    cabEl.classList.add('ring-4', 'ring-emerald-500', 'scale-105', 'bg-emerald-50');
+                    setTimeout(() => {
+                        cabEl.classList.remove('ring-4', 'ring-emerald-500', 'scale-105', 'bg-emerald-50');
+                    }, 600);
+                }
+
+                // Remove item from active list
+                selectedItem = null;
+                activeItems = activeItems.filter(i => i.id !== item.id);
+                renderItems();
+                updateRemainingCount();
+
+                // Success feedback
+                showToast(`เก่งมาก! ${item.name} ถูกต้องจ้า 🌟`, '⭐');
+                speakText(`${item.name} อยู่ในตู้ถูกต้อง เก่งมากจ้า`);
+                updateMascot("ยอดเยี่ยมมากๆ เลยจ้า!", `จัด "${item.name}" เข้าตู้เรียบร้อยแล้วจ้า`);
+
+                // Check Level Completion
+                if (activeItems.length === 0) {
+                    setTimeout(triggerLevelComplete, 800);
+                }
+            } else {
+                // Incorrect Match
+                totalErrors++;
+                consecutiveErrors++;
+                consecutiveCorrect = 0;
+                iepStats.errorCount++;
+
+                // Visual feedback on incorrect cabinet
+                const cabEl = document.querySelector(`.cabinet-drop-zone[data-cabinet-id="${targetCabinetId}"]`);
+                if (cabEl) {
+                    cabEl.classList.add('ring-4', 'ring-rose-400', 'bg-rose-50');
+                    setTimeout(() => {
+                        cabEl.classList.remove('ring-4', 'ring-rose-400', 'bg-rose-50');
+                    }, 600);
+                }
+
+                // Gentle feedback: keep item selected so they can immediately tap another cabinet
+                speakText(item.desc || `ยังไม่ใช่จ้า ${item.name} ไม่ได้อยู่ในตู้นี้ ลองเลือกตู้ใหม่ดูนะ`);
+                updateMascot("ลองใหม่อีกนิดนะจ๊ะ", item.desc || `ยังไม่ใช่ตู้หมวดนี้นะจ๊ะ ลองแตะตู้ใหม่ดูนะ`);
+                showToast("ยังไม่ใช่ตู้หมวดนี้นะจ๊ะ ลองตู้ใหม่ดูนะ", "💪");
+
+                // Highlight correct cabinet as a hint if consecutive errors >= 2
+                if (consecutiveErrors >= 2) {
+                    highlightCorrectCabinet(item.targetCabinet);
+                }
+            }
+        }
+
+        // Highlight correct cabinet for hint
+        function highlightCorrectCabinet(cabinetId) {
+            cleanupActiveDrag();
+            const zones = document.querySelectorAll('.cabinet-drop-zone');
+            zones.forEach(z => {
+                if (z.getAttribute('data-cabinet-id') === cabinetId) {
+                    z.classList.add('ring-4', 'ring-amber-400', 'animate-pulse');
+                    setTimeout(() => {
+                        z.classList.remove('ring-4', 'ring-amber-400', 'animate-pulse');
+                    }, 3000);
+                }
+            });
+        }
+
+        // Hint Timer System (Gagné framework support)
+        function resetHintTimer() {
+            if (hintTimer) clearTimeout(hintTimer);
+            const hintTimeSec = parseInt(document.getElementById('setting-hinttime')?.value || '10');
+            
+            hintTimer = setTimeout(() => {
+                if (activeItems.length > 0) {
+                    cleanupActiveDrag();
+                    const firstItem = activeItems[0];
+                    updateMascot("💡 คำแนะนำช่วยเหลือ", `${firstItem.name} ควรเก็บไว้ในตู้ไหนนะ ลองดูสัญลักษณ์เลยจ้า`);
+                    speakText(`คำแนะนำ นะคะ ${firstItem.name} อยู่ในหมวดหมู่ไหนเอ่ย`);
+                    highlightCorrectCabinet(firstItem.targetCabinet);
+                }
+            }, hintTimeSec * 1000);
+        }
+
+        // Toast Notification Display
+        function showToast(text, icon = '⭐') {
+            const toast = document.getElementById('floating-toast');
+            document.getElementById('toast-text').innerText = text;
+            document.getElementById('toast-icon').innerText = icon;
+            
+            toast.classList.remove('hidden', 'scale-50', 'opacity-0');
+            toast.classList.add('scale-100', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('scale-100', 'opacity-100');
+                toast.classList.add('scale-50', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 500);
+            }, 1800);
+        }
+
+        // Update Mascot UI
+        function updateMascot(title, sub) {
+            document.getElementById('mascot-text').innerText = title;
+            document.getElementById('mascot-subtext').innerText = sub;
+        }
+
+        // Update Remaining Item Count
+        function updateRemainingCount() {
+            document.getElementById('remaining-count').innerText = `เหลือ ${activeItems.length} ชิ้น`;
+        }
+
+        // Update Score Display
+        function updateScoreDisplay() {
+            const scoreEl = document.getElementById('score-display');
+            if (scoreEl) scoreEl.innerText = `คะแนน: ${score}`;
+            const statScore = document.getElementById('stat-score');
+            if (statScore) statScore.innerText = String(score);
+        }
+
+        // Sign Language Simulator
+        function showSignLanguage(item) {
+            const isSignEnabled = document.getElementById('setting-sign').checked;
+            const box = document.getElementById('sign-language-box');
+            if (!isSignEnabled) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            document.getElementById('sign-symbol').innerText = item.signSymbol;
+            document.getElementById('sign-label').innerText = item.name;
+        }
+
+        // Web Speech API Integration (Thai Voice with custom recording option)
+        function speakText(text) {
+            const isSoundEnabled = document.getElementById('setting-sound').checked;
+            if (!isSoundEnabled) return;
+
+            // Check if custom voice recording exists for this item
+            if (customVoices[text]) {
+                customVoices[text].play();
+                return;
+            }
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop previous speech
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'th-TH';
+                utterance.rate = 0.85; // Slower rate for cognitive / ASD friendliness
+                utterance.pitch = 1.0;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Level Complete Trigger
+        function triggerLevelComplete() {
+            document.getElementById('round-score').innerText = `+${currentLevel * 150}`;
+            document.getElementById('complete-modal').classList.remove('hidden');
+            speakText("ยินดีด้วยค่ะ ผ่านด่านสำเร็จแล้ว เก่งมากๆ เลย");
+
+            // Show custom reward if set
+            const rewardVal = document.getElementById('reward-input').value.trim();
+            if (rewardVal) {
+                document.getElementById('reward-display').classList.remove('hidden');
+                document.getElementById('reward-text-val').innerText = rewardVal;
+            } else {
+                document.getElementById('reward-display').classList.add('hidden');
+            }
+
+            // Update IEP stats in teacher modal
+            updateIEPStats();
+        }
+
+        // Restart Current Level
+        function restartLevel() {
+            document.getElementById('complete-modal').classList.add('hidden');
+            loadLevel(currentLevel);
+        }
+
+        // Next Level
+        function nextLevel() {
+            document.getElementById('complete-modal').classList.add('hidden');
+            if (currentLevel < 3) {
+                currentLevel++;
+                loadLevel(currentLevel);
+            } else {
+                // Loop back or restart with celebration
+                currentLevel = 1;
+                loadLevel(1);
+            }
+        }
+
+        // Modal Controls
+        function openHelpModal() { document.getElementById('help-modal').classList.remove('hidden'); }
+        function closeHelpModal() { document.getElementById('help-modal').classList.add('hidden'); }
+
+        function openSettingsModal() { document.getElementById('settings-modal').classList.remove('hidden'); }
+        function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
+
+        function openTeacherModal() { 
+            updateIEPStats();
+            document.getElementById('teacher-modal').classList.remove('hidden'); 
+        }
+        function closeTeacherModal() { document.getElementById('teacher-modal').classList.add('hidden'); }
+
+        // Save Settings & Apply Sensory Preferences
+        function saveSettings() {
+            const animEnabled = document.getElementById('setting-animation').checked;
+            const fontSize = document.getElementById('setting-fontsize').value;
+
+            if (animEnabled) {
+                document.body.classList.add('reduce-motion');
+            } else {
+                document.body.classList.remove('reduce-motion');
+            }
+
+            // Apply font size adjustment
+            const mainGame = document.getElementById('game-main');
+            if (fontSize === 'large') {
+                mainGame.style.fontSize = '1.1rem';
+            } else if (fontSize === 'xlarge') {
+                mainGame.style.fontSize = '1.25rem';
+            } else {
+                mainGame.style.fontSize = '1rem';
+            }
+        }
+
+        // IEP Stats Tracker Update
+        function updateIEPStats() {
+            document.getElementById('stat-level').innerText = currentLevel;
+            document.getElementById('stat-score').innerText = score;
+            const totalAttempts = iepStats.correctCount + iepStats.errorCount;
+            const acc = totalAttempts > 0 ? Math.round((iepStats.correctCount / totalAttempts) * 100) : 100;
+            document.getElementById('stat-accuracy').innerText = `${acc}%`;
+            document.getElementById('stat-errors').innerText = iepStats.errorCount;
+        }
+
+        // Custom Voice Recording Simulator (MediaRecorder for Parents/Teachers)
+        let mediaRecorder;
+        let audioChunks = [];
+        function startVoiceRecording() {
+            const itemName = document.getElementById('record-item-select').value;
+            const statusSpan = document.getElementById('rec-status');
+            const recBtn = document.getElementById('rec-btn');
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                statusSpan.innerText = "เบราว์เซอร์ไม่รองรับการอัดเสียง";
+                return;
+            }
+
+            if (recBtn.innerText.includes("เริ่ม")) {
+                navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/mp3' });
+                        const audioUrl = URL.createObjectURL(audioBlob);
+                        customVoices[itemName] = new Audio(audioUrl);
+                        statusSpan.innerText = `บันทึกเสียง "${itemName}" สำเร็จ!`;
+                        recBtn.innerText = "🔴 เริ่มอัดเสียง";
+                    };
+                    mediaRecorder.start();
+                    recBtn.innerText = "⏹️ หยุดอัด";
+                    statusSpan.innerText = `กำลังอัดเสียงสำหรับ "${itemName}"...`;
+                }).catch(err => {
+                    statusSpan.innerText = "กรุณาอนุญาตใช้ไมโครโฟน";
+                });
+            } else {
+                if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                    mediaRecorder.stop();
+                }
+            }
+        }
+
+        function testCustomVoice() {
+            const itemName = document.getElementById('record-item-select').value;
+            if (customVoices[itemName]) {
+                customVoices[itemName].play();
+            } else {
+                document.getElementById('rec-status').innerText = "ยังไม่มีเสียงอัดสำหรับชิ้นนี้";
+            }
+        }
+
+        // Break Reminder timer (every 15-20 minutes)
+        function startBreakReminder() {
+            setTimeout(() => {
+                updateMascot("พักสายตาสักครู่กันนะจ๊ะ", "เล่นมาสักพักแล้ว ยืดเส้นยืดสายหรือพักดื่มน้ำได้จ้า");
+                speakText("เล่นมาสักครู่แล้ว พักผ่อนสายตาสักครู่กันนะจ๊ะ");
+            }, 15 * 60 * 1000);
+        }
+    </script>
+</body>
+</html>

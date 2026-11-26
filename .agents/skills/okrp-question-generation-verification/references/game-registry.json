@@ -1,0 +1,191 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "version": "2.0.0",
+  "description": "ทะเบียนกลางเชื่อมโยงรหัสเกมใหม่ (game), ชื่อเกม, รหัสเทมเพลตเดิม (template_id เดิม), ประเภทคำถาม และข้อจำกัด",
+  "games": [
+    {
+      "game": "speedy-lane",
+      "name_th": "Speedy Lane: Right Way Runner",
+      "name_en": "Speedy Lane: Right Way Runner",
+      "template_id_legacy": "subway-correct-lane",
+      "legacy_aliases": [
+        "subway_correct_lane_adhd",
+        "subway_runner"
+      ],
+      "type": "mcq",
+      "learner_category": "behavioral",
+      "constraints": {
+        "choices_count": {
+          "min": 3,
+          "max": 3
+        },
+        "items_count": {
+          "min": 5,
+          "max": 10,
+          "target": 10
+        },
+        "prompt_max_words": 15,
+        "choice_max_words": 4,
+        "shortest_choices": true
+      },
+      "description_th": "เกมวิ่ง 3 ลู่ สไตล์ Runner สลับเลนเข้าประตูคำตอบที่ถูกต้อง ตัวเลือกสั้น กระชับ อ่านไว"
+    },
+    {
+      "game": "hook-catch",
+      "name_th": "Hook & Catch: Matching Fish",
+      "name_en": "Hook & Catch: Matching Fish",
+      "template_id_legacy": "fishing-correct-answer",
+      "legacy_aliases": [
+        "fishing_correct_answer_autism",
+        "fishing"
+      ],
+      "type": "mcq",
+      "learner_category": "autism",
+      "constraints": {
+        "choices_count": {
+          "min": 2,
+          "max": 3
+        },
+        "items_count": {
+          "min": 5,
+          "max": 10,
+          "target": 10
+        },
+        "prompt_max_words": 15,
+        "choice_max_words": 4
+      },
+      "description_th": "เกมหย่อนเบ็ดตกปลาตัวที่มีคำตอบถูกต้อง บรรยากาศสงบ ผ่อนคลาย ไม่กดดันเวลา"
+    },
+    {
+      "game": "wave_play_ar_world",
+      "name_th": "Wave & Play: AR World",
+      "name_en": "Wave & Play: AR World",
+      "template_id_legacy": "wave_play_ar_world",
+      "legacy_aliases": [
+        "wave-play",
+        "mole-audio-2choice",
+        "vision_audio_mole",
+        "whack_a_mole"
+      ],
+      "type": "mcq",
+      "learner_category": "visual",
+      "constraints": {
+        "choices_count": {
+          "min": 2,
+          "max": 2
+        },
+        "items_count": {
+          "min": 5,
+          "max": 10,
+          "target": 10
+        },
+        "requires_alt_input": true,
+        "alt_input_positions": [
+          "ซ้าย",
+          "ขวา"
+        ],
+        "prompt_max_words": 15,
+        "choice_max_words": 4
+      },
+      "description_th": "เกม AR หรือคีย์บอร์ด 2 ตัวเลือก ตอบด้วยการยกมือซ้าย/ขวา หรือแตะเลือก พร้อมเสียงอ่านนำทาง",
+      "template_id": "wave_play_ar_world"
+    },
+    {
+      "game": "step-run",
+      "name_th": "Step & Run: Finish Line Trivia",
+      "name_en": "Step & Run: Finish Line Trivia",
+      "template_id_legacy": "finish-line-race",
+      "legacy_aliases": [
+        "finish_line_body",
+        "race_finish"
+      ],
+      "type": "mcq",
+      "learner_category": "physical",
+      "constraints": {
+        "choices_count": {
+          "min": 3,
+          "max": 4
+        },
+        "items_count": {
+          "min": 5,
+          "max": 10,
+          "target": 10
+        },
+        "prompt_max_words": 15,
+        "choice_max_words": 4
+      },
+      "description_th": "เกมตอบคำถามสะสมก้าวเดินพาตัวละครเข้าเส้นชัย ปุ่มใหญ่พิเศษ ไม่จำกัดเวลา เหมาะกับผู้เรียนด้านการเคลื่อนไหว"
+    },
+    {
+      "game": "logic-match",
+      "name_th": "Logic Match: Categorize & Win",
+      "name_en": "Logic Match: Categorize & Win",
+      "template_id_legacy": "categorize",
+      "legacy_aliases": [
+        "categorize_intellectual"
+      ],
+      "type": "categorize",
+      "learner_category": "intellectual",
+      "constraints": {
+        "categories_count": {
+          "min": 2,
+          "max": 4
+        },
+        "items_count": {
+          "min": 5,
+          "max": 8,
+          "target": 6
+        },
+        "prompt_max_words": 15,
+        "item_text_max_words": 6
+      },
+      "description_th": "เกมจัดหมวดหมู่สิ่งของ แตะหรือลากของใส่ตู้ที่ถูกต้อง ฝึกการแยกแยะหมวดหมู่ผ่านภาพและเสียง"
+    },
+    {
+      "game": "memory-pair",
+      "name_th": "Memory Pair",
+      "name_en": "Memory Pair",
+      "template_id_legacy": "memory-card-matching",
+      "legacy_aliases": [
+        "card_matching"
+      ],
+      "type": "matching",
+      "learner_category": "hearing",
+      "constraints": {
+        "pairs_count": {
+          "min": 5,
+          "max": 8,
+          "target": 6
+        },
+        "visual_first": true,
+        "no_audio_dependency": true,
+        "left_max_words": 6,
+        "right_max_words": 10
+      },
+      "description_th": "เกมเปิดแผ่นป้ายจับคู่คำศัพท์กับความหมาย สำหรับผู้มีความบกพร่องทางการได้ยิน สื่อสารด้วยภาพและข้อความ 100%"
+    },
+    {
+      "game": "little-writer",
+      "name_th": "Little Writer: Fill the Blanks",
+      "name_en": "Little Writer: Fill the Blanks",
+      "template_id_legacy": "fill-blank",
+      "legacy_aliases": [
+        "fill_blank_reading_writing",
+        "fill_in_blank"
+      ],
+      "type": "fill_blank",
+      "learner_category": "ld",
+      "constraints": {
+        "items_count": {
+          "min": 5,
+          "max": 10,
+          "target": 10
+        },
+        "prompt_max_words": 15,
+        "word_bank_min": 2,
+        "word_bank_max": 4
+      },
+      "description_th": "เกมเติมคำในช่องว่างสำหรับเด็ก LD ตัวหนังสือใหญ่ ฟอนต์อ่านง่าย ช่องว่างชัดเจน"
+    }
+  ]
+}

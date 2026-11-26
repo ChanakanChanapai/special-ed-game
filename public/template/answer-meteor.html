@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ยานยิงอุกกาบาตคำตอบ (Answer Meteor Shooter)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Typography & Custom Styles */
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Sarabun', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow: hidden;
+        }
+
+        /* Galaxy Background Animation */
+        .galaxy-bg {
+            background: radial-gradient(ellipse at bottom, #1e1b4b 0%, #0f172a 100%);
+        }
+
+        .star {
+            position: absolute;
+            background-color: #ffffff;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: slowFloat 20s linear infinite;
+        }
+
+        @keyframes slowFloat {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100vw); }
+        }
+
+        /* Lane lines for visual clarity */
+        .lane-guide {
+            border-bottom: 2px dashed rgba(255, 255, 255, 0.15);
+        }
+
+        /* High Contrast & Reduced Motion support */
+        .reduced-motion * {
+            animation: none !important;
+            transition: none !important;
+        }
+
+        .high-contrast {
+            filter: contrast(125%);
+        }
+
+        /* Pulsing hint highlight */
+        .hint-glow {
+            box-shadow: 0 0 25px 8px #f59e0b;
+            border-color: #fbbf24 !important;
+        }
+
+        /* Custom Scrollbar for Modal/Logs */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+
+        /* Responsive Orientation Prompt for Mobile Vertical */
+        @media screen and (orientation: portrait) and (max-width: 768px) {
+            #rotate-prompt {
+                display: flex !important;
+            }
+        }
+    </style>
+</head>
+<body tabindex="0" class="w-screen h-screen flex flex-col justify-between galaxy-bg relative overflow-hidden outline-none">
+
+    <!-- Screen Orientation Prompt (For Portrait Mode) -->
+    <div id="rotate-prompt" class="hidden fixed inset-0 z-50 bg-slate-900 bg-opacity-95 text-white flex-col items-center justify-center p-6 text-center">
+        <div class="text-6xl mb-4">🔄</div>
+        <h2 class="text-2xl font-bold mb-2">กรุณาหมุนหน้าจอเป็นแนวนอน</h2>
+        <p class="text-lg text-slate-300">เพื่อประสบการณ์การเล่นเกมยานอวกาศที่ดีที่สุด</p>
+    </div>
+
+    <!-- Rest Alert Overlay (Every 15-20 mins) -->
+    <div id="rest-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+        <div class="text-7xl mb-4">🌙</div>
+        <h2 class="text-3xl font-extrabold text-amber-300 mb-4">พักสายตากันสักครู่นะคนเก่ง!</h2>
+        <p class="text-xl text-slate-200 mb-6">คุณเล่นมาสักพักแล้ว ยืดแขน ยืดขา แล้วมองไปไกลๆ สักแป๊บนะ</p>
+        <button id="btn-resume-rest" class="px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-2xl rounded-2xl shadow-lg transform transition active:scale-95">
+            พร้อมเล่นต่อแล้ว! ✨
+        </button>
+    </div>
+
+    <!-- START SCREEN / HOW TO PLAY BEFORE STARTING GAME -->
+    <div id="start-screen" class="fixed inset-0 z-40 galaxy-bg flex flex-col items-center justify-center p-4 md:p-6 overflow-y-auto">
+        <div class="bg-slate-900/95 border-4 border-indigo-400 rounded-3xl max-w-4xl w-full p-5 md:p-8 text-white shadow-2xl flex flex-col items-center">
+            <!-- Header & Cat Pilot Icon -->
+            <div class="flex flex-col md:flex-row items-center gap-3 md:gap-4 mb-4 text-center md:text-left">
+                <div class="w-16 h-16 md:w-20 md:h-20 bg-indigo-800/80 rounded-full border-2 border-amber-300 flex items-center justify-center text-4xl md:text-5xl shadow-lg">
+                    🐱🚀
+                </div>
+                <div>
+                    <span class="bg-indigo-600 text-amber-200 text-xs md:text-sm font-bold px-3 py-1 rounded-full">เกมการศึกษาสำหรับเด็กประถม</span>
+                    <h1 class="text-2xl md:text-4xl font-black text-amber-300 mt-1">ยานยิงอุกกาบาตคำตอบ</h1>
+                </div>
+            </div>
+
+            <!-- 3 Simple Steps Cards -->
+            <div class="w-full bg-slate-800/80 rounded-2xl p-4 md:p-5 border border-slate-700 mb-5">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-lg md:text-xl font-extrabold text-sky-300">📖 วิธีการเล่นง่ายๆ 3 ขั้นตอน</h2>
+                    <button id="btn-read-intro" class="px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-xl text-sm flex items-center gap-1 border border-cyan-300">
+                        🔊 <span>ฟังวิธีเล่น</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-left">
+                    <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-slate-700 flex flex-col gap-1">
+                        <div class="text-2xl md:text-3xl mb-1">1️⃣ 📣</div>
+                        <h3 class="font-bold text-amber-300 text-base md:text-lg">ฟังหรืออ่านโจทย์</h3>
+                        <p class="text-slate-300 text-xs md:text-sm">ดูคำถามด้านบน กดปุ่ม <b>ฟังโจทย์</b> (หรือกด <code>R</code>) เพื่อฟังซ้ำได้ตลอด</p>
+                    </div>
+
+                    <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-slate-700 flex flex-col gap-1">
+                        <div class="text-2xl md:text-3xl mb-1">2️⃣ ⬆️⬇️</div>
+                        <h3 class="font-bold text-amber-300 text-base md:text-lg">ย้ายยานให้ตรงคำตอบ</h3>
+                        <p class="text-slate-300 text-xs md:text-sm">กดปุ่ม <b>▲ ขึ้น / ▼ ลง</b> หรือ <b>แตะที่อุกกาบาต</b> (คีย์บอร์ดกด <code>1-3</code> หรือ <code>W/S</code>)</p>
+                    </div>
+
+                    <div class="bg-slate-900/90 p-3.5 rounded-2xl border border-slate-700 flex flex-col gap-1">
+                        <div class="text-2xl md:text-3xl mb-1">3️⃣ 🚀⭐</div>
+                        <h3 class="font-bold text-amber-300 text-base md:text-lg">กดยิงเพื่อเก็บดาว</h3>
+                        <p class="text-slate-300 text-xs md:text-sm">กดปุ่ม <b>🚀 ยิง</b> (หรือ <code>Spacebar</code>) ไม่จับเวลา ไม่ตัดคะแนน ลองใหม่ได้ไม่จำกัด!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row items-center gap-3 w-full justify-center">
+                <button id="btn-start-game" class="w-full sm:w-auto px-10 py-4 bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 active:scale-95 text-slate-950 font-black text-2xl md:text-3xl rounded-2xl shadow-xl border-2 border-emerald-200 flex items-center justify-center gap-2 transition">
+                    <span>🚀 เริ่มภารกิจเลย!</span>
+                </button>
+                <button id="btn-start-teacher" class="w-full sm:w-auto px-5 py-4 bg-purple-700 hover:bg-purple-600 text-white font-bold text-base md:text-lg rounded-2xl border border-purple-400 flex items-center justify-center gap-2">
+                    <span>👩‍🏫 ตั้งค่าครู/ผู้ปกครอง</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN TOP BAR (Status, Score, Controls, Question) -->
+    <header class="w-full p-2 md:p-4 z-20 flex flex-col gap-2 bg-slate-900/60 backdrop-blur-sm border-b border-slate-700/50">
+        <div class="flex justify-between items-center w-full max-w-7xl mx-auto gap-2">
+            <!-- Left Action Buttons -->
+            <div class="flex items-center gap-1 sm:gap-2">
+                <button id="btn-home" title="หน้าแรก" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 active:bg-slate-800 rounded-xl font-bold flex items-center gap-1 text-sm md:text-base border border-slate-500">
+                    ◀ <span class="hidden sm:inline">หน้าแรก</span>
+                </button>
+                <button id="btn-restart" title="เริ่มข้อใหม่" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 rounded-xl font-bold flex items-center gap-1 text-sm md:text-base border border-indigo-400">
+                    ↻ <span class="hidden sm:inline">เริ่มใหม่</span>
+                </button>
+                <button id="btn-pause" title="พักชั่วคราว" class="px-3 py-2 bg-amber-600 hover:bg-amber-500 active:bg-amber-700 rounded-xl font-bold flex items-center gap-1 text-sm md:text-base border border-amber-400">
+                    ⏸ <span class="hidden sm:inline">พัก</span>
+                </button>
+                <button id="btn-tts-toggle" title="เสียงพากย์" class="px-3 py-2 bg-cyan-600 hover:bg-cyan-500 rounded-xl font-bold flex items-center gap-1 text-sm md:text-base border border-cyan-400">
+                    🔊 <span id="tts-status-text" class="hidden sm:inline">เปิดเสียง</span>
+                </button>
+                <button id="btn-help" title="วิธีเล่น" class="w-10 h-10 bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-xl rounded-full flex items-center justify-center border-2 border-white shadow-md">
+                    ?
+                </button>
+                <button id="btn-teacher" title="โหมดครู/ผู้ปกครอง" class="px-3 py-2 bg-purple-700 hover:bg-purple-600 rounded-xl font-bold text-xs sm:text-sm border border-purple-400">
+                    👩‍🏫 ครู/ผู้ปกครอง
+                </button>
+            </div>
+
+            <!-- Right Progress & Score display -->
+            <div class="flex items-center gap-3 bg-slate-800/80 px-4 py-1.5 rounded-2xl border border-slate-600">
+                <!-- Stars Progress indicators -->
+                <div class="flex gap-1" id="star-progress-bar" title="ความคืบหน้า">
+                    <span class="text-xl opacity-30">⭐</span>
+                    <span class="text-xl opacity-30">⭐</span>
+                    <span class="text-xl opacity-30">⭐</span>
+                    <span class="text-xl opacity-30">⭐</span>
+                    <span class="text-xl opacity-30">⭐</span>
+                    <span class="text-xl opacity-30">⭐</span>
+                </div>
+                <div class="h-6 w-px bg-slate-600"></div>
+                <div class="flex items-center gap-1 text-amber-300 font-extrabold text-lg md:text-xl">
+                    ⭐ <span id="star-count-display">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Card Banner -->
+        <div class="w-full max-w-4xl mx-auto bg-indigo-900/90 border-2 border-indigo-400 rounded-2xl p-2 md:p-3 flex items-center justify-between gap-3 shadow-lg relative">
+            <div class="flex flex-col flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                    <span id="badge-subject" class="bg-indigo-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">วิทยาศาสตร์</span>
+                    <span id="badge-grade" class="bg-purple-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">ประถม</span>
+                    <span id="magnet-indicator" class="hidden bg-amber-500 text-slate-900 text-xs font-bold px-2.5 py-0.5 rounded-full animate-bounce">🧲 แม่เหล็กทำงาน!</span>
+                </div>
+                <h1 id="question-text" class="text-lg md:text-2xl font-black text-amber-200 tracking-wide">กำลังโหลดโจทย์...</h1>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <button id="btn-read-question" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm md:text-base flex items-center gap-1 border border-emerald-300">
+                    📣 <span>ฟังโจทย์</span>
+                </button>
+                <button id="btn-hint" class="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold rounded-xl text-sm md:text-base flex items-center gap-1 border border-amber-200">
+                    💡 <span>คำใบ้</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Subtitle Banner (Speech Text Display for Hard of Hearing) -->
+    <div id="subtitle-bar" class="w-full text-center bg-slate-950/80 text-yellow-300 font-semibold py-1 px-4 text-sm md:text-base border-y border-slate-800 transition-opacity">
+        ต้อนรับสู่เกม ยานยิงอุกกาบาตคำตอบ!
+    </div>
+
+    <!-- GAMEPLAY CANVAS / PLAYFIELD CONTAINER -->
+    <main id="game-container" class="relative flex-1 w-full max-w-7xl mx-auto my-1 rounded-3xl overflow-hidden border-2 border-slate-700/60 shadow-2xl bg-slate-950/40">
+        <!-- Lane Visual Background -->
+        <div id="lanes-container" class="absolute inset-0 flex flex-col justify-around pointer-events-none z-0">
+            <div class="lane-guide w-full h-1/3 flex items-center px-4"><span class="text-xs text-slate-600 font-bold">เลน 1</span></div>
+            <div class="lane-guide w-full h-1/3 flex items-center px-4"><span class="text-xs text-slate-600 font-bold">เลน 2</span></div>
+            <div class="lane-guide w-full h-1/3 flex items-center px-4"><span class="text-xs text-slate-600 font-bold">เลน 3</span></div>
+        </div>
+
+        <!-- Flying Stars / Collectibles Layer -->
+        <div id="collectibles-layer" class="absolute inset-0 pointer-events-none z-10"></div>
+
+        <!-- Spaceship Element -->
+        <div id="spaceship" class="absolute left-6 md:left-12 z-20 flex items-center transition-all duration-300 ease-out" style="top: 38%; transform: translateY(-50%);">
+            <!-- Rocket Exhaust Flame -->
+            <div id="rocket-flame" class="w-8 h-6 bg-gradient-to-l from-amber-500 via-orange-400 to-transparent rounded-full blur-xs mr-[-8px] animate-pulse"></div>
+            <!-- Ship Body & Cat Pilot SVG -->
+            <div id="ship-graphics" class="relative w-20 h-20 md:w-24 md:h-24 flex items-center justify-center drop-shadow-xl">
+                <!-- SVG Spaceship + Cat Pilot -->
+                <svg id="svg-ship" viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Rocket Wings & Tail -->
+                    <path d="M 20 25 L 5 10 L 25 40 Z" fill="#dc2626"/>
+                    <path d="M 20 75 L 5 90 L 25 60 Z" fill="#dc2626"/>
+                    <path d="M 10 40 L 0 50 L 10 60 Z" fill="#991b1b"/>
+                    <!-- Main Hull -->
+                    <path d="M 15 20 Q 80 20 95 50 Q 80 80 15 80 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="3"/>
+                    <path d="M 20 30 Q 75 30 85 50 Q 75 70 20 70 Z" fill="#f87171"/>
+                    <!-- Glass Cockpit Bubble -->
+                    <circle cx="60" cy="50" r="22" fill="#38bdf8" fill-opacity="0.7" stroke="#0284c7" stroke-width="3"/>
+                    <!-- Cat Pilot Face -->
+                    <circle cx="60" cy="50" r="15" fill="#f97316"/>
+                    <polygon points="50,38 55,46 47,48" fill="#f97316"/>
+                    <polygon points="70,38 65,46 73,48" fill="#f97316"/>
+                    <polygon points="52,40 55,45 49,46" fill="#fca5a5"/>
+                    <polygon points="68,40 65,45 71,46" fill="#fca5a5"/>
+                    <circle cx="55" cy="48" r="2.5" fill="#1e293b"/>
+                    <circle cx="65" cy="48" r="2.5" fill="#1e293b"/>
+                    <ellipse cx="60" cy="53" rx="2" ry="1.5" fill="#f43f5e"/>
+                    <path d="M 57 55 Q 60 57 63 55" stroke="#1e293b" stroke-width="1.5" fill="none"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Meteors / Answer Containers Layer -->
+        <div id="meteors-container" class="absolute inset-0 z-20 pointer-events-auto"></div>
+
+        <!-- Projectiles Layer -->
+        <div id="projectiles-layer" class="absolute inset-0 pointer-events-none z-30"></div>
+
+        <!-- Visual Feedback Toast Banner -->
+        <div id="feedback-toast" class="hidden absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-40 bg-slate-900/95 border-4 border-amber-400 rounded-3xl p-6 text-center max-w-md shadow-2xl transition-all">
+            <div id="feedback-emoji" class="text-6xl mb-2">🎉</div>
+            <h3 id="feedback-title" class="text-3xl font-black text-amber-300 mb-2">ถูกต้องแล้วครับ!</h3>
+            <p id="feedback-text" class="text-lg text-slate-100 font-semibold">ยอดเยี่ยมมาก! ได้รับ 1 ดาว</p>
+        </div>
+    </main>
+
+    <!-- ON-SCREEN TOUCH CONTROLS (For Mobile / Tablet) -->
+    <footer class="w-full p-2 md:p-4 z-20 bg-slate-900/70 border-t border-slate-800">
+        <div class="w-full max-w-6xl mx-auto flex justify-between items-center px-2">
+            <!-- Navigation Direction Buttons (Up/Down) -->
+            <div class="flex items-center gap-3">
+                <button id="btn-move-up" class="w-20 h-16 md:w-28 md:h-20 bg-gradient-to-b from-sky-500 to-sky-700 hover:from-sky-400 hover:to-sky-600 active:scale-95 text-white font-extrabold text-xl md:text-2xl rounded-2xl shadow-lg border-2 border-sky-300 flex flex-col items-center justify-center">
+                    <span>▲</span>
+                    <span class="text-xs md:text-sm">ขึ้น</span>
+                </button>
+                <button id="btn-move-down" class="w-20 h-16 md:w-28 md:h-20 bg-gradient-to-b from-sky-500 to-sky-700 hover:from-sky-400 hover:to-sky-600 active:scale-95 text-white font-extrabold text-xl md:text-2xl rounded-2xl shadow-lg border-2 border-sky-300 flex flex-col items-center justify-center">
+                    <span>▼</span>
+                    <span class="text-xs md:text-sm">ลง</span>
+                </button>
+                <div class="hidden md:flex flex-col text-slate-400 text-xs ml-2">
+                    <span>คีย์บอร์ด:</span>
+                    <span>↑ / ↓ หรือ W / S</span>
+                </div>
+            </div>
+
+            <!-- Current Lane Answer Text Indicator -->
+            <div class="hidden sm:flex flex-col items-center bg-slate-800/90 px-4 py-2 rounded-2xl border border-slate-700 max-w-xs text-center">
+                <span class="text-xs text-slate-400">เลนที่เลือกขณะนี้:</span>
+                <span id="current-lane-choice-text" class="text-amber-300 font-bold text-base truncate w-48">ข้อ 1: ---</span>
+            </div>
+
+            <!-- Shoot Action Button -->
+            <div class="flex items-center gap-2">
+                <button id="btn-shoot" class="w-28 h-16 md:w-40 md:h-20 bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 active:scale-95 text-white font-extrabold text-2xl md:text-3xl rounded-2xl shadow-lg border-2 border-rose-300 flex flex-col items-center justify-center">
+                    <span>🚀 ยิง</span>
+                    <span class="text-xs md:text-sm font-normal">Spacebar / Enter</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL: HELP / TUTORIAL -->
+    <div id="modal-help" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-sky-400 rounded-3xl max-w-2xl w-full p-6 text-white shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button class="btn-close-modal absolute top-4 right-4 text-2xl text-slate-400 hover:text-white">✖</button>
+            <h2 class="text-3xl font-black text-sky-400 mb-4 flex items-center gap-2">❓ วิธีการเล่นเกม</h2>
+            
+            <div class="space-y-4 text-base md:text-lg">
+                <div class="flex items-start gap-4 bg-slate-800 p-3 rounded-2xl">
+                    <span class="text-4xl">🚀</span>
+                    <div>
+                        <h3 class="font-bold text-amber-300">1. ย้ายยานอวกาศ</h3>
+                        <p class="text-slate-300 text-sm">กดปุ่ม **▲ ขึ้น** หรือ **▼ ลง** (หรือแตะที่อุกกาบาตโดยตรง) เพื่อให้ยานตรงกับคำตอบที่ถูกต้อง</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-4 bg-slate-800 p-3 rounded-2xl">
+                    <span class="text-4xl">☄️</span>
+                    <div>
+                        <h3 class="font-bold text-amber-300">2. เลือกคำตอบที่ถูกต้อง</h3>
+                        <p class="text-slate-300 text-sm">อ่านโจทย์ด้านบน แล้วดูอุกกาบาตใน แต่ละเลน ไม่ต้องรีบตอบ เกมไม่มีการจับเวลาครับ</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-4 bg-slate-800 p-3 rounded-2xl">
+                    <span class="text-4xl">⭐</span>
+                    <div>
+                        <h3 class="font-bold text-amber-300">3. ยิงเพื่อรับดาว</h3>
+                        <p class="text-slate-300 text-sm">กดปุ่ม **ยิง** เมื่อยานตรงกับข้อที่ถูก ถ้าเลือกผิด จรวดจะเด้งกลับนุ่มนวล สามารถตอบใหม่ได้ไม่จำกัดครั้ง!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 text-center">
+                <button class="btn-close-modal px-8 py-3 bg-sky-500 hover:bg-sky-400 text-white font-bold text-xl rounded-2xl shadow-lg">
+                    เข้าใจแล้ว เริ่มเลย!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ROUND COMPLETE SUMMARY -->
+    <div id="modal-summary" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-4 border-amber-400 rounded-3xl max-w-xl w-full p-8 text-center text-white shadow-2xl relative">
+            <div class="text-7xl mb-2 animate-bounce">🏆</div>
+            <h2 class="text-4xl font-black text-amber-300 mb-2">เก่งมากเลยครับ!</h2>
+            <p class="text-xl text-slate-200 mb-4">คุณทำภารกิจสำเร็จเรียบร้อยแล้ว</p>
+            
+            <div class="bg-slate-800 p-4 rounded-2xl mb-6 border border-slate-700 flex justify-around items-center">
+                <div>
+                    <div class="text-slate-400 text-sm">ดาวทั้งหมด</div>
+                    <div class="text-3xl font-black text-amber-400 flex items-center justify-center gap-1">
+                        ⭐ <span id="summary-stars">0</span>
+                    </div>
+                </div>
+                <div class="w-px h-10 bg-slate-700"></div>
+                <div>
+                    <div class="text-slate-400 text-sm">ตอบถูกต้อง</div>
+                    <div class="text-3xl font-black text-emerald-400" id="summary-correct">6/6</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button id="btn-play-again" class="px-6 py-4 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xl rounded-2xl shadow-lg">
+                    🔄 เล่นอีกรอบ
+                </button>
+                <button id="btn-take-rest" class="px-6 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xl rounded-2xl shadow-lg">
+                    🛋️ พักผ่อนก่อน
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: TEACHER / PARENT SETTINGS PORTAL -->
+    <div id="modal-teacher" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-purple-500 rounded-3xl max-w-3xl w-full p-6 text-white shadow-2xl relative max-h-[90vh] flex flex-col">
+            <button class="btn-close-modal absolute top-4 right-4 text-2xl text-slate-400 hover:text-white">✖</button>
+            <h2 class="text-2xl md:text-3xl font-black text-purple-400 mb-4 flex items-center gap-2">
+                👩‍🏫 โหมดครูและผู้ปกครอง (Accessibility & Settings)
+            </h2>
+
+            <!-- Status Banner inside Teacher Modal (Replaces alert) -->
+            <div id="teacher-status-msg" class="hidden mb-3 px-4 py-2 rounded-xl bg-emerald-900/90 border border-emerald-400 text-emerald-200 text-sm font-bold text-center"></div>
+
+            <div class="flex-1 overflow-y-auto space-y-6 pr-2">
+                <!-- Tab Controls -->
+                <div class="flex gap-2 border-b border-slate-700 pb-2">
+                    <button class="tab-btn px-4 py-2 bg-purple-600 rounded-xl font-bold active-tab" data-tab="tab-settings">การตั้งค่าเกม</button>
+                    <button class="tab-btn px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold" data-tab="tab-content">จัดการโจทย์ (JSON)</button>
+                    <button class="tab-btn px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold" data-tab="tab-logs">บันทึกพัฒนาการ (IEP Log)</button>
+                </div>
+
+                <!-- Tab 1: Game Settings -->
+                <div id="tab-settings" class="tab-content space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-slate-800 p-4 rounded-2xl">
+                            <label class="block font-bold mb-1 text-amber-300">โหมดการเล่นหลัก</label>
+                            <select id="cfg-game-mode" class="w-full bg-slate-700 rounded-xl p-2.5 text-white font-semibold">
+                                <option value="relaxed">โหมดสบาย (อุกกาบาตหยุดนิ่ง - ค่าเริ่มต้น)</option>
+                                <option value="adventure">โหมดผจญภัย (อุกกาบาตเคลื่อนที่ช้าๆ)</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-slate-800 p-4 rounded-2xl">
+                            <label class="block font-bold mb-1 text-amber-300">ธีมยานอวกาศ (เปลี่ยนเฉพาะภาพ)</label>
+                            <select id="cfg-ship-skin" class="w-full bg-slate-700 rounded-xl p-2.5 text-white font-semibold">
+                                <option value="rocket">ยานอวกาศน้องแมว 🚀</option>
+                                <option value="train">ขบวนรถไฟอวกาศ 🚂</option>
+                                <option value="dino">ไดโนเสาร์บินได้ 🦕</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-slate-800 p-4 rounded-2xl">
+                            <label class="block font-bold mb-1 text-amber-300">จำนวนเลนเริ่มต้น</label>
+                            <select id="cfg-lanes-count" class="w-full bg-slate-700 rounded-xl p-2.5 text-white font-semibold">
+                                <option value="2">2 เลน (ง่าย)</option>
+                                <option value="3" selected>3 เลน (มาตรฐาน)</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-slate-800 p-4 rounded-2xl">
+                            <label class="block font-bold mb-1 text-amber-300">สวิตช์การสแกน (Switch Access)</label>
+                            <select id="cfg-switch-access" class="w-full bg-slate-700 rounded-xl p-2.5 text-white font-semibold">
+                                <option value="off">ปิดใช้งาน</option>
+                                <option value="auto">สแกนเลนอัตโนมัติ (Auto-Scan)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Sensory Toggles -->
+                    <div class="bg-slate-800 p-4 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-sky-300">ประสาทสัมผัสและการตอบสนอง (Sensory Settings)</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="cfg-reduced-motion" class="w-5 h-5 accent-purple-500">
+                                <span>ลดการเคลื่อนไหว (Reduced Motion)</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="cfg-high-contrast" class="w-5 h-5 accent-purple-500">
+                                <span>คอนทราสต์สูง (High Contrast)</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="cfg-magnet-enable" checked class="w-5 h-5 accent-purple-500">
+                                <span>เปิดใช้งานโบนัสแม่เหล็กดูดดาว</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Content JSON Editor -->
+                <div id="tab-content" class="tab-content hidden space-y-3">
+                    <p class="text-xs text-slate-300">คุณสามารถแก้ไข เพิ่ม หรือเปลี่ยนชุดโจทย์ในรูปแบบ JSON ได้ที่นี่:</p>
+                    <textarea id="json-questions-input" class="w-full h-64 bg-slate-950 font-mono text-xs text-emerald-400 p-3 rounded-2xl border border-slate-700 focus:outline-none focus:border-purple-400" spellcheck="false"></textarea>
+                    <button id="btn-apply-json" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-bold text-sm">
+                        💾 บันทึกชุดโจทย์ใหม่
+                    </button>
+                </div>
+
+                <!-- Tab 3: IEP Logs -->
+                <div id="tab-logs" class="tab-content hidden space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-bold text-purple-300">ตารางบันทึกการเรียนรู้รายบุคคล (IEP Log)</span>
+                        <button id="btn-copy-logs" class="px-4 py-1.5 bg-slate-700 hover:bg-slate-600 text-xs font-bold rounded-lg border border-slate-500">
+                            📋 คัดลอกตาราง
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto bg-slate-950 rounded-2xl border border-slate-800 p-2 max-h-64">
+                        <table class="w-full text-left text-xs text-slate-300">
+                            <thead class="bg-slate-800 text-amber-300">
+                                <tr>
+                                    <th class="p-2">ข้อที่</th>
+                                    <th class="p-2">โจทย์</th>
+                                    <th class="p-2">สถานะ</th>
+                                    <th class="p-2">จำนวนครั้งที่ตอบ</th>
+                                    <th class="p-2">คำใบ้ที่ใช้</th>
+                                </tr>
+                            </thead>
+                            <tbody id="iep-log-rows">
+                                <tr><td colspan="5" class="p-4 text-center text-slate-500">ยังไม่มีข้อมูลบันทึกในรอบนี้</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-800 flex justify-end">
+                <button class="btn-close-modal px-6 py-2.5 bg-purple-600 hover:bg-purple-500 font-bold rounded-xl text-sm">
+                    เสร็จสิ้น
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN GAME LOGIC SCRIPT -->
+    <script>
+        /* ==========================================================================
+           1. DEFAULT QUESTION DATABASE (JSON Structure)
+           ========================================================================== */
+        const defaultQuestions = [
+            {
+                "id": 1,
+                "subject": "วิทยาศาสตร์อวกาศ",
+                "grade": "ป.1-3",
+                "question": "โลกของเราโคจรรอบสิ่งใด?",
+                "choices": [
+                    { "label": "ดวงอาทิตย์", "audio_text": "ข้อ 1 ดวงอาทิตย์" },
+                    { "label": "ดวงจันทร์", "audio_text": "ข้อ 2 ดวงจันทร์" },
+                    { "label": "ดาวอังคาร", "audio_text": "ข้อ 3 ดาวอังคาร" }
+                ],
+                "correctIndex": 0,
+                "explanation": "โลกและดาวเคราะห์ต่างๆ โคจรรอบดวงอาทิตย์ครับ",
+                "hints": ["เพ่งมองวัตถุใหญ่ที่มีแสงสว่างร้อนแรงกลางระบบสุริยะ", "สังเกตลูกศรนำทางเบาๆ"],
+                "audio_text": "โลกของเราโคจรรอบสิ่งใด"
+            },
+            {
+                "id": 2,
+                "subject": "วิทยาศาสตร์อวกาศ",
+                "grade": "ป.1-3",
+                "question": "ในตอนกลางคืน เราเห็นสิ่งใดสว่างบนท้องฟ้า?",
+                "choices": [
+                    { "label": "ดวงจันทร์", "audio_text": "ข้อ 1 ดวงจันทร์" },
+                    { "label": "ดวงอาทิตย์", "audio_text": "ข้อ 2 ดวงอาทิตย์" },
+                    { "label": "รุ้งกินน้ำ", "audio_text": "ข้อ 3 รุ้งกินน้ำ" }
+                ],
+                "correctIndex": 0,
+                "explanation": "ตอนกลางคืนเราจะเห็นดวงจันทร์สว่างบนท้องฟ้า",
+                "hints": ["สิ่งที่ส่องแสงนวลในคืนมืดมิด", "ดวงจันทร์นั่นเอง"],
+                "audio_text": "ในตอนกลางคืน เราเห็นสิ่งใดสว่างบนท้องฟ้า"
+            },
+            {
+                "id": 3,
+                "subject": "วิทยาศาสตร์อวกาศ",
+                "grade": "ป.1-3",
+                "question": "ดวงอาทิตย์ขึ้นทางทิศใด?",
+                "choices": [
+                    { "label": "ทิศตะวันตก", "audio_text": "ข้อ 1 ทิศตะวันตก" },
+                    { "label": "ทิศตะวันออก", "audio_text": "ข้อ 2 ทิศตะวันออก" },
+                    { "label": "ทิศใต้", "audio_text": "ข้อ 3 ทิศใต้" }
+                ],
+                "correctIndex": 1,
+                "explanation": "ดวงอาทิตย์ขึ้นทางทิศตะวันออก และตกทางทิศตะวันตก",
+                "hints": ["ทิศที่เริ่มต้นยามเช้าวันใหม่", "ทิศตะวันออกครับ"],
+                "audio_text": "ดวงอาทิตย์ขึ้นทางทิศใด"
+            },
+            {
+                "id": 4,
+                "subject": "คณิตศาสตร์",
+                "grade": "ป.1-3",
+                "question": "ผลลัพธ์ของ 3 × 4 เท่ากับเท่าไร?",
+                "choices": [
+                    { "label": "12", "audio_text": "ข้อ 1 ตอบสิบสอง" },
+                    { "label": "7", "audio_text": "ข้อ 2 ตอบเจ็ด" },
+                    { "label": "9", "audio_text": "ข้อ 3 ตอบเก้า" }
+                ],
+                "correctIndex": 0,
+                "explanation": "3 คูณ 4 คือ 3 บวกกัน 4 ครั้ง เท่ากับ 12",
+                "hints": ["3, 6, 9, 12...", "ผลบวกของ 3 สี่ชุด"],
+                "audio_text": "ผลลัพธ์ของ 3 คูณ 4 เท่ากับเท่าไร"
+            },
+            {
+                "id": 5,
+                "subject": "วิทยาศาสตร์อวกาศ",
+                "grade": "ป.1-3",
+                "question": "ดวงจันทร์โคจรรอบสิ่งใด?",
+                "choices": [
+                    { "label": "ดวงอาทิตย์", "audio_text": "ข้อ 1 ดวงอาทิตย์" },
+                    { "label": "โลก", "audio_text": "ข้อ 2 โลก" },
+                    { "label": "ดาวพุธ", "audio_text": "ข้อ 3 ดาวพุธ" }
+                ],
+                "correctIndex": 1,
+                "explanation": "ดวงจันทร์เป็นบริวารที่โคจรรอบโลกของเรา",
+                "hints": ["โคจรรอบบ้านที่เราอาศัยอยู่", "ดวงจันทร์เป็นบริวารของโลก"],
+                "audio_text": "ดวงจันทร์โคจรรอบสิ่งใด"
+            },
+            {
+                "id": 6,
+                "subject": "คณิตศาสตร์",
+                "grade": "ป.1-3",
+                "question": "ผลลัพธ์ของ 5 + 6 เท่ากับเท่าไร?",
+                "choices": [
+                    { "label": "10", "audio_text": "ข้อ 1 ตอบสิบ" },
+                    { "label": "11", "audio_text": "ข้อ 2 ตอบสิบเอ็ด" },
+                    { "label": "12", "audio_text": "ข้อ 3 ตอบสิบสอง" }
+                ],
+                "correctIndex": 1,
+                "explanation": "5 บวก 6 เท่ากับ 11",
+                "hints": ["มากกว่า 10 อยู่ 1", "5 บวก 5 เป็น 10 บวกเพิ่มอีก 1 เป็น 11"],
+                "audio_text": "ผลลัพธ์ของ 5 บวก 6 เท่ากับเท่าไร"
+            }
+        ];
+
+        /* ==========================================================================
+           2. GLOBAL GAME STATE & CONFIGURATION
+           ========================================================================== */
+        let questionsList = JSON.parse(JSON.stringify(defaultQuestions));
+        let currentQuestionIdx = 0;
+        let currentLane = 1; // 0: Top, 1: Middle, 2: Bottom
+        let activeLanesCount = 3;
+        let starsCollected = 0;
+        let consecutiveCorrect = 0;
+        let attemptsCurrentQuestion = 0;
+        let hintsUsedCurrentQuestion = 0;
+        let isMagnetActive = false;
+        let ttsEnabled = true;
+        let isShooting = false;
+        let isGameStarted = false;
+
+        // Settings Config Object
+        let gameConfig = {
+            mode: 'relaxed',          // 'relaxed' or 'adventure'
+            shipSkin: 'rocket',       // 'rocket', 'train', 'dino'
+            reducedMotion: false,
+            highContrast: false,
+            magnetBonus: true,
+            switchAccess: 'off'       // 'off' or 'auto'
+        };
+
+        // IEP Performance Tracking Log
+        let iepLogs = [];
+
+        // TTS Web Speech Engine
+        const synth = window.speechSynthesis;
+
+        /* ==========================================================================
+           3. INITIALIZATION & SETUP
+           ========================================================================== */
+        window.addEventListener('load', () => {
+            initBackgroundStars();
+            setupEventListeners();
+            setupAccessibilityKeyboard();
+            initJSONEditor();
+            startRestTimer();
+
+            // Force keyboard focus on load and when clicking anywhere on screen
+            window.focus();
+            document.body.focus();
+            document.addEventListener('click', (e) => {
+                if (e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'INPUT') {
+                    document.body.focus();
+                }
+            });
+        });
+
+        function startGameSession() {
+            isGameStarted = true;
+            document.getElementById('start-screen').classList.add('hidden');
+            starsCollected = 0;
+            consecutiveCorrect = 0;
+            document.getElementById('star-count-display').innerText = '0';
+            loadQuestion(0);
+        }
+
+        function returnToStartScreen() {
+            isGameStarted = false;
+            isShooting = false;
+            synth.cancel();
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        function initBackgroundStars() {
+            const bg = document.body;
+            for (let i = 0; i < 35; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.width = `${Math.random() * 3 + 2}px`;
+                star.style.height = star.style.width;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.animationDuration = `${Math.random() * 15 + 15}s`;
+                bg.appendChild(star);
+            }
+        }
+
+        /* ==========================================================================
+           4. CORE GAMEPLAY MECHANICS
+           ========================================================================== */
+        function loadQuestion(index) {
+            if (index >= questionsList.length) {
+                showRoundSummary();
+                return;
+            }
+
+            isShooting = false;
+            currentQuestionIdx = index;
+            attemptsCurrentQuestion = 0;
+            hintsUsedCurrentQuestion = 0;
+            const q = questionsList[currentQuestionIdx];
+
+            // Update UI Question Cards
+            document.getElementById('question-text').innerText = q.question;
+            document.getElementById('badge-subject').innerText = q.subject || 'ทั่วไป';
+            document.getElementById('badge-grade').innerText = q.grade || 'ประถม';
+
+            // Speak question via SpeechSynthesis
+            speakText(q.audio_text || q.question);
+
+            // Render Meteors in Lanes
+            renderMeteors(q);
+
+            // Set initial spaceship position (Lane 1 = Middle, or Lane 0 if 2 lanes)
+            setSpaceshipLane(activeLanesCount === 2 ? 0 : 1);
+
+            // Update progress bar
+            updateProgressBar();
+        }
+
+        function renderMeteors(q) {
+            const container = document.getElementById('meteors-container');
+            container.innerHTML = '';
+
+            const laneTops = activeLanesCount === 2 ? ['28%', '72%'] : ['16%', '50%', '83%'];
+
+            q.choices.forEach((choice, idx) => {
+                if (idx >= activeLanesCount) return;
+
+                const meteor = document.createElement('div');
+                meteor.id = `meteor-lane-${idx}`;
+                meteor.className = `absolute right-8 md:right-16 transform -translate-y-1/2 cursor-pointer transition-all duration-300 flex items-center gap-3 bg-slate-800/90 border-4 border-slate-600 rounded-3xl p-3 md:p-4 shadow-xl hover:scale-105 active:scale-95`;
+                meteor.style.top = laneTops[idx];
+
+                // Meteor HTML (SVG + Answer Label + Choice Number)
+                meteor.innerHTML = `
+                    <div class="w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-slate-700 border-2 border-slate-500 flex items-center justify-center text-amber-300 font-extrabold text-xl md:text-2xl shadow-inner">
+                        ${idx + 1}
+                    </div>
+                    <div class="text-white font-extrabold text-base md:text-2xl pr-2">
+                        ${choice.label}
+                    </div>
+                    <div class="w-10 h-10 md:w-12 md:h-12 opacity-80">
+                        <svg viewBox="0 0 100 100">
+                            <path d="M 50 5 Q 85 15 95 50 Q 85 85 50 95 Q 15 85 5 50 Q 15 15 50 5 Z" fill="#64748b" stroke="#475569" stroke-width="4"/>
+                            <circle cx="35" cy="35" r="8" fill="#475569"/>
+                            <circle cx="65" cy="60" r="12" fill="#475569"/>
+                            <circle cx="40" cy="70" r="6" fill="#475569"/>
+                        </svg>
+                    </div>
+                `;
+
+                // Click direct lane selection
+                meteor.addEventListener('click', () => {
+                    if (!isShooting) setSpaceshipLane(idx);
+                });
+
+                container.appendChild(meteor);
+            });
+        }
+
+        function setSpaceshipLane(laneIdx) {
+            if (laneIdx < 0 || laneIdx >= activeLanesCount) return;
+
+            currentLane = laneIdx;
+            const ship = document.getElementById('spaceship');
+            const lanePositions = activeLanesCount === 2 ? ['28%', '72%'] : ['16%', '50%', '83%'];
+            
+            ship.style.top = lanePositions[currentLane];
+
+            // Speak selected choice feedback
+            const q = questionsList[currentQuestionIdx];
+            if (q && q.choices[currentLane]) {
+                const choiceInfo = q.choices[currentLane];
+                document.getElementById('current-lane-choice-text').innerText = `ข้อ ${currentLane + 1}: ${choiceInfo.label}`;
+                speakText(`ตรงกับข้อ ${currentLane + 1}: ${choiceInfo.label}`);
+            }
+        }
+
+        function shootProjectile() {
+            if (isShooting) return;
+            isShooting = true;
+
+            const ship = document.getElementById('spaceship');
+            const shipRect = ship.getBoundingClientRect();
+            const containerRect = document.getElementById('game-container').getBoundingClientRect();
+
+            // Create Projectile
+            const projectile = document.createElement('div');
+            projectile.className = 'absolute w-8 h-4 bg-amber-400 rounded-full shadow-lg z-30 border border-white';
+            projectile.style.left = `${shipRect.right - containerRect.left}px`;
+            projectile.style.top = `${shipRect.top - containerRect.top + shipRect.height / 2 - 8}px`;
+
+            document.getElementById('projectiles-layer').appendChild(projectile);
+
+            // Animate projectile shot rightward until it hits the target meteor
+            const targetMeteor = document.getElementById(`meteor-lane-${currentLane}`);
+            const targetRect = targetMeteor ? targetMeteor.getBoundingClientRect() : null;
+            
+            const targetX = targetRect ? (targetRect.left - containerRect.left) : (containerRect.width - 100);
+
+            let currentX = shipRect.right - containerRect.left;
+            const speed = gameConfig.reducedMotion ? 36 : 16; // Smooth travel speed
+
+            const animateShot = setInterval(() => {
+                currentX += speed;
+                projectile.style.left = `${currentX}px`;
+
+                // Check collision impact with the meteor
+                if (currentX >= targetX - 20) {
+                    clearInterval(animateShot);
+                    projectile.remove();
+
+                    // Hit effect on meteor
+                    if (targetMeteor) {
+                        targetMeteor.classList.add('scale-105', 'border-amber-400');
+                        setTimeout(() => {
+                            targetMeteor.classList.remove('scale-105', 'border-amber-400');
+                        }, 300);
+                    }
+
+                    // Evaluate answer AFTER bullet hits
+                    evaluateAnswer();
+                }
+            }, 16);
+        }
+
+        function evaluateAnswer() {
+            attemptsCurrentQuestion++;
+            const q = questionsList[currentQuestionIdx];
+            const isCorrect = (currentLane === q.correctIndex);
+
+            if (isCorrect) {
+                // Correct Answer Handling
+                consecutiveCorrect++;
+                starsCollected++;
+                document.getElementById('star-count-display').innerText = starsCollected;
+
+                // Check magnet unlock (3 in a row)
+                if (consecutiveCorrect >= 3 && gameConfig.magnetBonus) {
+                    isMagnetActive = true;
+                    document.getElementById('magnet-indicator').classList.remove('hidden');
+                }
+
+                // Visual Sparkle Feedback & Toast
+                showToast('🎉', 'ถูกต้องแล้วครับ!', q.explanation || 'ทำได้เยี่ยมมาก!');
+                speakText(`ถูกต้องแล้วครับ! ${q.explanation || ''}`);
+
+                // Record IEP Log
+                recordIEP(q.question, 'ถูกต้อง', attemptsCurrentQuestion, hintsUsedCurrentQuestion);
+
+                // Auto Next Question after gentle delay
+                setTimeout(() => {
+                    hideToast();
+                    loadQuestion(currentQuestionIdx + 1);
+                }, 2500);
+
+            } else {
+                // Gentle Bounce Back Incorrect Handling (Non-Punitive)
+                consecutiveCorrect = 0;
+                isMagnetActive = false;
+                document.getElementById('magnet-indicator').classList.add('hidden');
+
+                const selectedMeteor = document.getElementById(`meteor-lane-${currentLane}`);
+                if (selectedMeteor) {
+                    selectedMeteor.classList.add('opacity-40');
+                }
+
+                showToast('🤔', 'ลองดูอีกครั้งนะ', q.explanation || 'ลองเลือกเลนอื่นได้เลยครับ!');
+                speakText(`ลองดูอีกครั้งนะครับ ${q.explanation || ''}`);
+
+                recordIEP(q.question, 'ยังไม่ถูกต้อง', attemptsCurrentQuestion, hintsUsedCurrentQuestion);
+
+                setTimeout(() => {
+                    hideToast();
+                    isShooting = false;
+                }, 2200);
+            }
+        }
+
+        /* ==========================================================================
+           5. HINT & ACCESSIBILITY SYSTEM
+           ========================================================================== */
+        function triggerHint() {
+            hintsUsedCurrentQuestion++;
+            const q = questionsList[currentQuestionIdx];
+            
+            if (hintsUsedCurrentQuestion === 1) {
+                // Hint Level 1: Re-read question & audio hint
+                const hintText = q.hints ? q.hints[0] : 'อ่านโจทย์อย่างตั้งใจอีกครั้งครับ';
+                showToast('💡 คำใบ้ที่ 1', 'ข้อคิดสะกิดใจ', hintText);
+                speakText(`คำใบ้: ${hintText}`);
+            } else {
+                // Hint Level 2: Soft highlight correct meteor lane
+                const correctMeteor = document.getElementById(`meteor-lane-${q.correctIndex}`);
+                if (correctMeteor) {
+                    correctMeteor.classList.add('hint-glow');
+                }
+                const hintText = q.hints && q.hints[1] ? q.hints[1] : 'ลองดูข้อที่เปล่งประกายสีทองนะ';
+                showToast('🌟 คำใบ้พิเศษ', 'ตัวช่วยนำทาง', hintText);
+                speakText(`สังเกตเลนที่มีแสงสว่างระยิบระยับนะครับ`);
+            }
+
+            setTimeout(hideToast, 3000);
+        }
+
+        function speakText(text) {
+            // Always update Subtitle for hard of hearing
+            const subBar = document.getElementById('subtitle-bar');
+            subBar.innerText = text;
+            subBar.style.opacity = '1';
+
+            if (!ttsEnabled || !('speechSynthesis' in window)) return;
+
+            synth.cancel(); // Cancel active speech
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'th-TH';
+            utterance.rate = 0.9; // Slightly slower for clear cognitive comprehension
+            synth.speak(utterance);
+        }
+
+        function setupAccessibilityKeyboard() {
+            window.addEventListener('keydown', (e) => {
+                // Prevent keyboard triggering when typing in input/textarea inside teacher modal
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
+                    return;
+                }
+
+                const key = e.key ? e.key.toLowerCase() : '';
+                const code = e.code;
+
+                // Allow starting game with Spacebar or Enter from Start Screen
+                if (!isGameStarted) {
+                    if (code === 'Space' || code === 'Enter' || key === ' ') {
+                        e.preventDefault();
+                        startGameSession();
+                    }
+                    return;
+                }
+
+                // Move Up: ArrowUp, W, or Thai 'ไ'
+                if (code === 'ArrowUp' || code === 'KeyW' || key === 'w' || key === 'ไ') {
+                    e.preventDefault();
+                    if (!isShooting) setSpaceshipLane(currentLane - 1);
+                }
+                // Move Down: ArrowDown, S, or Thai 'ห'
+                else if (code === 'ArrowDown' || code === 'KeyS' || key === 's' || key === 'ห') {
+                    e.preventDefault();
+                    if (!isShooting) setSpaceshipLane(currentLane + 1);
+                }
+                // Shoot: Spacebar or Enter
+                else if (code === 'Space' || code === 'Enter' || key === ' ') {
+                    e.preventDefault();
+                    shootProjectile();
+                }
+                // Jump to Lane 1, 2, 3: Numbers 1, 2, 3 or Thai keys
+                else if (code === 'Digit1' || key === '1' || key === 'ๅ') {
+                    e.preventDefault();
+                    if (!isShooting) setSpaceshipLane(0);
+                }
+                else if (code === 'Digit2' || key === '2' || key === '/') {
+                    e.preventDefault();
+                    if (!isShooting) setSpaceshipLane(1);
+                }
+                else if (code === 'Digit3' || key === '3' || key === '-') {
+                    e.preventDefault();
+                    if (!isShooting) setSpaceshipLane(2);
+                }
+                // Read Question Repeat: Key R or Thai 'พ'
+                else if (code === 'KeyR' || key === 'r' || key === 'พ') {
+                    e.preventDefault();
+                    const q = questionsList[currentQuestionIdx];
+                    if (q) speakText(q.audio_text || q.question);
+                }
+                // Hint: Key H or Thai '้'
+                else if (code === 'KeyH' || key === 'h' || key === '้') {
+                    e.preventDefault();
+                    triggerHint();
+                }
+                // Pause: Key P or Thai 'ย'
+                else if (code === 'KeyP' || key === 'p' || key === 'ย') {
+                    e.preventDefault();
+                    const helpModal = document.getElementById('modal-help');
+                    helpModal.classList.toggle('hidden');
+                }
+            });
+        }
+
+        /* ==========================================================================
+           6. UI DIALOGS & TEACHER PORTAL
+           ========================================================================== */
+        function showTeacherStatus(msg, isError = false) {
+            const box = document.getElementById('teacher-status-msg');
+            box.innerText = msg;
+            box.className = `mb-3 px-4 py-2 rounded-xl border text-sm font-bold text-center ${
+                isError 
+                ? 'bg-rose-900/90 border-rose-400 text-rose-200' 
+                : 'bg-emerald-900/90 border-emerald-400 text-emerald-200'
+            }`;
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.add('hidden'), 3000);
+        }
+
+        function setupEventListeners() {
+            // Start Screen Buttons
+            document.getElementById('btn-start-game').addEventListener('click', startGameSession);
+            document.getElementById('btn-read-intro').addEventListener('click', () => {
+                speakText('ยินดีต้อนรับสู่เกม ยานยิงอุกกาบาตคำตอบ วิธีเล่นง่ายๆ 3 ขั้นตอน ขั้นตอนที่ 1 อ่านหรือกดฟังโจทย์ด้านบน ขั้นตอนที่ 2 กดปุ่มขึ้นหรือลง หรือแตะที่ก้อนอุกกาบาตเพื่อย้ายยานให้ตรงกับคำตอบ ขั้นตอนที่ 3 กดปุ่มยิงเพื่อรับดาว เกมนี้ไม่จับเวลาและลองตอบใหม่ได้ไม่จำกัดครับ กดปุ่มเริ่มภารกิจเลยเพื่อเล่นเกม');
+            });
+            document.getElementById('btn-start-teacher').addEventListener('click', () => {
+                document.getElementById('modal-teacher').classList.remove('hidden');
+            });
+
+            // Direction & Action Buttons
+            document.getElementById('btn-move-up').addEventListener('click', () => {
+                if (!isShooting) setSpaceshipLane(currentLane - 1);
+            });
+            document.getElementById('btn-move-down').addEventListener('click', () => {
+                if (!isShooting) setSpaceshipLane(currentLane + 1);
+            });
+            document.getElementById('btn-shoot').addEventListener('click', shootProjectile);
+            
+            // Header Action Buttons
+            document.getElementById('btn-home').addEventListener('click', () => {
+                returnToStartScreen();
+            });
+            document.getElementById('btn-restart').addEventListener('click', () => loadQuestion(currentQuestionIdx));
+            document.getElementById('btn-pause').addEventListener('click', () => {
+                document.getElementById('modal-help').classList.remove('hidden');
+            });
+            document.getElementById('btn-read-question').addEventListener('click', () => {
+                const q = questionsList[currentQuestionIdx];
+                if (q) speakText(q.audio_text || q.question);
+            });
+            document.getElementById('btn-hint').addEventListener('click', triggerHint);
+            document.getElementById('btn-tts-toggle').addEventListener('click', () => {
+                ttsEnabled = !ttsEnabled;
+                document.getElementById('tts-status-text').innerText = ttsEnabled ? 'เปิดเสียง' : 'ปิดเสียง';
+            });
+            document.getElementById('btn-help').addEventListener('click', () => {
+                document.getElementById('modal-help').classList.remove('hidden');
+            });
+
+            // Modal Close Buttons
+            document.querySelectorAll('.btn-close-modal').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('modal-help').classList.add('hidden');
+                    document.getElementById('modal-teacher').classList.add('hidden');
+                    document.getElementById('modal-summary').classList.add('hidden');
+                });
+            });
+
+            // Teacher Portal Toggle
+            document.getElementById('btn-teacher').addEventListener('click', () => {
+                document.getElementById('modal-teacher').classList.remove('hidden');
+            });
+
+            // Teacher Tabs Switcher
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('bg-purple-600'));
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.add('bg-slate-800'));
+                    e.target.classList.remove('bg-slate-800');
+                    e.target.classList.add('bg-purple-600');
+
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                    document.getElementById(e.target.dataset.tab).classList.remove('hidden');
+                });
+            });
+
+            // Apply Settings Changes
+            document.getElementById('cfg-ship-skin').addEventListener('change', (e) => {
+                gameConfig.shipSkin = e.target.value;
+                updateShipAppearance();
+            });
+
+            document.getElementById('cfg-lanes-count').addEventListener('change', (e) => {
+                activeLanesCount = parseInt(e.target.value, 10);
+                loadQuestion(currentQuestionIdx);
+            });
+
+            document.getElementById('cfg-reduced-motion').addEventListener('change', (e) => {
+                gameConfig.reducedMotion = e.target.checked;
+                document.body.classList.toggle('reduced-motion', gameConfig.reducedMotion);
+            });
+
+            document.getElementById('cfg-high-contrast').addEventListener('change', (e) => {
+                gameConfig.highContrast = e.target.checked;
+                document.body.classList.toggle('high-contrast', gameConfig.highContrast);
+            });
+
+            // Summary Screen Action Buttons
+            document.getElementById('btn-play-again').addEventListener('click', () => {
+                document.getElementById('modal-summary').classList.add('hidden');
+                starsCollected = 0;
+                document.getElementById('star-count-display').innerText = '0';
+                loadQuestion(0);
+            });
+            
+            document.getElementById('btn-take-rest').addEventListener('click', () => {
+                document.getElementById('modal-summary').classList.add('hidden');
+                document.getElementById('rest-modal').classList.remove('hidden');
+            });
+            document.getElementById('btn-resume-rest').addEventListener('click', () => {
+                document.getElementById('rest-modal').classList.add('hidden');
+            });
+        }
+
+        function updateShipAppearance() {
+            const shipGraphics = document.getElementById('ship-graphics');
+            if (gameConfig.shipSkin === 'train') {
+                shipGraphics.innerHTML = `<span class="text-6xl md:text-7xl">🚂</span>`;
+            } else if (gameConfig.shipSkin === 'dino') {
+                shipGraphics.innerHTML = `<span class="text-6xl md:text-7xl">🦕</span>`;
+            } else {
+                // Rocket SVG default
+                shipGraphics.innerHTML = `
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <path d="M 20 25 L 5 10 L 25 40 Z" fill="#dc2626"/>
+                        <path d="M 20 75 L 5 90 L 25 60 Z" fill="#dc2626"/>
+                        <path d="M 10 40 L 0 50 L 10 60 Z" fill="#991b1b"/>
+                        <path d="M 15 20 Q 80 20 95 50 Q 80 80 15 80 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="3"/>
+                        <path d="M 20 30 Q 75 30 85 50 Q 75 70 20 70 Z" fill="#f87171"/>
+                        <circle cx="60" cy="50" r="22" fill="#38bdf8" fill-opacity="0.7" stroke="#0284c7" stroke-width="3"/>
+                        <circle cx="60" cy="50" r="15" fill="#f97316"/>
+                        <polygon points="50,38 55,46 47,48" fill="#f97316"/>
+                        <polygon points="70,38 65,46 73,48" fill="#f97316"/>
+                        <polygon points="52,40 55,45 49,46" fill="#fca5a5"/>
+                        <polygon points="68,40 65,45 71,46" fill="#fca5a5"/>
+                        <circle cx="55" cy="48" r="2.5" fill="#1e293b"/>
+                        <circle cx="65" cy="48" r="2.5" fill="#1e293b"/>
+                        <ellipse cx="60" cy="53" rx="2" ry="1.5" fill="#f43f5e"/>
+                        <path d="M 57 55 Q 60 57 63 55" stroke="#1e293b" stroke-width="1.5" fill="none"/>
+                    </svg>
+                `;
+            }
+        }
+
+        /* ==========================================================================
+           7. JSON EDITOR & IEP LOGGING
+           ========================================================================== */
+        function initJSONEditor() {
+            const jsonTextarea = document.getElementById('json-questions-input');
+            jsonTextarea.value = JSON.stringify(questionsList, null, 2);
+
+            document.getElementById('btn-apply-json').addEventListener('click', () => {
+                try {
+                    const parsed = JSON.parse(jsonTextarea.value);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        questionsList = parsed;
+                        showTeacherStatus('✅ อัปเดตชุดโจทย์สำเร็จแล้ว!');
+                        loadQuestion(0);
+                    } else {
+                        showTeacherStatus('❌ รูปแบบ JSON ต้องเป็น Array ของโจทย์ครับ', true);
+                    }
+                } catch (err) {
+                    showTeacherStatus('❌ รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบวงเล็บและเครื่องหมายคำพูด', true);
+                }
+            });
+
+            document.getElementById('btn-copy-logs').addEventListener('click', () => {
+                const logText = JSON.stringify(iepLogs, null, 2);
+                const tempInput = document.createElement('textarea');
+                tempInput.value = logText;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showTeacherStatus('📋 คัดลอกบันทึก IEP Log เรียบร้อยแล้ว!');
+            });
+        }
+
+        function recordIEP(questionText, status, attempts, hints) {
+            const logEntry = {
+                timestamp: new Date().toLocaleTimeString(),
+                question: questionText,
+                status: status,
+                attempts: attempts,
+                hintsUsed: hints
+            };
+            iepLogs.push(logEntry);
+
+            // Render table row
+            const tbody = document.getElementById('iep-log-rows');
+            if (iepLogs.length === 1) tbody.innerHTML = ''; // clear placeholder
+
+            const tr = document.createElement('tr');
+            tr.className = 'border-b border-slate-800 hover:bg-slate-900';
+            tr.innerHTML = `
+                <td class="p-2">${iepLogs.length}</td>
+                <td class="p-2 truncate max-w-xs">${questionText}</td>
+                <td class="p-2 font-bold ${status === 'ถูกต้อง' ? 'text-emerald-400' : 'text-amber-400'}">${status}</td>
+                <td class="p-2">${attempts} ครั้ง</td>
+                <td class="p-2">${hints} ครั้ง</td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function updateProgressBar() {
+            const starContainer = document.getElementById('star-progress-bar');
+            const stars = starContainer.querySelectorAll('span');
+            stars.forEach((star, idx) => {
+                if (idx < currentQuestionIdx) {
+                    star.classList.remove('opacity-30');
+                    star.classList.add('text-amber-300', 'drop-shadow-md');
+                } else {
+                    star.classList.add('opacity-30');
+                    star.classList.remove('text-amber-300', 'drop-shadow-md');
+                }
+            });
+        }
+
+        function showToast(emoji, title, text) {
+            const toast = document.getElementById('feedback-toast');
+            document.getElementById('feedback-emoji').innerText = emoji;
+            document.getElementById('feedback-title').innerText = title;
+            document.getElementById('feedback-text').innerText = text;
+            toast.classList.remove('hidden');
+        }
+
+        function hideToast() {
+            document.getElementById('feedback-toast').classList.add('hidden');
+        }
+
+        function showRoundSummary() {
+            document.getElementById('summary-stars').innerText = starsCollected;
+            document.getElementById('summary-correct').innerText = `${questionsList.length}/${questionsList.length}`;
+            document.getElementById('modal-summary').classList.remove('hidden');
+            speakText(`เก่งมากเลยครับ! คุณสะสมดาวได้ทั้งหมด ${starsCollected} ดวง`);
+        }
+
+        function startRestTimer() {
+            // Remind rest every 15 minutes
+            setInterval(() => {
+                document.getElementById('rest-modal').classList.remove('hidden');
+                speakText('พักสายตากันสักครู่นะครับคนเก่ง');
+            }, 15 * 60 * 1000);
+        }
+    </script>
+</body>
+</html>

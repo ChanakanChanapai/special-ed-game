@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "typography": {"font_family_stack":["Arial","Noto Sans Thai","sans-serif"],"base_size":18,"min_size":16,"max_size":32,"line_height":1.7,"scale_options":[1,1.25,1.5,1.75],"avoid_italic":true,"avoid_underline":true},
+  "controls": {"minimum_touch_target":48,"large_button_height":64,"focus_outline_width":4,"keyboard_visible_focus":true,"radius":16},
+  "layout": {"max_content_width":1100,"mobile_breakpoint":700,"wide_spacing":true,"fixed_question_position":true},
+  "motion": {"default_duration_ms":180,"reduced_duration_ms":1,"allow_flashing":false,"allow_forced_autoplay":false,"background_audio_default":false},
+  "color_rules": {"require_text_contrast":7,"require_ui_contrast":4.5,"never_use_color_alone":true,"focus_color":"#F79009","success_color":"#087443","danger_color":"#B42318"},
+  "components": {"caption_panel":true,"aria_live_feedback":true,"progress_schedule":true,"pause_control":true,"repeat_audio_control":true,"stop_audio_control":true}
+}

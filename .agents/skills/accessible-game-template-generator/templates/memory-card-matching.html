@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="th" data-profile="hearing">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>เกมการศึกษา: จับคู่พยัญชนะไทย</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Universal Accessible Choice & Auto-Fit Text Engine -->
+    <link rel="stylesheet" href="shared-ui.css">
+    <script src="fit-text.js"></script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+
+        .backface-hidden {
+            backface-visibility: hidden !important;
+            -webkit-backface-visibility: hidden !important;
+        }
+
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        .card-back {
+            transform: rotateY(0deg);
+            z-index: 2;
+        }
+
+        .card-front {
+            transform: rotateY(180deg);
+            z-index: 1;
+        }
+
+        .rotate-y-180 .card-back {
+            z-index: 1;
+        }
+
+        .rotate-y-180 .card-front {
+            z-index: 2;
+        }
+
+        /* Accessibility High Contrast Themes */
+        body.high-contrast {
+            background-color: #000000 !important;
+            color: #FFFF00 !important;
+        }
+
+        body.high-contrast .bg-pastel-pink {
+            background-color: #000000 !important;
+        }
+
+        body.high-contrast .card-back {
+            background-color: #0000FF !important;
+            border: 4px solid #FFFF00 !important;
+        }
+
+        /* Reduced Motion */
+        body.reduced-motion * {
+            transition: none !important;
+            animation: none !important;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-60px) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        .float-score {
+            animation: floatUp 1s ease-out forwards;
+        }
+
+        @keyframes bounceGlow {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 15px rgba(234, 179, 8, 0.6);
+            }
+
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 25px rgba(234, 179, 8, 0.9);
+            }
+        }
+
+        .celebrate-glow {
+            animation: bounceGlow 0.8s infinite;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-pink-50 text-slate-800 min-h-screen flex flex-col justify-between items-center p-3 select-none overflow-x-hidden">
+
+    <!-- Top Header -->
+    <header
+        class="w-full max-w-6xl flex justify-between items-center bg-white/90 backdrop-blur-md rounded-2xl p-3 sm:p-4 shadow-sm border border-pink-100 z-10">
+        <div class="flex items-center space-x-2">
+            <span class="text-2xl sm:text-3xl" role="img" aria-label="ไอคอน">🧩</span>
+            <div>
+                <h1 id="ui-title" class="text-lg sm:text-2xl font-bold text-pink-600 leading-tight">เกมจับคู่แผ่นป้าย
+                </h1>
+                <p id="ui-level" class="text-xs sm:text-sm text-slate-500 font-semibold"></p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <!-- Hint Button -->
+            <button onclick="triggerHint()" id="hint-btn"
+                class="bg-amber-100 hover:bg-amber-200 text-amber-800 p-2.5 rounded-xl text-lg font-bold shadow transition flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 focus:ring-4 focus:ring-amber-300"
+                title="ขอคำใบ้" aria-label="ขอคำใบ้">
+                💡
+            </button>
+            <!-- Help Button -->
+            <button onclick="toggleModal('help-modal', true)"
+                class="bg-blue-100 hover:bg-blue-200 text-blue-700 p-2.5 rounded-xl text-lg font-bold shadow transition flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 focus:ring-4 focus:ring-blue-300"
+                title="วิธีเล่น" aria-label="วิธีเล่น">
+                ❓
+            </button>
+            <!-- Settings Button -->
+            <button onclick="toggleModal('settings-modal', true)"
+                class="bg-purple-100 hover:bg-purple-200 text-purple-700 p-2.5 rounded-xl text-lg font-bold shadow transition flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 focus:ring-4 focus:ring-purple-300"
+                title="ตั้งค่าการเข้าถึง" aria-label="ตั้งค่าการเข้าถึง">
+                ⚙️
+            </button>
+        </div>
+    </header>
+
+    <!-- Score & Stats Bar -->
+    <div
+        class="w-full max-w-6xl flex justify-between items-center px-4 py-1.5 mt-2 text-sm sm:text-base font-bold text-slate-600">
+        <div class="flex items-center space-x-1">
+            <span>⭐ คะแนน:</span>
+            <span id="score-display" class="text-pink-600 text-base sm:text-lg">0</span>
+        </div>
+        <div class="flex items-center space-x-1">
+            <span>🔄 พลิก:</span>
+            <span id="flips-display" class="text-blue-600 text-base sm:text-lg">0</span>
+        </div>
+        <div class="flex items-center space-x-1">
+            <span>🎯 คู่:</span>
+            <span id="pairs-display" class="text-emerald-600 text-base sm:text-lg">0/2</span>
+        </div>
+    </div>
+
+    <!-- Main Game Board Container -->
+    <main
+        class="w-full max-w-6xl flex-1 flex flex-col justify-center items-center my-1 sm:my-2 relative px-2 sm:px-4 overflow-hidden"
+        style="min-height: 0; max-height: calc(100vh - 110px);">
+        <!-- Floating Feedback Text Container -->
+        <div id="floating-feedback-container"
+            class="absolute inset-0 pointer-events-none flex justify-center items-center z-30"></div>
+
+        <!-- Game Card Grid -->
+        <div id="game-grid" class="w-full p-1 sm:p-2 justify-center items-center">
+            <!-- Cards generated dynamically by JS -->
+        </div>
+    </main>
+
+    <!-- Bottom Footer / Teacher Log Button -->
+    <footer class="w-full max-w-6xl flex justify-center items-center py-2">
+        <button onclick="toggleModal('teacher-modal', true)"
+            class="text-xs sm:text-sm text-slate-400 hover:text-slate-600 underline flex items-center space-x-1 p-2">
+            <span>📊 บันทึกการเรียนรู้ (สำหรับครู)</span>
+        </button>
+    </footer>
+
+    <!-- Help Modal (แสดงขึ้นมาอัตโนมัติก่อนเริ่มเกม) -->
+    <div id="help-modal"
+        class="fixed inset-0 bg-pink-100/95 backdrop-blur-md z-50 flex justify-center items-center p-4 sm:p-6">
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl border-4 border-pink-300 animate-pop my-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <!-- Left Column: Title & Mascot & CTA -->
+                <div class="flex flex-col items-center text-center p-2">
+                    <div class="flex justify-center items-center space-x-2 text-5xl mb-2 animate-bounce-gentle">
+                        <span>🐘</span>
+                        <span>🎮</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-pink-600 mb-1">ยินดีต้อนรับสู่เกมจับคู่</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 font-semibold mb-3">Memory Pair Matching</p>
+
+                    <!-- Accessibility / Hearing Suitability -->
+                    <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-3.5 mb-4 text-left w-full shadow-xs">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xl">🦻</span>
+                            <span class="text-xs sm:text-sm font-extrabold text-blue-900">เหมาะสำหรับผู้พิการทางการได้ยิน</span>
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-blue-700 leading-relaxed">
+                            สื่อสารด้วยภาพ สี และตัวอักษรที่ชัดเจน 100% ไม่ต้องอาศัยการฟังเสียงในการเล่นและการรับรู้ผลลัพธ์
+                        </p>
+                    </div>
+
+                    <!-- Example match preview -->
+                    <div class="flex items-center justify-center gap-3 bg-pink-50 p-2.5 rounded-2xl border border-pink-200 mb-4 w-full">
+                        <span class="px-3 py-1.5 bg-purple-100 text-purple-800 font-black rounded-xl text-xs border border-purple-300">ก (พยัญชนะ)</span>
+                        <span class="text-pink-400 font-bold">↔</span>
+                        <span class="px-3 py-1.5 bg-orange-100 text-orange-800 font-black rounded-xl text-xs border border-orange-300">🐔 ก - ไก่ (ภาพ)</span>
+                    </div>
+
+                    <button onclick="startGameFromIntro()"
+                        class="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 active:scale-95 text-white font-extrabold py-3.5 px-6 rounded-2xl shadow-lg transition text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🚀 เริ่มเล่นเกมเลย!</span>
+                    </button>
+                </div>
+
+                <!-- Right Column: How to play steps -->
+                <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border-2 border-pink-100 flex flex-col justify-between space-y-3">
+                    <h3 class="font-extrabold text-sm text-pink-600 uppercase tracking-wider flex items-center gap-2">
+                        📖 วิธีการเล่นง่ายๆ
+                    </h3>
+
+                    <div class="space-y-2.5">
+                        <div class="flex items-start gap-3 bg-white p-3 rounded-xl border border-blue-100 shadow-xs">
+                            <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 font-black text-sm flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800">แตะการ์ดสีน้ำเงิน</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">แตะการ์ดเพื่อเปิดดูภาพหรือข้อความด้านใน</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 bg-white p-3 rounded-xl border border-purple-100 shadow-xs">
+                            <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 font-black text-sm flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800">จับคู่คู่ที่สัมพันธ์กัน</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">เช่น พยัญชนะ (ขอบม่วง) กับ ภาพคำศัพท์ (ขอบส้ม) ที่ตรงกัน</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 bg-white p-3 rounded-xl border border-emerald-100 shadow-xs">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 font-black text-sm flex items-center justify-center shrink-0">3</span>
+                            <div>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800">จับคู่ถูก การ์ดจะเปิดค้างไว้</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">หากผิดการ์ดจะคว่ำกลับอัตโนมัติ ให้ลองใหม่ได้เรื่อยๆ</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 text-xs text-slate-600 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+                            <span class="text-base shrink-0">💡</span>
+                            <span>ไม่มีเวลาจำกัด สามารถกดปุ่มหลอดไฟ 💡 เพื่อขอคำใบ้ได้ตลอดเวลา</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal"
+        class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex justify-center items-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-purple-200 space-y-4">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold text-purple-700">⚙️ ตั้งค่าการเข้าถึง (Accessibility)</h2>
+                <button onclick="toggleModal('settings-modal', false)"
+                    class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+            </div>
+            <div class="space-y-3 text-slate-700 text-sm">
+                <!-- High Contrast Toggle -->
+                <div class="flex justify-between items-center bg-purple-50 p-3 rounded-xl">
+                    <span class="font-semibold">🌗 โหมดคอนทราสต์สูง</span>
+                    <input type="checkbox" id="setting-contrast" onchange="updateSettings()"
+                        class="w-6 h-6 text-purple-600 rounded focus:ring-purple-400">
+                </div>
+                <!-- Reduced Motion Toggle -->
+                <div class="flex justify-between items-center bg-purple-50 p-3 rounded-xl">
+                    <span class="font-semibold">🌀 ลดการเคลื่อนไหว</span>
+                    <input type="checkbox" id="setting-motion" onchange="updateSettings()"
+                        class="w-6 h-6 text-purple-600 rounded focus:ring-purple-400">
+                </div>
+                <!-- Font Size Slider -->
+                <div class="bg-purple-50 p-3 rounded-xl space-y-1">
+                    <div class="flex justify-between font-semibold">
+                        <span>🔤 ขนาดตัวอักษรการ์ด</span>
+                        <span id="font-size-label">ปกติ</span>
+                    </div>
+                    <input type="range" id="setting-fontsize" min="1" max="3" value="2" step="1"
+                        onchange="updateSettings()" class="w-full accent-purple-600">
+                </div>
+            </div>
+            <button onclick="toggleModal('settings-modal', false)"
+                class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-2xl shadow-lg transition">
+                บันทึกการตั้งค่า
+            </button>
+        </div>
+    </div>
+
+    <!-- Teacher Log Modal -->
+    <div id="teacher-modal"
+        class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex justify-center items-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-emerald-200 space-y-4">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold text-emerald-700">📊 บันทึกสถิติ (สำหรับครู)</h2>
+                <button onclick="toggleModal('teacher-modal', false)"
+                    class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+            </div>
+            <div class="bg-emerald-50 p-4 rounded-2xl space-y-2 text-sm font-semibold text-slate-700">
+                <p>ด่านปัจจุบัน: <span id="log-level" class="text-emerald-600 font-bold">1</span></p>
+                <p>จำนวนครั้งที่พลิการ์ดทั้งหมด: <span id="log-flips" class="text-emerald-600 font-bold">0</span> ครั้ง
+                </p>
+                <p>จับคู่ถูกต้อง: <span id="log-correct" class="text-emerald-600 font-bold">0</span> คู่</p>
+                <p>จับคู่ผิด: <span id="log-wrong" class="text-emerald-600 font-bold">0</span> ครั้ง</p>
+                <p>ใช้ปุ่มคำใบ้ (Hint): <span id="log-hints" class="text-emerald-600 font-bold">0</span> ครั้ง</p>
+            </div>
+            <div class="flex space-x-2">
+                <button onclick="resetGameStats()"
+                    class="flex-1 bg-red-100 hover:bg-red-200 text-red-700 font-bold py-2.5 rounded-xl transition text-sm">
+                    รีเซ็ตสถิติ
+                </button>
+                <button onclick="toggleModal('teacher-modal', false)"
+                    class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition text-sm">
+                    ปิด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Complete / Win Modal -->
+    <div id="win-modal"
+        class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex justify-center items-center p-4 hidden">
+        <div
+            class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-yellow-300 text-center space-y-4 animate-bounce-short">
+            <div class="text-5xl" id="win-stars">⭐⭐⭐</div>
+            <h2 class="text-2xl font-bold text-yellow-600">ยอดเยี่ยมมาก! เก่งที่สุดเลย!</h2>
+            <p id="win-message" class="text-slate-600 text-sm">ผ่านด่านนี้เรียบร้อยแล้ว ได้คะแนนสะสมยอดเยี่ยม</p>
+            <div class="flex space-x-2">
+                <button onclick="restartCurrentLevel()"
+                    class="flex-1 bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold py-3 rounded-2xl shadow transition">
+                    เล่นซ้ำ
+                </button>
+                <button onclick="nextLevel()" id="next-level-btn"
+                    class="flex-1 bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 rounded-2xl shadow transition">
+                    ด่านถัดไป ➔
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Game State Variables (Declared at top to prevent TDZ ReferenceErrors) ---
+        let currentLevel = 1; // Level 1: 2 pairs (2x2), Level 2: 3 pairs (2x3), Level 3: 6 pairs (3x4)
+        let score = 0;
+        let totalFlips = 0;
+        let correctPairsCount = 0;
+        let wrongPairsCount = 0;
+        let hintsUsedCount = 0;
+        let cards = [];
+        let flippedCards = [];
+        let lockBoard = false;
+        let matchedPairsInLevel = 0;
+        let targetPairsInLevel = 2;
+        let hasStartedGame = false;
+
+        let accessibilitySettings = {
+            highContrast: false,
+            reducedMotion: false,
+            fontSize: 'normal' // 'small', 'normal', 'large'
+        };
+
+        // --- Game Data (JSON Source for Consonants) ---
+        let consonantData = [
+            { char: "ช้าง", word: "ช้าง", emoji: "🐘" },
+            { char: "ลิง", word: "ลิง", emoji: "🐒" },
+            { char: "ม้า", word: "ม้า", emoji: "🐴" },
+            { char: "ปลา", word: "ปลา", emoji: "🐟" },
+            { char: "นก", word: "นก", emoji: "🐦" },
+            { char: "เต่า", word: "เต่า", emoji: "🐢" }
+        ];
+
+        function applyInjectedQuestions(injected) {
+            let list = [];
+            if (Array.isArray(injected)) list = injected;
+            else if (injected && Array.isArray(injected.questions)) list = injected.questions;
+            else if (injected && Array.isArray(injected.items)) list = injected.items;
+            else if (injected && Array.isArray(injected.pairs)) list = [injected];
+            else if (injected && injected.payload && Array.isArray(injected.payload.pairs)) list = [injected];
+            else if (injected && typeof injected === 'object') list = [injected];
+            if (list.length === 0) return;
+
+            try {
+                const emojis = ["⭐", "💡", "🎯", "📦", "🧩", "🚀", "🔥", "🏆", "💎", "✨"];
+                const pairs = [];
+
+                list.forEach((item, idx) => {
+                    const itemPairs = (item.payload && Array.isArray(item.payload.pairs)) ? item.payload.pairs : (item.pairs && Array.isArray(item.pairs) ? item.pairs : null);
+                    if (itemPairs) {
+                        itemPairs.forEach((p, pIdx) => {
+                            const leftText = typeof p.left === 'object' ? (p.left.text || p.left.label || '') : String(p.left || '');
+                            const rightText = typeof p.right === 'object' ? (p.right.text || p.right.label || '') : String(p.right || '');
+                            if (leftText || rightText) {
+                                pairs.push({
+                                    char: leftText || `คำศัพท์ ${pIdx + 1}`,
+                                    word: rightText || `ความหมาย ${pIdx + 1}`,
+                                    emoji: p.emoji || emojis[pairs.length % emojis.length],
+                                    isTextPair: true
+                                });
+                            }
+                        });
+                    } else if (item.left || item.right) {
+                        const leftText = typeof item.left === 'object' ? (item.left.text || item.left.label || '') : String(item.left || '');
+                        const rightText = typeof item.right === 'object' ? (item.right.text || item.right.label || '') : String(item.right || '');
+                        pairs.push({
+                            char: leftText || item.title || item.prompt || `คำศัพท์ ${idx + 1}`,
+                            word: rightText || item.answer || `ความหมาย ${idx + 1}`,
+                            emoji: item.emoji || emojis[pairs.length % emojis.length],
+                            isTextPair: true
+                        });
+                    } else if ((item.payload && Array.isArray(item.payload.choices)) || (item.choices && Array.isArray(item.choices))) {
+                        const rawChoices = item.payload?.choices || item.choices;
+                        const correctChoice = rawChoices.find(c => c.isCorrect || c.id === item.correctChoiceId || (item.payload?.answer?.choice_ids && item.payload.answer.choice_ids.includes(c.id))) || rawChoices[0];
+                        const charText = item.prompt || item.title || item.question || `คู่ที่ ${idx + 1}`;
+                        const wordText = correctChoice.text || correctChoice.label || String(correctChoice);
+                        pairs.push({
+                            char: charText,
+                            word: wordText,
+                            emoji: item.icon || emojis[pairs.length % emojis.length],
+                            isTextPair: true
+                        });
+                    } else {
+                        const charText = item.prompt || item.title || item.question || `คู่ที่ ${idx + 1}`;
+                        const wordText = item.answer || (item.payload && item.payload.answer ? item.payload.answer : `คำตอบ ${idx + 1}`);
+                        pairs.push({
+                            char: charText,
+                            word: wordText,
+                            emoji: item.icon || emojis[idx % emojis.length],
+                            isTextPair: true
+                        });
+                    }
+                });
+
+                if (pairs.length > 0) {
+                    consonantData = pairs;
+                    const titleEl = document.getElementById('ui-title');
+                    if (titleEl) {
+                        titleEl.innerText = list[0]?.prompt || list[0]?.title || 'จับคู่คำศัพท์และความหมาย';
+                    }
+                    initLevel(1);
+                }
+            } catch (e) { console.warn(e); }
+        }
+
+        if (window.INJECTED_QUESTIONS) {
+            applyInjectedQuestions(window.INJECTED_QUESTIONS);
+        }
+        window.addEventListener('message', (e) => {
+            if (e.data && e.data.type === 'INJECT_QUESTIONS' && e.data.questions) {
+                applyInjectedQuestions(e.data.questions);
+                const helpModal = document.getElementById('help-modal');
+                if (helpModal) toggleModal('help-modal', false);
+                initLevel(1);
+            }
+        });
+        window.parent?.postMessage({ type: 'TEMPLATE_READY' }, '*');
+
+        // --- Initialization ---
+        function bootGame() {
+            if (window.INJECTED_QUESTIONS) {
+                applyInjectedQuestions(window.INJECTED_QUESTIONS);
+            } else {
+                initLevel(currentLevel);
+            }
+        }
+
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            setTimeout(bootGame, 20);
+        } else {
+            window.addEventListener('DOMContentLoaded', bootGame);
+            window.addEventListener('load', bootGame);
+        }
+
+        // --- Start Game from Intro / How to Play Screen ---
+        function startGameFromIntro() {
+            toggleModal('help-modal', false);
+            hasStartedGame = true;
+            if (cards.length === 0) {
+                initLevel(currentLevel);
+            }
+            showInitialPreview();
+        }
+
+        // --- Level Setup Logic ---
+        function initLevel(level) {
+            currentLevel = level;
+            flippedCards = [];
+            lockBoard = false;
+            matchedPairsInLevel = 0;
+
+            // Determine pair count based on level
+            if (level === 1) targetPairsInLevel = 2; // 2x2 grid (4 cards)
+            else if (level === 2) targetPairsInLevel = 3; // 2x3 grid (6 cards)
+            else if (level === 3) targetPairsInLevel = 6; // 3x4 grid (12 cards)
+            else targetPairsInLevel = 6;
+            targetPairsInLevel = Math.max(1, Math.min(targetPairsInLevel, consonantData.length));
+
+            document.getElementById('ui-level').innerText = `(${targetPairsInLevel} คู่)`;
+            document.getElementById('log-level').innerText = level;
+            document.getElementById('pairs-display').innerText = `0/${targetPairsInLevel}`;
+
+            // Select random subset of consonants for this level
+            let shuffledPool = [...consonantData].sort(() => 0.5 - Math.random());
+            let selectedConsonants = shuffledPool.slice(0, targetPairsInLevel);
+
+            // Build card pairs (one char card, one image card per consonant)
+            cards = [];
+            selectedConsonants.forEach((item, index) => {
+                // Character Card (Purple Border)
+                cards.push({
+                    id: `char-${index}`,
+                    matchId: item.char,
+                    type: 'char',
+                    content: item.char,
+                    subtext: item.isTextPair ? 'คำศัพท์' : 'พยัญชนะ',
+                    borderColor: 'border-purple-400',
+                    bgColor: 'bg-purple-50',
+                    textColor: 'text-purple-700',
+                    isMatched: false,
+                    isFlipped: false
+                });
+                // Image/Word Card (Orange Border)
+                cards.push({
+                    id: `img-${index}`,
+                    matchId: item.char,
+                    type: 'image',
+                    content: item.isTextPair ? item.word : item.emoji,
+                    subtext: item.isTextPair ? 'ความหมาย' : `${item.char} - ${item.word}`,
+                    borderColor: 'border-orange-400',
+                    bgColor: 'bg-orange-50',
+                    textColor: 'text-orange-700',
+                    isMatched: false,
+                    isFlipped: false
+                });
+            });
+
+            // Shuffle cards
+            cards.sort(() => 0.5 - Math.random());
+
+            renderGrid();
+        }
+
+        // --- Render Game Grid ---
+        function renderGrid() {
+            const gridEl = document.getElementById('game-grid');
+            gridEl.innerHTML = '';
+
+            const cardCount = cards.length;
+
+            // กำหนดขนาดกริดและสัดส่วนให้พอดีกับจอทุกระดับ โดยไม่ยืดล้นและไม่ซ้อนทับกัน
+            gridEl.style.display = 'grid';
+            gridEl.style.boxSizing = 'border-box';
+            gridEl.style.margin = '0 auto';
+
+            let aspectVal = '1.18 / 1';
+            let maxCardH = '165px';
+            let minCardH = '115px';
+
+            if (currentLevel === 1 || cardCount <= 4) {
+                // ด่าน 1 (4 ใบ): 2 คอลัมน์ x 2 แถว พอดีสายตา ไม่ยืดล้นจอ
+                gridEl.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+                gridEl.style.gap = '14px';
+                gridEl.style.maxWidth = '460px';
+                gridEl.style.width = '100%';
+                aspectVal = '1.18 / 1';
+                maxCardH = '165px';
+                minCardH = '115px';
+            } else if (currentLevel === 2 || cardCount <= 6) {
+                // ด่าน 2 (6 ใบ): 3 คอลัมน์ x 2 แถว สมส่วน สบายตา
+                gridEl.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
+                gridEl.style.gap = '12px';
+                gridEl.style.maxWidth = '620px';
+                gridEl.style.width = '100%';
+                aspectVal = '1.12 / 1';
+                maxCardH = '140px';
+                minCardH = '100px';
+            } else {
+                // ด่าน 3 (8-12 ใบ): 4 คอลัมน์ x 2-3 แถว ป้องกันการ์ดทับกัน 100%
+                const isNarrow = window.innerWidth < 560;
+                gridEl.style.gridTemplateColumns = isNarrow ? 'repeat(3, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))';
+                gridEl.style.gap = '8px';
+                gridEl.style.maxWidth = '760px';
+                gridEl.style.width = '100%';
+                aspectVal = '1.08 / 1';
+                maxCardH = '120px';
+                minCardH = '85px';
+            }
+
+            cards.forEach((card, index) => {
+                const cardWrapper = document.createElement('div');
+                cardWrapper.className = `relative perspective-1000 cursor-pointer focus:outline-none focus:ring-4 focus:ring-pink-400 rounded-2xl sm:rounded-3xl transition-transform hover:scale-[1.02]`;
+                cardWrapper.style.width = '100%';
+                cardWrapper.style.maxWidth = '100%';
+                cardWrapper.style.minWidth = '0'; // หัวใจสำคัญ: ป้องกัน Grid Track ขยายเกินกรอบจนการ์ดซ้อนทับกัน
+                cardWrapper.style.boxSizing = 'border-box';
+                cardWrapper.style.aspectRatio = aspectVal;
+                cardWrapper.style.maxHeight = maxCardH;
+                cardWrapper.style.minHeight = minCardH;
+
+                cardWrapper.setAttribute('tabindex', '0');
+                cardWrapper.setAttribute('role', 'button');
+                cardWrapper.setAttribute('aria-label', `การ์ดใบที่ ${index + 1}`);
+
+                cardWrapper.onclick = () => handleCardClick(index);
+                cardWrapper.onkeydown = (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleCardClick(index);
+                    }
+                };
+
+                const innerDiv = document.createElement('div');
+                innerDiv.id = `card-inner-${index}`;
+                innerDiv.className = `w-full h-full transform-style-3d rounded-xl shadow-md ${card.isFlipped || card.isMatched ? 'rotate-y-180' : ''}`;
+
+                // ด้านหลังการ์ด (สีน้ำงิน ช้าง)
+                const cardBack = document.createElement('div');
+                cardBack.className = `absolute inset-0 w-full h-full backface-hidden bg-blue-500 rounded-2xl sm:rounded-3xl border-3 sm:border-4 border-blue-300 flex flex-col justify-center items-center shadow-inner card-back select-none`;
+                cardBack.innerHTML = `
+                    <div class="w-10 h-10 sm:w-14 sm:h-14 bg-white/20 rounded-full flex items-center justify-center text-2xl sm:text-3xl shadow-sm">
+                        🐘
+                    </div>
+                `;
+
+                // ป้ายประเภท (ม่วง = พยัญชนะ/คำศัพท์, ส้ม = ความหมาย/รูปภาพ)
+                const badgeBg = card.type === 'char' ? 'bg-purple-100 text-purple-700' : 'bg-orange-100 text-orange-700';
+
+                // ด้านหน้าการ์ด (เนื้อหา: ตัวอักษร, อิโมจิ, หรือคำอธิบายภาษาไทย)
+                const cardFront = document.createElement('div');
+                cardFront.id = `card-front-${index}`;
+                cardFront.className = `absolute inset-0 w-full h-full backface-hidden rotate-y-180 card-front rounded-2xl sm:rounded-3xl border-3 sm:border-4 ${card.borderColor} ${card.bgColor} flex flex-col justify-between items-center shadow-md p-2 sm:p-2.5 text-center overflow-hidden box-border`;
+
+                cardFront.innerHTML = `
+                    <div class="w-full flex justify-center items-center shrink-0 pt-0.5 select-none">
+                        <span class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full ${badgeBg}">
+                            ${card.subtext}
+                        </span>
+                    </div>
+                    <div class="flex-1 min-h-0 w-full flex items-center justify-center px-1.5 py-0.5 overflow-hidden">
+                        <span class="choice-text card-text font-extrabold ${card.textColor} text-center" style="line-height: 1.25; word-break: normal; overflow-wrap: anywhere;">
+                            ${card.content}
+                        </span>
+                    </div>
+                    <div class="h-0.5 shrink-0"></div>
+                `;
+
+                // If matched, apply glowing or green highlight
+                if (card.isMatched) {
+                    cardFront.classList.add('ring-4', 'ring-emerald-400', 'bg-emerald-50');
+                }
+
+                innerDiv.appendChild(cardBack);
+                innerDiv.appendChild(cardFront);
+                cardWrapper.appendChild(innerDiv);
+                gridEl.appendChild(cardWrapper);
+            });
+
+            // ปรับขนาดตัวอักษรให้พอดีกับกรอบ ไม่กินขอบ
+            fitAllCardTexts();
+        }
+
+        // --- Fit Card Text Engine (คำนวณขนาดตัวอักษรพอดีกรอบ ไม่ล้น ไม่กินขอบ) ---
+        function fitCardText(cardFront) {
+            if (!cardFront) return;
+            const textEl = cardFront.querySelector('.choice-text');
+            const container = textEl ? textEl.parentElement : null;
+            if (!textEl || !container) return;
+
+            const textStr = String(textEl.textContent).trim();
+            const isSingleChar = textStr.length <= 2;
+
+            if (isSingleChar) {
+                textEl.style.fontSize = (currentLevel === 3) ? '30px' : '40px';
+                textEl.style.lineHeight = '1';
+                return;
+            }
+
+            // คำหรือประโยคยาว: ปรับลดทีละ 1px จนกว่าจะไม่เกินกล่อง
+            let maxFont = (currentLevel === 1) ? 20 : (currentLevel === 2 ? 17 : 14);
+            let minFont = 10;
+            let size = maxFont;
+            textEl.style.fontSize = size + 'px';
+            textEl.style.lineHeight = '1.25';
+
+            const cHeight = container.clientHeight || 80;
+            const cWidth = container.clientWidth || 80;
+
+            while (size > minFont) {
+                const isOverH = container.scrollHeight > cHeight + 1;
+                const isOverW = container.scrollWidth > cWidth + 1;
+                if (!isOverH && !isOverW) break;
+                size -= 1;
+                textEl.style.fontSize = size + 'px';
+            }
+        }
+
+        function fitAllCardTexts() {
+            document.querySelectorAll('[id^="card-front-"]').forEach(cf => {
+                fitCardText(cf);
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            const gridEl = document.getElementById('game-grid');
+            if (gridEl && cards.length > 6) {
+                const isNarrow = window.innerWidth < 560;
+                gridEl.style.gridTemplateColumns = isNarrow ? 'repeat(3, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))';
+            }
+            fitAllCardTexts();
+        });
+
+        // --- Card Click Handler ---
+        function handleCardClick(index) {
+            if (lockBoard) return;
+            let clickedCard = cards[index];
+
+            if (clickedCard.isFlipped || clickedCard.isMatched) return;
+
+            // Flip card
+            clickedCard.isFlipped = true;
+            totalFlips++;
+            document.getElementById('flips-display').innerText = totalFlips;
+            document.getElementById('log-flips').innerText = totalFlips;
+
+            updateCardDOM(index, true);
+
+            flippedCards.push({ index: index, card: clickedCard });
+
+            if (flippedCards.length === 2) {
+                checkForMatch();
+            }
+        }
+
+        // --- Update Individual Card DOM without full re-render ---
+        function updateCardDOM(index, isFlipped) {
+            const innerDiv = document.getElementById(`card-inner-${index}`);
+            if (innerDiv) {
+                if (isFlipped || cards[index].isMatched || cards[index].isFlipped) {
+                    innerDiv.classList.add('rotate-y-180');
+                } else {
+                    innerDiv.classList.remove('rotate-y-180');
+                }
+            }
+            // เมื่อเปิดหน้าการ์ดขึ้นมา ให้จัดขนาดตัวอักษรให้พอดีกับกรอบทันที
+            if (isFlipped) {
+                const cardFront = document.getElementById(`card-front-${index}`);
+                if (cardFront) fitCardText(cardFront);
+            }
+        }
+
+        // --- Check Match Logic ---
+        function checkForMatch() {
+            let [first, second] = flippedCards;
+            let isMatch = first.card.matchId === second.card.matchId && first.card.type !== second.card.type;
+
+            if (isMatch) {
+                // Correct Match
+                first.card.isMatched = true;
+                second.card.isMatched = true;
+                matchedPairsInLevel++;
+                correctPairsCount++;
+
+                document.getElementById('pairs-display').innerText = `${matchedPairsInLevel}/${targetPairsInLevel}`;
+                document.getElementById('log-correct').innerText = correctPairsCount;
+
+                // Score update & Floating score animation
+                score += 125;
+                document.getElementById('score-display').innerText = score;
+                showFloatingScore("+125");
+
+                // Motivation celebration banner if multiple correct
+                if (matchedPairsInLevel === targetPairsInLevel) {
+                    setTimeout(() => {
+                        showWinModal();
+                    }, 600);
+                } else {
+                    showMotivationalPraise();
+                }
+
+                flippedCards = [];
+            } else {
+                // Wrong Match - gentle flip back without penalty
+                wrongPairsCount++;
+                document.getElementById('log-wrong').innerText = wrongPairsCount;
+                lockBoard = true;
+
+                setTimeout(() => {
+                    first.card.isFlipped = false;
+                    second.card.isFlipped = false;
+                    updateCardDOM(first.index, false);
+                    updateCardDOM(second.index, false);
+                    flippedCards = [];
+                    lockBoard = false;
+                }, 1000);
+            }
+        }
+
+        // --- Motivational Praise Popups ---
+        function showMotivationalPraise() {
+            const praises = ["เก่งมาก!", "สุดยอด!", "เยี่ยมเลย!", "เก่งจริงๆ!"];
+            const randomPraise = praises[Math.floor(Math.random() * praises.length)];
+
+            const container = document.getElementById('floating-feedback-container');
+            const badge = document.createElement('div');
+            badge.className = "bg-yellow-400 text-yellow-900 font-extrabold text-xl px-4 py-2 rounded-2xl shadow-lg border-2 border-white celebrate-glow transition transform scale-125 z-40";
+            badge.innerText = `⭐ ${randomPraise} ⭐`;
+            container.appendChild(badge);
+
+            setTimeout(() => {
+                badge.remove();
+            }, 1200);
+        }
+
+        // --- Floating Score Animation ---
+        function showFloatingScore(text) {
+            const container = document.getElementById('floating-feedback-container');
+            const el = document.createElement('div');
+            el.className = "absolute text-emerald-600 font-extrabold text-2xl float-score z-40";
+            el.innerText = text;
+            container.appendChild(el);
+
+            setTimeout(() => {
+                e();
+            }, 1000);
+        }
+
+        // --- Hint Feature ---
+        function triggerHint() {
+            hintsUsedCount++;
+            document.getElementById('log-hints').innerText = hintsUsedCount;
+
+            // Find an unmatched card and briefly flash its matching pair
+            let unmatchedCards = cards.filter(c => !c.isMatched && !c.isFlipped);
+            if (unmatchedCards.length === 0) return;
+
+            let targetCard = unmatchedCards[0];
+            let pairCard = cards.find(c => c.matchId === targetCard.matchId && c.id !== targetCard.id && !c.isMatched);
+
+            if (targetCard && pairCard) {
+                let targetIdx = cards.indexOf(targetCard);
+                let pairIdx = cards.indexOf(pairCard);
+
+                // Flash temporarily
+                let targetEl = document.getElementById(`card-inner-${targetIdx}`);
+                let pairEl = document.getElementById(`card-inner-${pairIdx}`);
+
+                targetEl.classList.add('rotate-y-180', 'ring-4', 'ring-amber-400');
+                pairEl.classList.add('rotate-y-180', 'ring-4', 'ring-amber-400');
+
+                setTimeout(() => {
+                    if (!targetCard.isFlipped) targetEl.classList.remove('rotate-y-180');
+                    if (!pairCard.isFlipped) pairEl.classList.remove('rotate-y-180');
+                    targetEl.classList.remove('ring-4', 'ring-amber-400');
+                    pairEl.classList.remove('ring-4', 'ring-amber-400');
+                }, 1200);
+            }
+        }
+
+        // --- Initial Preview for Cognitive Accessibility ---
+        function showInitialPreview() {
+            lockBoard = true;
+            cards.forEach((card, idx) => {
+                card.isFlipped = true;
+                updateCardDOM(idx, true);
+            });
+            fitAllCardTexts();
+
+            setTimeout(() => {
+                cards.forEach((card, idx) => {
+                    card.isFlipped = false;
+                    updateCardDOM(idx, false);
+                });
+                lockBoard = false;
+            }, 1800);
+        }
+
+        // --- Win Modal & Level Flow ---
+        function showWinModal() {
+            if (currentLevel >= 3) {
+                document.getElementById('next-level-btn').style.display = 'none';
+                document.getElementById('win-message').innerText = "คุณเล่นครบทุกด่านแล้ว สุดยอดอัจฉริยะน้อย!";
+            } else {
+                document.getElementById('next-level-btn').style.display = 'block';
+                document.getElementById('win-message').innerText = `ผ่านด่านที่ ${currentLevel} เรียบร้อยแล้ว ไปลุยด่านถัดไปกันเลย!`;
+            }
+            toggleModal('win-modal', true);
+        }
+
+        function nextLevel() {
+            toggleModal('win-modal', false);
+            if (currentLevel < 3) {
+                currentLevel++;
+                initLevel(currentLevel);
+            }
+        }
+
+        function restartCurrentLevel() {
+            toggleModal('win-modal', false);
+            initLevel(currentLevel);
+        }
+
+        // --- Modal Helper ---
+        function toggleModal(modalId, show) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            } else {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }
+        }
+
+        // --- Accessibility Settings Handler ---
+        function updateSettings() {
+            accessibilitySettings.highContrast = document.getElementById('setting-contrast').checked;
+            accessibilitySettings.reducedMotion = document.getElementById('setting-motion').checked;
+
+            let fontSizeVal = document.getElementById('setting-fontsize').value;
+            if (fontSizeVal == '1') {
+                accessibilitySettings.fontSize = 'small';
+                document.getElementById('font-size-label').innerText = 'เล็ก';
+            } else if (fontSizeVal == '2') {
+                accessibilitySettings.fontSize = 'normal';
+                document.getElementById('font-size-label').innerText = 'ปกติ';
+            } else {
+                accessibilitySettings.fontSize = 'large';
+                document.getElementById('font-size-label').innerText = 'ใหญ่';
+            }
+
+            // Apply High Contrast
+            if (accessibilitySettings.highContrast) {
+                document.body.classList.add('high-contrast');
+            } else {
+                document.body.classList.remove('high-contrast');
+            }
+
+            // Apply Reduced Motion
+            if (accessibilitySettings.reducedMotion) {
+                document.body.classList.add('reduced-motion');
+            } else {
+                document.body.classList.remove('reduced-motion');
+            }
+
+            renderGrid();
+        }
+
+        // --- Reset Stats ---
+        function resetGameStats() {
+            totalFlips = 0;
+            correctPairsCount = 0;
+            wrongPairsCount = 0;
+            hintsUsedCount = 0;
+            score = 0;
+            document.getElementById('score-display').innerText = score;
+            document.getElementById('flips-display').innerText = totalFlips;
+            document.getElementById('log-flips').innerText = totalFlips;
+            document.getElementById('log-correct').innerText = correctPairsCount;
+            document.getElementById('log-wrong').innerText = wrongPairsCount;
+            document.getElementById('log-hints').innerText = hintsUsedCount;
+            toggleModal('teacher-modal', false);
+        }
+    </script>
+</body>
+
+</html>
