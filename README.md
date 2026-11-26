@@ -4,7 +4,7 @@
 
 เปิดเล่นผ่านบราวเซอร์ได้ทันทีโดยไม่ต้องเปิดเซิร์ฟเวอร์ (สามารถเปิดผ่าน `showcase.html` หรือคลิกไฟล์ในโฟลเดอร์ `template/`):
 
-| # | ชื่อเกม | เหมาะสำหรับกลุ่มผู้เรียน | ไฟล์เทมเพลต |
+**| # | ชื่อเกม | ไฟล์เทมเพลต |**
 |---|---|---|---|
 | 1 | **Speedy Lane: Right Way Runner** | [`template/subway-correct-lane.html`](template/subway-correct-lane.html) |
 | 2 | **Escape The School** | [`template/escape-the-school.html`](template/escape-the-school.html) |
