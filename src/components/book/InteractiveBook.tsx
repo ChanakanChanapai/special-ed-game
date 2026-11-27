@@ -1111,9 +1111,10 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                       </div>
 
                       <div className="flex-1 min-h-0 flex flex-col justify-start px-3 sm:px-5 py-0.5 space-y-1 sm:space-y-1.5 overflow-y-auto">
-                        {orderedGames.map((game, idx) => {
-                          const targetPage = idx < 3 ? 2 : idx < 6 ? 3 : idx < 7 ? 4 : 5;
-                          const targetSpread = idx < 3 ? 1 : idx < 7 ? 2 : 3;
+                        {/* กลุ่ม 1: เกมการศึกษาพิเศษ (เกมที่ 1–7) */}
+                        {orderedGames.slice(0, 7).map((game, idx) => {
+                          const targetPage = idx < 3 ? 2 : idx < 6 ? 3 : 4;
+                          const targetSpread = idx < 3 ? 1 : 2;
                           return (
                             <button
                               key={game.id}
@@ -1138,6 +1139,40 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                             </button>
                           );
                         })}
+
+                        {/* กลุ่ม 2: แยกตั้งแต่เกมที่ 8 เป็นต้นไป (เกมที่ 8–10) */}
+                        <div className="pt-1.5 mt-0.5 border-t border-dashed border-[#8C6A3E]/40 space-y-1 sm:space-y-1.5">
+                          <div className="px-1.5 flex items-center justify-between text-[10px] font-extrabold text-[#8C2418] tracking-wide">
+                            <span>เกมอื่นๆ / ทั่วไป</span>
+                            <span className="text-[9px] text-[#7A4E15]/80 font-normal">หน้า 5</span>
+                          </div>
+                          {orderedGames.slice(7).map((game, idx) => {
+                            const actualIdx = idx + 7;
+                            return (
+                              <button
+                                key={game.id}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (currentSpread !== 3) handleFlipToSpread(3);
+                                }}
+                                className="group w-full flex items-baseline gap-2 text-left px-1.5 py-0.5 rounded-md hover:bg-[#5E4225]/10 transition-colors cursor-pointer"
+                                title={`เปิดไปหน้า 5: ${game.name}`}
+                              >
+                                <span className="font-bold text-xs sm:text-[13px] text-[#38250C] group-hover:text-[#1D3759] truncate">
+                                  {actualIdx + 1}. {game.englishTitle}
+                                  <span className="hidden sm:inline text-[11px] font-medium text-[#7A4E15]/85 ml-1.5">
+                                    ({game.name})
+                                  </span>
+                                </span>
+                                <span className="flex-1 border-b-2 border-dotted border-[#8C6A3E]/45 mb-1 min-w-[16px]" />
+                                <span className="font-extrabold text-xs sm:text-[14px] text-[#C2412D] group-hover:scale-110 transition-transform tabular-nums shrink-0">
+                                  5
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
 
                         <div className="pt-1.5 mt-1 border-t border-dashed border-[#8C6A3E]/40">
                           <button
