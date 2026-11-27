@@ -52,7 +52,8 @@ export type GameTemplateId =
   | 'fishing'
   | 'answer_meteor'
   | 'escape_the_school'
-  | 'quiz_jenga_3d';
+  | 'quiz_jenga_3d'
+  | 'bear_cashier';
 
 export interface GameTemplateMeta {
   id: GameTemplateId;

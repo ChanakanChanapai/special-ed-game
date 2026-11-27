@@ -1,6 +1,6 @@
 # 🎮 ระบบสร้างเกมการศึกษา (Educational Game)
 
-## 🎮 10 เทมเพลตเกมการศึกษาออฟไลน์
+## 🎮 11 เทมเพลตเกมการศึกษาออฟไลน์
 
 เปิดเล่นผ่านบราวเซอร์ได้ทันทีโดยไม่ต้องเปิดเซิร์ฟเวอร์ (สามารถเปิดผ่าน `showcase.html` หรือคลิกไฟล์ในโฟลเดอร์ `template/`):
 
@@ -16,3 +16,4 @@
 | 8 | **Fishing Champion** | [`template/fishing-correct-answer.html`](template/fishing-correct-answer.html) |
 | 9 | **Little Writer: Fill the Blanks** | [`template/fill-blank.html`](template/fill-blank.html) |
 | 10 | **Answer Meteor** | [`template/answer-meteor.html`](template/answer-meteor.html) |
+| 11 | **ร้านหมีน้อยทอนเงิน (Little Bear Cashier)** | [`template/bear-cashier.html`](template/bear-cashier.html) |

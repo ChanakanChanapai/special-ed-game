@@ -19,7 +19,8 @@ import {
   Sparkles,
   Rocket,
   Skull,
-  Layers
+  Layers,
+  Store
 } from 'lucide-react';
 import { GameTemplateId, DisabilityCategoryId, ContentItem } from '../../types';
 import { downloadHtmlFile } from '../../utils/exportHtml';
@@ -185,6 +186,20 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplateItem[] = [
     icon: Layers,
     orderNumber: 10,
     previewImage: '/images/templates/quiz_jenga_3d.png'
+  },
+  {
+    id: 'bear_cashier',
+    name: 'ร้านหมีน้อยทอนเงิน',
+    englishTitle: 'Little Bear Cashier',
+    categoryKey: 'general',
+    categoryLabel: 'เกมทั่วไป',
+    targetDisability: 'เกมฝึกทักษะคณิตศาสตร์และการคิดเงิน (ยังไม่ระบุกลุ่มเฉพาะ)',
+    description: 'เกมฝึกทอนเงินไทยในร้านคาเฟ่หมีน้อยแสนอบอุ่น ฝึกคิดเงิน นับเงินเหรียญและธนบัตรไทยอย่างเป็นระบบ พร้อมตัวช่วยบอกทอนเงินและการนับขึ้น',
+    filename: 'bear-cashier.html',
+    tags: ['คณิตศาสตร์', 'ฝึกทอนเงิน', 'เหรียญและธนบัตร', 'ร้านค้าคาเฟ่'],
+    icon: Store,
+    orderNumber: 11,
+    previewImage: '/images/templates/bear_cashier.png'
   }
 ];
 
@@ -194,7 +209,7 @@ export function getTemplateFilename(templateId: GameTemplateId): string {
 }
 
 const CATEGORY_TABS: Array<{ key: string; label: string }> = [
-  { key: 'all', label: 'ทั้งหมด (10 รูปแบบ)' },
+  { key: 'all', label: 'ทั้งหมด (11 รูปแบบ)' },
   { key: 'behavioral', label: 'สมาธิสั้น/พฤติกรรม' },
   { key: 'autism', label: 'ออทิสติก' },
   { key: 'visual', label: 'ด้านการมองเห็น' },

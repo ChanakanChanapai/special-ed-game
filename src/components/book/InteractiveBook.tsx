@@ -35,7 +35,8 @@ import {
   Rocket,
   ArrowLeft,
   Skull,
-  Layers
+  Layers,
+  Store
 } from 'lucide-react';
 import { downloadHtmlFile } from '../../utils/exportHtml';
 
@@ -479,6 +480,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
     SHOWCASE_TEMPLATES.find(t => t.id === 'answer_meteor')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'escape_the_school')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'quiz_jenga_3d')!,
+    SHOWCASE_TEMPLATES.find(t => t.id === 'bear_cashier')!,
   ].filter(Boolean);
 
   // Antique Aged Brown Parchment paper CSS style (ตามหนังสือตัวอย่าง)
@@ -597,6 +599,8 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                   <Skull className="w-7 h-7 text-[#F5D273]" />
                 ) : game.id === 'quiz_jenga_3d' ? (
                   <Layers className="w-7 h-7 text-[#F5D273]" />
+                ) : game.id === 'bear_cashier' ? (
+                  <Store className="w-7 h-7 text-[#F5D273]" />
                 ) : (
                   <Gamepad2 className="w-7 h-7 text-[#F5D273]/70" />
                 )}
@@ -1138,7 +1142,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                             เกมอื่นๆ
                           </div>
                           <div className="space-y-1.5">
-                            {orderedGames.slice(7, 10).map((game) => (
+                            {orderedGames.slice(7).map((game) => (
                               <button
                                 key={game.id}
                                 type="button"
@@ -1211,13 +1215,12 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                     style={parchmentPaperStyle}
                     onClick={(e) => handlePageClick(e, 'next')}
                     className="relative p-4 sm:p-5 flex flex-col justify-between h-full min-h-0 overflow-hidden cursor-pointer select-none"
-                    title="คลิกตรงไหนก็ได้บนหน้านี้เพื่อพลิกไปหน้าถัดไป"
                   >
                     <VintagePageBorder />
                     <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
                       <div className="px-2 pb-1.5 border-b border-[#7A2E1D]/30 flex items-baseline justify-between shrink-0">
                         <span className="font-extrabold text-[#8C2418] text-sm sm:text-base tracking-tight">
-                          หน้า 2 • คลังตัวอย่าง (1–3)
+                          หน้า 2
                         </span>
                         <span className="text-[11px] font-bold text-[#7A4E15] italic">
                           คลิกหน้ากระดาษเพื่อไปต่อ
@@ -1265,7 +1268,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                     <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
                       <div className="px-2 pb-1.5 border-b border-[#7A2E1D]/30 flex items-baseline justify-between shrink-0">
                         <span className="font-extrabold text-[#8C2418] text-sm sm:text-base tracking-tight">
-                          หน้า 3 • คลังตัวอย่าง (4–6)
+                          หน้า 3
                         </span>
                         <span className="text-[11px] font-bold text-[#7A4E15] italic">
                           คลิกหน้ากระดาษเพื่อย้อนกลับ
@@ -1362,8 +1365,8 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                       </div>
 
                       <div className="flex-1 min-h-0 flex flex-col justify-evenly py-1 overflow-y-auto">
-                        {orderedGames.slice(7, 10).map((game, idx) =>
-                          renderStorybookGameItem(game, idx + 8, idx, 3)
+                        {orderedGames.slice(7).map((game, idx) =>
+                          renderStorybookGameItem(game, idx + 8, idx, orderedGames.slice(7).length)
                         )}
                       </div>
                     </div>
