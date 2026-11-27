@@ -1112,8 +1112,8 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
 
                       <div className="flex-1 min-h-0 flex flex-col justify-start px-3 sm:px-5 py-0.5 space-y-1 sm:space-y-1.5 overflow-y-auto">
                         {orderedGames.map((game, idx) => {
-                          const targetPage = idx < 3 ? 2 : idx < 6 ? 3 : idx < 9 ? 4 : 5;
-                          const targetSpread = idx < 3 ? 1 : idx < 9 ? 2 : 3;
+                          const targetPage = idx < 3 ? 2 : idx < 6 ? 3 : idx < 7 ? 4 : 5;
+                          const targetSpread = idx < 3 ? 1 : idx < 7 ? 2 : 3;
                           return (
                             <button
                               key={game.id}
@@ -1269,7 +1269,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                     </div>
                   </div>
 
-                  {/* --- RIGHT PAGE (หน้า 4 • เกมที่ 7-9) --- */}
+                  {/* --- RIGHT PAGE (หน้า 4 • เกมที่ 7) --- */}
                   <div
                     style={parchmentPaperStyle}
                     onClick={(e) => handlePageClick(e, 'next')}
@@ -1287,9 +1287,9 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                         </span>
                       </div>
 
-                      <div className="flex-1 min-h-0 flex flex-col justify-evenly py-1 overflow-y-auto">
-                        {orderedGames.slice(6, 9).map((game, idx) =>
-                          renderStorybookGameItem(game, idx + 7, idx)
+                      <div className="flex-1 min-h-0 flex flex-col justify-start pt-3 sm:pt-4 overflow-y-auto">
+                        {orderedGames.slice(6, 7).map((game, idx) =>
+                          renderStorybookGameItem(game, idx + 7, idx, 1)
                         )}
                       </div>
                     </div>
@@ -1313,11 +1313,11 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
               )}
 
               {/* ============================================================ */}
-              {/* SPREAD 3: PAGES 5 & 6 (เกมที่ 10 & เตรียมพร้อมสร้างเกม) */}
+              {/* SPREAD 3: PAGES 5 & 6 (เกมที่ 8-10 & เตรียมพร้อมสร้างเกม) */}
               {/* ============================================================ */}
               {currentSpread === 3 && (
                 <>
-                  {/* --- LEFT PAGE (หน้า 5 • เกมที่ 10) --- */}
+                  {/* --- LEFT PAGE (หน้า 5 • เกมที่ 8-10) --- */}
                   <div
                     style={parchmentPaperStyle}
                     onClick={(e) => handlePageClick(e, 'prev')}
@@ -1335,9 +1335,9 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                         </span>
                       </div>
 
-                      <div className="flex-1 min-h-0 flex flex-col justify-start pt-3 sm:pt-4 overflow-y-auto">
-                        {orderedGames.slice(9).map((game, idx) =>
-                          renderStorybookGameItem(game, idx + 10, idx, 1)
+                      <div className="flex-1 min-h-0 flex flex-col justify-evenly py-1 overflow-y-auto">
+                        {orderedGames.slice(7).map((game, idx) =>
+                          renderStorybookGameItem(game, idx + 8, idx, 3)
                         )}
                       </div>
                     </div>
