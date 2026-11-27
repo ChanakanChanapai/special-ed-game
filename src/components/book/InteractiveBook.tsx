@@ -36,7 +36,8 @@ import {
   ArrowLeft,
   Skull,
   Layers,
-  Store
+  Store,
+  Volume2
 } from 'lucide-react';
 import { downloadHtmlFile } from '../../utils/exportHtml';
 
@@ -468,7 +469,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
     }
   };
 
-  // Games matching user's requests (7 accessible games + Rocket Shooter)
+  // Games matching user's requests (12 accessible & educational offline games, strictly 3 per page)
   const orderedGames = [
     SHOWCASE_TEMPLATES.find(t => t.id === 'wave_play_ar_world')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'fill_in_blank')!,
@@ -481,6 +482,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
     SHOWCASE_TEMPLATES.find(t => t.id === 'escape_the_school')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'quiz_jenga_3d')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'bear_cashier')!,
+    SHOWCASE_TEMPLATES.find(t => t.id === 'whack_a_mole')!,
   ].filter(Boolean);
 
   // Antique Aged Brown Parchment paper CSS style (ตามหนังสือตัวอย่าง)
@@ -601,6 +603,8 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                   <Layers className="w-7 h-7 text-[#F5D273]" />
                 ) : game.id === 'bear_cashier' ? (
                   <Store className="w-7 h-7 text-[#F5D273]" />
+                ) : game.id === 'whack_a_mole' ? (
+                  <Volume2 className="w-7 h-7 text-[#F5D273]" />
                 ) : (
                   <Gamepad2 className="w-7 h-7 text-[#F5D273]/70" />
                 )}
@@ -1108,10 +1112,10 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                         </span>
                       </div>
 
-                      <div className="flex-1 min-h-0 flex flex-col justify-start px-3 sm:px-5 py-0.5 space-y-1.5 sm:space-y-2 overflow-y-auto">
-                        {orderedGames.slice(0, 7).map((game, idx) => {
-                          const targetPage = idx < 3 ? 2 : idx < 6 ? 3 : 4;
-                          const targetSpread = idx < 3 ? 1 : 2;
+                      <div className="flex-1 min-h-0 flex flex-col justify-start px-3 sm:px-5 py-0.5 space-y-1 sm:space-y-1.5 overflow-y-auto">
+                        {orderedGames.map((game, idx) => {
+                          const targetPage = idx < 3 ? 2 : idx < 6 ? 3 : idx < 9 ? 4 : 5;
+                          const targetSpread = idx < 3 ? 1 : idx < 9 ? 2 : 3;
                           return (
                             <button
                               key={game.id}
@@ -1124,7 +1128,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                               title={`เปิดไปหน้า ${targetPage}: ${game.name}`}
                             >
                               <span className="font-bold text-xs sm:text-[13px] text-[#38250C] group-hover:text-[#1D3759] truncate">
-                                {game.englishTitle}
+                                {idx + 1}. {game.englishTitle}
                                 <span className="hidden sm:inline text-[11px] font-medium text-[#7A4E15]/85 ml-1.5">
                                   ({game.name})
                                 </span>
@@ -1136,37 +1140,6 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                             </button>
                           );
                         })}
-
-                        <div className="pt-1 mt-0.5 border-t border-dashed border-[#8C6A3E]/35">
-                          <div className="px-1.5 text-[10px] font-extrabold text-[#8C2418]/80 tracking-wide mb-1">
-                            เกมอื่นๆ
-                          </div>
-                          <div className="space-y-1.5">
-                            {orderedGames.slice(7).map((game) => (
-                              <button
-                                key={game.id}
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleFlipToSpread(3);
-                                }}
-                                className="group w-full flex items-baseline gap-2 text-left px-1.5 py-0.5 rounded-md hover:bg-[#5E4225]/10 transition-colors cursor-pointer"
-                                title={`เปิดไปหน้า 5: ${game.name}`}
-                              >
-                                <span className="font-bold text-xs sm:text-[13px] text-[#38250C] group-hover:text-[#1D3759] truncate">
-                                  {game.englishTitle}
-                                  <span className="hidden sm:inline text-[11px] font-medium text-[#7A4E15]/85 ml-1.5">
-                                    ({game.name})
-                                  </span>
-                                </span>
-                                <span className="flex-1 border-b-2 border-dotted border-[#8C6A3E]/45 mb-1 min-w-[16px]" />
-                                <span className="font-extrabold text-xs sm:text-[14px] text-[#C2412D] group-hover:scale-110 transition-transform tabular-nums shrink-0">
-                                  5
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
 
                         <div className="pt-1.5 mt-1 border-t border-dashed border-[#8C6A3E]/40">
                           <button
@@ -1298,7 +1271,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                     </div>
                   </div>
 
-                  {/* --- RIGHT PAGE (หน้า 4 • เกมที่ 7) --- */}
+                  {/* --- RIGHT PAGE (หน้า 4 • เกมที่ 7-9) --- */}
                   <div
                     style={parchmentPaperStyle}
                     onClick={(e) => handlePageClick(e, 'next')}
@@ -1309,16 +1282,16 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                     <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
                       <div className="px-2 pb-1.5 border-b border-[#7A2E1D]/30 flex items-baseline justify-between shrink-0">
                         <span className="font-extrabold text-[#8C2418] text-sm sm:text-base tracking-tight">
-                          หน้า 4 • คลังตัวอย่าง (7)
+                          หน้า 4
                         </span>
                         <span className="text-[11px] font-bold text-[#7A4E15] italic">
                           คลิกหน้ากระดาษเพื่อไปต่อ
                         </span>
                       </div>
 
-                      <div className="flex-1 min-h-0 flex flex-col justify-start pt-3 sm:pt-4 overflow-y-auto">
-                        {orderedGames.slice(6, 7).map((game, idx) =>
-                          renderStorybookGameItem(game, idx + 7, idx, 1)
+                      <div className="flex-1 min-h-0 flex flex-col justify-evenly py-1 overflow-y-auto">
+                        {orderedGames.slice(6, 9).map((game, idx) =>
+                          renderStorybookGameItem(game, idx + 7, idx)
                         )}
                       </div>
                     </div>
@@ -1331,9 +1304,9 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                         type="button"
                         onClick={() => handleFlipToSpread(3)}
                         className="px-3 py-1 bg-[#DCA446] hover:bg-[#E5BA5A] border-2 border-[#5E4225] rounded-lg text-[11px] sm:text-xs font-extrabold text-[#2E1C08] shadow-[0_1.5px_0_#5E4225] active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
-                        title="คลิกที่นี่ หรือคลิกตรงไหนก็ได้บนหน้ากระดาษเพื่อไปหน้าเกมอื่นๆ"
+                        title="คลิกที่นี่ หรือคลิกตรงไหนก็ได้บนหน้ากระดาษเพื่อไปหน้าถัดไป"
                       >
-                        <span>เกมอื่นๆ</span>
+                        <span>หน้าถัดไป</span>
                         <ChevronRight className="w-3 h-3" />
                       </button>
                     </div>
@@ -1342,11 +1315,11 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
               )}
 
               {/* ============================================================ */}
-              {/* SPREAD 3: PAGES 5 & 6 (เกมอื่นๆ 8-10 & เตรียมพร้อมสร้างเกม) */}
+              {/* SPREAD 3: PAGES 5 & 6 (เกมที่ 10-12 & เตรียมพร้อมสร้างเกม) */}
               {/* ============================================================ */}
               {currentSpread === 3 && (
                 <>
-                  {/* --- LEFT PAGE (หน้า 5 • เกมอื่นๆ 8-10) --- */}
+                  {/* --- LEFT PAGE (หน้า 5 • เกมที่ 10-12) --- */}
                   <div
                     style={parchmentPaperStyle}
                     onClick={(e) => handlePageClick(e, 'prev')}
@@ -1357,7 +1330,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                     <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
                       <div className="px-2 pb-1.5 border-b border-[#7A2E1D]/30 flex items-baseline justify-between shrink-0">
                         <span className="font-extrabold text-[#8C2418] text-sm sm:text-base tracking-tight">
-                          หน้า 5 • เกมอื่นๆ
+                          หน้า 5
                         </span>
                         <span className="text-[11px] font-bold text-[#7A4E15] italic">
                           คลิกหน้ากระดาษเพื่อย้อนกลับ
@@ -1365,8 +1338,8 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                       </div>
 
                       <div className="flex-1 min-h-0 flex flex-col justify-evenly py-1 overflow-y-auto">
-                        {orderedGames.slice(7).map((game, idx) =>
-                          renderStorybookGameItem(game, idx + 8, idx, orderedGames.slice(7).length)
+                        {orderedGames.slice(9, 12).map((game, idx) =>
+                          renderStorybookGameItem(game, idx + 10, idx)
                         )}
                       </div>
                     </div>
