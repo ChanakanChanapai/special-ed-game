@@ -469,7 +469,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
     }
   };
 
-  // Games matching user's requests (11 accessible & educational offline games, strictly up to 3 per page)
+  // Games matching user's requests (10 accessible & educational offline games)
   const orderedGames = [
     SHOWCASE_TEMPLATES.find(t => t.id === 'wave_play_ar_world')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'fill_in_blank')!,
@@ -481,7 +481,6 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
     SHOWCASE_TEMPLATES.find(t => t.id === 'answer_meteor')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'escape_the_school')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'quiz_jenga_3d')!,
-    SHOWCASE_TEMPLATES.find(t => t.id === 'bear_cashier')!,
   ].filter(Boolean);
 
   // Antique Aged Brown Parchment paper CSS style (ตามหนังสือตัวอย่าง)
@@ -1314,11 +1313,11 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
               )}
 
               {/* ============================================================ */}
-              {/* SPREAD 3: PAGES 5 & 6 (เกมที่ 10-11 & เตรียมพร้อมสร้างเกม) */}
+              {/* SPREAD 3: PAGES 5 & 6 (เกมที่ 10 & เตรียมพร้อมสร้างเกม) */}
               {/* ============================================================ */}
               {currentSpread === 3 && (
                 <>
-                  {/* --- LEFT PAGE (หน้า 5 • เกมที่ 10-11) --- */}
+                  {/* --- LEFT PAGE (หน้า 5 • เกมที่ 10) --- */}
                   <div
                     style={parchmentPaperStyle}
                     onClick={(e) => handlePageClick(e, 'prev')}
@@ -1336,9 +1335,9 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                         </span>
                       </div>
 
-                      <div className="flex-1 min-h-0 flex flex-col justify-evenly py-1 overflow-y-auto">
+                      <div className="flex-1 min-h-0 flex flex-col justify-start pt-3 sm:pt-4 overflow-y-auto">
                         {orderedGames.slice(9).map((game, idx) =>
-                          renderStorybookGameItem(game, idx + 10, idx)
+                          renderStorybookGameItem(game, idx + 10, idx, 1)
                         )}
                       </div>
                     </div>
