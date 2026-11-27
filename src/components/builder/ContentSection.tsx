@@ -108,26 +108,26 @@ export const ContentSection: React.FC<ContentSectionProps> = ({
   };
 
   return (
-    <section className="bg-[#FBF6E9] rounded-2xl border-2 border-[#5E4225] p-3.5 sm:p-4 shadow-[0_2.5px_0_#5E4225]" aria-labelledby="section-1-heading">
+    <section className="bg-[#EBD9B2]/50 backdrop-blur-[2px] rounded-xl border border-[#7A2E1D]/35 p-3 sm:p-3.5 shadow-[0_1.5px_3px_rgba(94,66,37,0.12)]" aria-labelledby="section-1-heading">
       {/* Section Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2.5">
         <div className="flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#DCA446] to-[#A07026] text-[#2C1A06] border border-[#5E4225] text-xs font-extrabold flex items-center justify-center shadow-xs">
+          <span className="w-5 h-5 rounded-full bg-[#8C2418] text-[#FFF7E8] text-xs font-extrabold flex items-center justify-center shadow-xs">
             1
           </span>
-          <h2 id="section-1-heading" className="text-sm sm:text-base font-extrabold text-[#38250C] flex items-center gap-1.5">
+          <h2 id="section-1-heading" className="text-sm font-extrabold text-[#8C2418] flex items-center gap-1.5 tracking-tight">
             เนื้อหาบทเรียน
           </h2>
         </div>
         {lesson && (
-          <span className="text-xs font-extrabold text-[#38250C] bg-[#EBD9B2] px-2.5 py-0.5 rounded-full border border-[#5E4225]">
+          <span className="text-[10px] sm:text-[11px] font-extrabold text-[#7A2414] bg-[#DFCA9E] border border-[#7A2E1D]/30 px-2 py-0.5 rounded-full">
             {lesson.items.length} รายการ
           </span>
         )}
       </div>
 
       {/* Input Mode Tabs */}
-      <div className="flex items-center gap-1.5 p-1 bg-[#EBD9B2] rounded-xl mb-3 border border-[#5E4225] max-w-fit">
+      <div className="flex items-center gap-1 p-0.5 bg-[#DFCA9E]/80 rounded-lg mb-2.5 border border-[#7A2E1D]/30 max-w-fit">
         <button
           type="button"
           onClick={() => {
@@ -135,10 +135,10 @@ export const ContentSection: React.FC<ContentSectionProps> = ({
             if (errorMessage) setErrorMessage(null);
           }}
           disabled={isExtracting}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-extrabold transition-all cursor-pointer ${
             mode === 'url'
-              ? 'bg-[#DCA446] text-[#2C1A06] shadow-xs'
-              : 'text-[#5E4225] hover:text-[#38250C]'
+              ? 'bg-[#8C2418] text-[#FFF7E8] shadow-xs'
+              : 'text-[#5C3A16] hover:text-[#8C2418]'
           }`}
         >
           <Link2 className="w-3.5 h-3.5" />
@@ -152,10 +152,10 @@ export const ContentSection: React.FC<ContentSectionProps> = ({
             if (errorMessage) setErrorMessage(null);
           }}
           disabled={isExtracting}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-extrabold transition-all cursor-pointer ${
             mode === 'file'
-              ? 'bg-[#DCA446] text-[#2C1A06] shadow-xs'
-              : 'text-[#5E4225] hover:text-[#38250C]'
+              ? 'bg-[#8C2418] text-[#FFF7E8] shadow-xs'
+              : 'text-[#5C3A16] hover:text-[#8C2418]'
           }`}
         >
           <UploadCloud className="w-3.5 h-3.5" />
@@ -175,7 +175,7 @@ export const ContentSection: React.FC<ContentSectionProps> = ({
                 if (errorMessage) setErrorMessage(null);
               }}
               placeholder="วางลิงก์ OKRP (เช่น http://okrp.in.th/...)"
-              className="flex-1 px-3.5 py-2 text-sm bg-[#FFFDF7] border-2 border-[#8A6A45] rounded-xl text-[#38250C] focus:bg-white focus:border-[#5E4225] focus:outline-none focus:ring-2 focus:ring-[#DCA446]/40 placeholder-[#A68A65]"
+              className="flex-1 px-3 py-1.5 text-xs sm:text-sm bg-[#FFFDF9]/95 border border-[#7A2E1D]/45 rounded-lg text-[#38250C] focus:bg-white focus:border-[#8C2418] focus:outline-none focus:ring-1 focus:ring-[#8C2418]/30 placeholder-[#8C6A3E]/70 shadow-inner"
               aria-label="ช่องกรอกลิงก์ OKRP"
               disabled={isExtracting}
             />
@@ -183,16 +183,16 @@ export const ContentSection: React.FC<ContentSectionProps> = ({
               type="button"
               onClick={handleExtract}
               disabled={isExtracting || !urlInput.trim()}
-              className="px-5 py-2 bg-gradient-to-r from-[#DCA446] to-[#C9933B] hover:from-[#E5BA5A] hover:to-[#DCA446] disabled:bg-[#D8C7A3] disabled:text-[#8C7A58] text-[#2C1A06] text-sm font-extrabold border-2 border-[#5E4225] rounded-xl shadow-[0_2px_0_#5E4225] active:translate-y-0.5 flex items-center justify-center gap-2 transition-all shrink-0 cursor-pointer disabled:cursor-not-allowed"
+              className="px-4 py-1.5 bg-[#8C2418] hover:bg-[#701B11] text-[#FFF7E8] disabled:bg-[#D8C7A3] disabled:text-[#8C7A58] text-xs sm:text-sm font-extrabold border border-[#4A140E] rounded-lg shadow-[0_2px_0_#4A140E] active:translate-y-0.5 flex items-center justify-center gap-1.5 transition-all shrink-0 cursor-pointer disabled:cursor-not-allowed"
             >
               {isExtracting ? (
                 <>
-                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                   <span>กำลังถอด...</span>
                 </>
               ) : (
                 <>
-                  <FileText className="w-4 h-4" />
+                  <FileText className="w-3.5 h-3.5" />
                   <span>ถอดเนื้อหา</span>
                 </>
               )}
@@ -216,18 +216,18 @@ export const ContentSection: React.FC<ContentSectionProps> = ({
           {!selectedFile ? (
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="no-page-flip border-2 border-dashed border-[#8A6A45] hover:border-[#5E4225] rounded-xl p-5 flex flex-col items-center justify-center gap-1.5 bg-[#F4E9D2] hover:bg-[#EBD9B2] transition-colors cursor-pointer text-center"
+              className="no-page-flip border-2 border-dashed border-[#7A2E1D]/40 hover:border-[#8C2418] rounded-lg p-3.5 flex flex-col items-center justify-center gap-1 bg-[#EBD9B2]/40 hover:bg-[#EBD9B2]/70 transition-colors cursor-pointer text-center"
             >
-              <UploadCloud className="w-6 h-6 text-[#5E4225]" />
+              <UploadCloud className="w-5 h-5 text-[#8C2418]" />
               <div className="text-xs font-extrabold text-[#38250C]">
                 เลือกไฟล์ หรือลากไฟล์มาวาง
               </div>
-              <div className="text-[11px] text-[#7A4E15]">
+              <div className="text-[10px] text-[#7A4E15]">
                 PDF, EPUB, รูปภาพ, TXT (สูงสุด 50MB)
               </div>
             </div>
           ) : (
-            <div className="p-3 bg-[#FFFDF7] border-2 border-[#8A6A45] rounded-xl flex items-center justify-between gap-3 shadow-xs">
+            <div className="p-2.5 bg-[#FFFDF9]/95 border border-[#7A2E1D]/45 rounded-lg flex items-center justify-between gap-2 shadow-xs">
               <div className="flex items-center gap-2.5 min-w-0">
                 <FileText className="w-5 h-5 text-[#5E4225] shrink-0" />
                 <div className="min-w-0">

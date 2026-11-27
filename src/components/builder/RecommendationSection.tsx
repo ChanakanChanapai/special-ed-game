@@ -33,20 +33,20 @@ export const RecommendationSection: React.FC<RecommendationSectionProps> = ({
   };
 
   return (
-    <div className="bg-[#FBF6E9] rounded-2xl border-2 border-[#5E4225] p-3.5 sm:p-4 shadow-[0_2.5px_0_#5E4225] transition-all">
+    <div className="bg-[#EBD9B2]/50 backdrop-blur-[2px] rounded-xl border border-[#7A2E1D]/35 p-3 sm:p-3.5 shadow-[0_1.5px_3px_rgba(94,66,37,0.12)] transition-all">
       {/* Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2.5">
         <div className="flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#DCA446] to-[#A07026] text-[#2C1A06] border border-[#5E4225] text-xs font-extrabold flex items-center justify-center shrink-0 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5" />
+          <span className="w-5 h-5 rounded-full bg-[#8C2418] text-[#FFF7E8] text-[10px] font-black flex items-center justify-center shrink-0 shadow-xs">
+            <Sparkles className="w-3 h-3" />
           </span>
           <div>
-            <h3 className="text-sm sm:text-base font-extrabold text-[#38250C] flex items-center gap-1.5">
-              <span>เกมแนะนำ</span>
+            <h3 className="text-xs sm:text-sm font-extrabold text-[#38250C] flex items-center gap-1.5">
+              <span>เกมแนะนำสำหรับเนื้อหานี้</span>
             </h3>
           </div>
         </div>
-        <span className="text-[11px] font-extrabold text-[#38250C] bg-[#EBD9B2] border border-[#5E4225] px-2.5 py-0.5 rounded-full">
+        <span className="text-[10px] font-extrabold text-[#8C2418] bg-[#E4CF9F]/80 border border-[#7A2E1D]/30 px-2 py-0.5 rounded-full">
           {recommendations.length} เกม
         </span>
       </div>
@@ -61,28 +61,28 @@ export const RecommendationSection: React.FC<RecommendationSectionProps> = ({
           return (
             <div
               key={rec.templateId}
-              className={`p-3 rounded-xl border-2 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
+              className={`p-2.5 rounded-lg border transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 ${
                 isSelected
-                  ? 'bg-[#EBD9B2] border-[#5E4225] ring-2 ring-[#DCA446] shadow-xs'
-                  : 'bg-[#FFFDF7] border-[#8A6A45] hover:border-[#5E4225] hover:bg-[#F3E7CE]'
+                  ? 'bg-[#E4CF9F] border-[#8C2418] ring-1 ring-[#8C2418] shadow-xs'
+                  : 'bg-[#FFFDF9]/85 border-[#7A2E1D]/25 hover:border-[#8C2418]/60 hover:bg-[#F3E7CE]'
               }`}
             >
               <div className="flex items-start gap-2.5">
-                <div className="p-2 rounded-lg bg-[#EBD9B2] border border-[#5E4225] shrink-0 mt-0.5 sm:mt-0 text-[#5E4225]">
+                <div className="p-1.5 rounded-md bg-[#DFCA9E] border border-[#7A2E1D]/25 shrink-0 mt-0.5 sm:mt-0 text-[#8C2418]">
                   {getTemplateIcon(rec.templateId)}
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-extrabold text-xs sm:text-sm text-[#38250C]">
+                    <span className="font-extrabold text-xs sm:text-[13px] text-[#38250C]">
                       {displayName}
                     </span>
                     {rec.questionCount && rec.questionCount > 0 ? (
-                      <span className="text-[10px] font-extrabold bg-[#DCA446] text-[#2C1A06] px-2 py-0.5 rounded-full border border-[#5E4225]">
+                      <span className="text-[10px] font-extrabold bg-[#DCA446] text-[#2C1A06] px-2 py-0.5 rounded-full border border-[#7A2E1D]/30">
                         พร้อม {rec.questionCount} ข้อ
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-xs text-[#5C3D1E] mt-1 leading-relaxed">
+                  <p className="text-[11px] text-[#5C3D1E] mt-0.5 leading-relaxed">
                     • {rec.reason}
                   </p>
                 </div>
@@ -91,10 +91,10 @@ export const RecommendationSection: React.FC<RecommendationSectionProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectTemplate(rec.templateId as GameTemplateId)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`px-2.5 py-1 rounded-md text-[11px] font-extrabold shrink-0 transition-all cursor-pointer flex items-center gap-1 ${
                   isSelected
-                    ? 'bg-[#5E4225] text-white shadow-xs'
-                    : 'bg-[#DCA446] hover:bg-[#E5BA5A] text-[#2C1A06] border border-[#5E4225]'
+                    ? 'bg-[#8C2418] text-[#FFF7E8] shadow-xs'
+                    : 'bg-[#DCA446] hover:bg-[#E5BA5A] text-[#2C1A06] border border-[#7A2E1D]/40'
                 }`}
               >
                 {isSelected ? (

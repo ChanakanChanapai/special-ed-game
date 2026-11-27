@@ -38,6 +38,16 @@ interface LearnerTypeSectionProps {
   disabled?: boolean;
 }
 
+const CATEGORY_DISPLAY_NAMES: Record<string, { title: string; subtitle?: string }> = {
+  visual: { title: 'การมองเห็น', subtitle: 'สายตาเลือนราง / ตาบอด' },
+  hearing: { title: 'การได้ยิน', subtitle: 'หูตึง / สื่อความหมาย' },
+  physical: { title: 'ร่างกาย & เคลื่อนไหว', subtitle: 'กล้ามเนื้อมือ / สวิตช์เดี่ยว' },
+  behavioral: { title: 'สมาธิสั้น & พฤติกรรม', subtitle: 'ADHD / รอบเล่นสั้น' },
+  intellectual: { title: 'สติปัญญา', subtitle: 'เข้าใจง่าย / 2 ตัวเลือก' },
+  autism: { title: 'ออทิสติก', subtitle: 'ลดสิ่งเร้า / กิจวัตรภาพ' },
+  ld: { title: 'การเรียนรู้ (LD)', subtitle: 'อ่านเขียน / ฟอนต์ช่วยอ่าน' },
+};
+
 export const LearnerTypeSection: React.FC<LearnerTypeSectionProps> = ({
   selectedCategories,
   onCategoriesChange,
@@ -96,26 +106,27 @@ export const LearnerTypeSection: React.FC<LearnerTypeSectionProps> = ({
   };
 
   return (
-    <section className="bg-[#FBF6E9] rounded-2xl border-2 border-[#5E4225] p-3.5 sm:p-4 shadow-[0_2.5px_0_#5E4225]" aria-labelledby="section-2-heading">
+    <section className="bg-[#EBD9B2]/50 backdrop-blur-[2px] rounded-xl border border-[#7A2E1D]/35 p-3 sm:p-3.5 shadow-[0_1.5px_3px_rgba(94,66,37,0.12)]" aria-labelledby="section-2-heading">
       {/* Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center justify-between mb-2.5">
         <div className="flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#DCA446] to-[#A07026] text-[#2C1A06] border border-[#5E4225] text-xs font-extrabold flex items-center justify-center shadow-xs">
+          <span className="w-5 h-5 rounded-full bg-[#8C2418] text-[#FFF7E8] text-xs font-extrabold flex items-center justify-center shadow-xs">
             2
           </span>
-          <h2 id="section-2-heading" className="text-sm sm:text-base font-extrabold text-[#38250C]">
+          <h2 id="section-2-heading" className="text-sm font-extrabold text-[#8C2418] tracking-tight">
             ประเภทผู้เรียน
           </h2>
         </div>
-        <span className="text-xs font-extrabold text-[#38250C] bg-[#EBD9B2] px-2.5 py-0.5 rounded-full border border-[#5E4225]">
+        <span className="text-[10px] sm:text-[11px] font-extrabold text-[#7A2414] bg-[#DFCA9E] border border-[#7A2E1D]/30 px-2 py-0.5 rounded-full">
           เลือก {selectedCategories.length}/7
         </span>
       </div>
 
       {/* 7 Disability Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {DISABILITY_CATEGORIES.map(cat => {
           const isSelected = selectedCategories.includes(cat.id);
+          const display = CATEGORY_DISPLAY_NAMES[cat.id] || { title: cat.name };
 
           return (
             <button
@@ -123,29 +134,38 @@ export const LearnerTypeSection: React.FC<LearnerTypeSectionProps> = ({
               type="button"
               disabled={disabled}
               onClick={() => handleToggleCategory(cat.id)}
-              className={`text-left p-2.5 rounded-xl border-2 transition-all flex items-center justify-between gap-2 cursor-pointer ${
+              className={`text-left p-2 rounded-lg border transition-all flex items-center justify-between gap-2 cursor-pointer ${
                 disabled
                   ? 'opacity-50 cursor-not-allowed bg-[#EBD9B2]/50 border-[#8A6A45] text-[#8C7A58]'
                   : isSelected
-                  ? 'bg-gradient-to-r from-[#C9883E] to-[#B57428] border-[#5E4225] text-[#FFF8E7] shadow-[0_2px_0_#5E4225] -translate-y-0.5'
-                  : 'bg-[#FFFDF7] border-[#8A6A45] text-[#38250C] hover:bg-[#F3E7CE] hover:border-[#5E4225] shadow-[0_1.5px_0_#8A6A45]'
+                  ? 'bg-[#8C2418] text-[#FFF7E8] border-[#5A160F] shadow-[0_2px_0_#5A160F] -translate-y-0.5'
+                  : 'bg-[#FFFDF9]/85 hover:bg-[#FFFDF9] border-[#7A2E1D]/30 text-[#38250C] shadow-[0_1px_2px_rgba(94,66,37,0.06)]'
               }`}
               aria-pressed={isSelected}
             >
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
                 <div
-                  className={`p-1.5 rounded-lg shrink-0 ${
-                    isSelected ? 'bg-[#5E4225] text-[#FFF8E7]' : 'bg-[#EBD9B2] text-[#5E4225]'
+                  className={`p-1.5 rounded-md shrink-0 ${
+                    isSelected ? 'bg-[#5A160F] text-[#F5D273]' : 'bg-[#DFCA9E] text-[#7A2E1D]'
                   }`}
                 >
                   {getCategoryIcon(cat.iconName)}
                 </div>
-                <span className="text-xs font-extrabold truncate">{cat.name.split(' (')[0]}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-extrabold leading-tight">
+                    {display.title}
+                  </div>
+                  {display.subtitle && (
+                    <div className={`text-[10px] leading-tight mt-0.5 ${isSelected ? 'text-[#F5E6C8]/85' : 'text-[#7A4E15]/85'}`}>
+                      {display.subtitle}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div
-                className={`w-4 h-4 rounded-md flex items-center justify-center shrink-0 border-2 ${
-                  isSelected ? 'bg-[#5E4225] border-[#5E4225] text-white' : 'border-[#8A6A45] bg-[#FFFDF7]'
+                className={`w-4 h-4 rounded flex items-center justify-center shrink-0 border ${
+                  isSelected ? 'bg-[#DCA446] border-[#2E1C08] text-[#2E1C08]' : 'border-[#7A2E1D]/40 bg-[#FFFDF9]'
                 }`}
               >
                 {isSelected && <Check className="w-3 h-3 stroke-[3]" />}

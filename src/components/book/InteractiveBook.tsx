@@ -1447,16 +1447,17 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                   <div
                     style={parchmentPaperStyle}
                     onClick={(e) => handlePageClick(e, 'prev')}
-                    className="relative p-2.5 sm:p-3 md:p-3.5 flex flex-col justify-between h-full min-h-0 border-b md:border-b-0 md:border-r border-[#5E4225]/30 overflow-hidden cursor-pointer select-none"
+                    className="relative p-3 sm:p-4 md:p-5 flex flex-col justify-between h-full min-h-0 border-b md:border-b-0 md:border-r border-[#5E4225]/30 overflow-hidden cursor-pointer select-none"
                     title="คลิกตรงไหนก็ได้บนกระดาษฝั่งซ้ายเพื่อพลิกย้อนกลับ"
                   >
-                    <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-                      <div className="px-3 py-1 sm:py-1.5 bg-gradient-to-r from-[#DFCA9E] via-[#EBD9B2] to-[#DFCA9E] border-2 border-[#5E4225] rounded-xl shadow-[0_2px_0_#5E4225] flex items-center justify-between mb-2 shrink-0">
-                        <span className="font-extrabold text-[#38250C] text-xs sm:text-sm tracking-tight flex items-center gap-1.5">
-                          <Wand2 className="w-3.5 h-3.5 text-[#DCA446]" />
+                    <VintagePageBorder />
+                    <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
+                      <div className="px-2 pb-1.5 border-b border-[#7A2E1D]/30 flex items-baseline justify-between mb-2 shrink-0">
+                        <span className="font-extrabold text-[#8C2418] text-sm sm:text-base tracking-tight flex items-center gap-1.5">
+                          <Wand2 className="w-3.5 h-3.5 text-[#C2412D]" />
                           <span>หน้า 7 • สกัดเนื้อหา &amp; กลุ่มผู้เรียน</span>
                         </span>
-                        <span className="text-[10px] sm:text-[11px] font-bold text-[#7A4E15]">
+                        <span className="text-[11px] font-bold text-[#7A4E15] italic">
                           สเต็ป 1
                         </span>
                       </div>
@@ -1516,7 +1517,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                       </div>
                     </div>
 
-                    <div className="pt-1.5 border-t-2 border-[#5E4225]/20 flex items-center justify-between shrink-0 bg-transparent">
+                    <div className="relative z-10 pt-1.5 border-t border-[#7A2E1D]/25 flex items-center justify-between shrink-0 bg-transparent">
                       <button
                         type="button"
                         onClick={() => handleFlipToSpread(3)}
@@ -1536,20 +1537,21 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                   <div
                     style={parchmentPaperStyle}
                     onClick={(e) => handlePageClick(e, 'next')}
-                    className="relative p-2.5 sm:p-3 md:p-3.5 flex flex-col justify-between h-full min-h-0 overflow-hidden"
+                    className="relative p-3 sm:p-4 md:p-5 flex flex-col justify-between h-full min-h-0 overflow-hidden"
                   >
-                    <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-                      <div className="px-3 py-1 bg-gradient-to-r from-[#DFCA9E] via-[#EBD9B2] to-[#DFCA9E] border-2 border-[#5E4225] rounded-xl shadow-[0_2px_0_#5E4225] flex items-center justify-between mb-2 shrink-0">
-                        <span className="font-extrabold text-[#38250C] text-xs sm:text-sm tracking-tight">
+                    <VintagePageBorder />
+                    <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
+                      <div className="px-2 pb-1.5 border-b border-[#7A2E1D]/30 flex items-center justify-between mb-2 shrink-0">
+                        <span className="font-extrabold text-[#8C2418] text-sm sm:text-base tracking-tight">
                           หน้า 8 • ชุดคำถาม &amp; พรีวิว
                         </span>
 
-                        <div className="flex items-center gap-1 bg-[#F8F0DC] p-0.5 rounded-lg border border-[#5E4225]">
+                        <div className="flex items-center gap-1 bg-[#DFCA9E]/80 p-0.5 rounded-lg border border-[#7A2E1D]/35">
                           <button
                             type="button"
                             onClick={() => setPage6Tab('questions')}
-                            className={`px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-extrabold transition-all cursor-pointer ${page6Tab === 'questions'
-                              ? 'bg-[#5E4225] text-white shadow-xs'
+                            className={`px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-extrabold transition-all cursor-pointer ${page6Tab === 'questions'
+                              ? 'bg-[#8C2418] text-[#FFF7E8] shadow-xs'
                               : 'text-[#38250C] hover:bg-[#EBD9B2]'
                               }`}
                           >
@@ -1663,7 +1665,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                       )}
                     </div>
 
-                    <div className="pt-1.5 border-t-2 border-[#5E4225]/20 flex items-center justify-between shrink-0 bg-transparent">
+                    <div className="relative z-10 pt-1.5 border-t border-[#7A2E1D]/25 flex items-center justify-between shrink-0 bg-transparent">
                       <span className="font-extrabold text-xs text-[#38250C]">
                         หน้า 8 / 8
                       </span>
