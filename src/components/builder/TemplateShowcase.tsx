@@ -201,20 +201,6 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplateItem[] = [
     icon: Store,
     orderNumber: 11,
     previewImage: '/images/templates/bear_cashier.png'
-  },
-  {
-    id: 'whack_a_mole',
-    name: 'เกมตีตัวตุ่นจับเสียงคำตอบ',
-    englishTitle: 'Audio Whack-a-Mole',
-    categoryKey: 'behavioral',
-    categoryLabel: 'สมาธิสั้น/การได้ยิน',
-    targetDisability: 'ความบกพร่องทางพฤติกรรมหรือการได้ยิน (ต้องการเสียงนำทางและเป้าสัมผัสใหญ่)',
-    description: 'ฟังเสียงคำใบ้หรือดูสัญญาณภาพ แล้วตีตัวตุ่นที่โผล่ขึ้นมาพร้อมคำตอบที่ถูกต้อง ฝึกความไว การจับจังหวะ และการแยกแยะเสียง',
-    filename: 'whack-a-mole.html',
-    tags: ['Audio Guidance', 'Large Target', 'จับจังหวะ', 'ตีตัวตุ่น'],
-    icon: Volume2,
-    orderNumber: 12,
-    previewImage: '/images/templates/whack_a_mole.png'
   }
 ];
 
@@ -224,7 +210,7 @@ export function getTemplateFilename(templateId: GameTemplateId): string {
 }
 
 const CATEGORY_TABS: Array<{ key: string; label: string }> = [
-  { key: 'all', label: 'ทั้งหมด (12 รูปแบบ)' },
+  { key: 'all', label: 'ทั้งหมด (11 รูปแบบ)' },
   { key: 'behavioral', label: 'สมาธิสั้น/พฤติกรรม' },
   { key: 'autism', label: 'ออทิสติก' },
   { key: 'visual', label: 'ด้านการมองเห็น' },
