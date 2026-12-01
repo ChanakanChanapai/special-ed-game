@@ -1,336 +1,371 @@
 <!doctype html>
 <html lang="th">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ระบบสร้างเกมการศึกษาเพื่อทุกคน - Accessible Educational Game Builder</title>
-    <meta name="description" content="ระบบสำหรับอาจารย์เพื่อสร้างเกมการศึกษาจากเนื้อหา PDF และวิดีโอ สำหรับผู้เรียนที่มีความต้องการจำเป็นพิเศษและความพิการซ้อน" />
-    <meta property="og:title" content="ระบบสร้างเกมการศึกษาเพื่อทุกคน" />
-    <meta property="og:description" content="สร้างเกมการศึกษาที่ปรับการเข้าถึงอัตโนมัติสำหรับผู้เรียนที่มีความต้องการจำเป็นพิเศษ" />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-      html, body {
-        width: 100%;
-        max-width: 100vw;
-        overflow-x: hidden;
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-      *, *::before, *::after {
-        box-sizing: border-box;
-      }
 
-      /* สไตล์สำหรับโหมดเปิดตรงผ่านไฟล์ (file:///) */
-      #file-protocol-view {
-        display: none;
-        min-height: 100vh;
-        background: linear-gradient(135deg, #090d16 0%, #111827 50%, #1e1b4b 100%);
-        color: #f3f4f6;
-        font-family: 'Noto Sans Thai', 'Sarabun', system-ui, -apple-system, sans-serif;
-        padding: 24px 16px 60px;
-      }
-      .offline-container {
-        max-width: 1100px;
-        margin: 0 auto;
-      }
-      .offline-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: rgba(234, 179, 8, 0.15);
-        color: #fde047;
-        border: 1px solid rgba(234, 179, 8, 0.4);
-        padding: 6px 14px;
-        border-radius: 9999px;
-        font-size: 0.85rem;
-        font-weight: 600;
-        margin-bottom: 12px;
-      }
-      .offline-hero {
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 20px;
-        padding: 28px 24px;
-        backdrop-filter: blur(12px);
-        margin-bottom: 28px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-      }
-      .offline-title {
-        font-size: 1.85rem;
-        font-weight: 700;
-        color: #ffffff;
-        margin: 0 0 8px;
-        letter-spacing: -0.02em;
-      }
-      .offline-desc {
-        color: #9ca3af;
-        font-size: 1rem;
-        line-height: 1.6;
-        margin: 0 0 20px;
-      }
-      .quick-start-box {
-        background: rgba(16, 185, 129, 0.1);
-        border: 1px solid rgba(16, 185, 129, 0.3);
-        border-radius: 14px;
-        padding: 16px 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .quick-start-header {
-        font-weight: 700;
-        color: #6ee7b7;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 1rem;
-      }
-      .code-pill {
-        background: #000000;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 8px;
-        padding: 8px 14px;
-        font-family: Consolas, monospace;
-        font-size: 0.95rem;
-        color: #a7f3d0;
-        display: inline-block;
-      }
-      .section-heading {
-        font-size: 1.35rem;
-        font-weight: 700;
-        color: #ffffff;
-        margin: 32px 0 16px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .game-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-        gap: 18px;
-      }
-      .game-card {
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 16px;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-        text-decoration: none;
-        color: inherit;
-      }
-      .game-card:hover {
-        transform: translateY(-3px);
-        border-color: rgba(99, 102, 241, 0.6);
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
-        background: rgba(255, 255, 255, 0.08);
-      }
-      .game-icon {
-        font-size: 2rem;
-        margin-bottom: 12px;
-      }
-      .game-name {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: #ffffff;
-        margin-bottom: 6px;
-      }
-      .game-target {
-        font-size: 0.8rem;
-        background: rgba(99, 102, 241, 0.2);
-        color: #a5b4fc;
-        padding: 3px 8px;
-        border-radius: 6px;
-        display: inline-block;
-        margin-bottom: 10px;
-        width: fit-content;
-      }
-      .game-info {
-        font-size: 0.88rem;
-        color: #94a3b8;
-        line-height: 1.5;
-        margin-bottom: 16px;
-        flex-grow: 1;
-      }
-      .play-btn {
-        background: #4f46e5;
-        color: #ffffff;
-        text-align: center;
-        padding: 10px 16px;
-        border-radius: 10px;
-        font-weight: 600;
-        font-size: 0.9rem;
-        border: none;
-        cursor: pointer;
-        transition: background 0.15s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-      }
-      .game-card:hover .play-btn {
-        background: #6366f1;
-      }
-    </style>
-  </head>
-  <body class="bg-zinc-50 text-zinc-900 antialiased font-['Noto_Sans_Thai',sans-serif]">
-    <!-- ส่วนแสดงผลเมื่อเปิดผ่าน file:/// (ดับเบิ้ลคลิกไฟล์ index.html โดยตรง) -->
-    <div id="file-protocol-view">
-      <div class="offline-container">
-        <div class="offline-hero">
-          <div class="offline-badge">⚡ โหมดออฟไลน์ (เปิดผ่านไฟล์โดยตรง)</div>
-          <h1 class="offline-title">ระบบสร้างเกมการศึกษาเพื่อทุกคน</h1>
-          <p class="offline-desc">
-            Accessible Educational Game Studio — ระบบสำหรับอาจารย์และผู้สอนเพื่อสร้างและทดลองเล่นเกมการศึกษาสำหรับผู้เรียนที่มีความต้องการจำเป็นพิเศษ
-          </p>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบสร้างเกมการศึกษาเพื่อทุกคน - Accessible Educational Game Builder</title>
+  <meta name="description"
+    content="ระบบสำหรับอาจารย์เพื่อสร้างเกมการศึกษาจากเนื้อหา PDF และวิดีโอ สำหรับผู้เรียนที่มีความต้องการจำเป็นพิเศษและความพิการซ้อน" />
+  <meta property="og:title" content="ระบบสร้างเกมการศึกษาเพื่อทุกคน" />
+  <meta property="og:description"
+    content="สร้างเกมการศึกษาที่ปรับการเข้าถึงอัตโนมัติสำหรับผู้เรียนที่มีความต้องการจำเป็นพิเศษ" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    html,
+    body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-          <div class="quick-start-box">
-            <div class="quick-start-header">
-              <span>🚀 ต้องการใช้งาน Studio ตัวเต็ม (พร้อมระบบสร้างข้อสอบด้วย AI & OCR)?</span>
-            </div>
-            <div style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.6;">
-              ระบบสตูดิโอตัวเต็มต้องรันผ่าน Local Server โดยเปิด Terminal ในโฟลเดอร์นี้ แล้วพิมพ์คำสั่ง:<br>
-              <span class="code-pill">npm run dev</span> แล้วเข้าใช้งานที่ <a href="http://localhost:3000" style="color: #6ee7b7; font-weight: bold; text-decoration: underline;" target="_blank">http://localhost:3000</a>
-            </div>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    /* สไตล์สำหรับโหมดเปิดตรงผ่านไฟล์ (file:///) */
+    #file-protocol-view {
+      display: none;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #090d16 0%, #111827 50%, #1e1b4b 100%);
+      color: #f3f4f6;
+      font-family: 'Noto Sans Thai', 'Sarabun', system-ui, -apple-system, sans-serif;
+      padding: 24px 16px 60px;
+    }
+
+    .offline-container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .offline-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(234, 179, 8, 0.15);
+      color: #fde047;
+      border: 1px solid rgba(234, 179, 8, 0.4);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .offline-hero {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 28px 24px;
+      backdrop-filter: blur(12px);
+      margin-bottom: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .offline-title {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .offline-desc {
+      color: #9ca3af;
+      font-size: 1rem;
+      line-height: 1.6;
+      margin: 0 0 20px;
+    }
+
+    .quick-start-box {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quick-start-header {
+      font-weight: 700;
+      color: #6ee7b7;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    .code-pill {
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: Consolas, monospace;
+      font-size: 0.95rem;
+      color: #a7f3d0;
+      display: inline-block;
+    }
+
+    .section-heading {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 32px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .game-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(99, 102, 241, 0.6);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .game-icon {
+      font-size: 2rem;
+      margin-bottom: 12px;
+    }
+
+    .game-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .game-target {
+      font-size: 0.8rem;
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 10px;
+      width: fit-content;
+    }
+
+    .game-info {
+      font-size: 0.88rem;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      flex-grow: 1;
+    }
+
+    .play-btn {
+      background: #4f46e5;
+      color: #ffffff;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .game-card:hover .play-btn {
+      background: #6366f1;
+    }
+  </style>
+</head>
+
+<body class="bg-zinc-50 text-zinc-900 antialiased font-['Noto_Sans_Thai',sans-serif]">
+  <!-- ส่วนแสดงผลเมื่อเปิดผ่าน file:/// (ดับเบิ้ลคลิกไฟล์ index.html โดยตรง) -->
+  <div id="file-protocol-view">
+    <div class="offline-container">
+      <div class="offline-hero">
+        <div class="offline-badge">โหมดออฟไลน์ (เปิดผ่านไฟล์โดยตรง)</div>
+        <h1 class="offline-title">ระบบสร้างเกมการศึกษาเพื่อทุกคน</h1>
+        <p class="offline-desc">
+          Accessible Educational Game Studio —
+          ระบบสำหรับอาจารย์และผู้สอนเพื่อสร้างและทดลองเล่นเกมการศึกษาสำหรับผู้เรียนที่มีความต้องการจำเป็นพิเศษ
+        </p>
+
+        <div class="quick-start-box">
+          <div class="quick-start-header">
+            <span>🚀 ต้องการใช้งาน Studio ตัวเต็ม (พร้อมระบบสร้างข้อสอบด้วย AI & OCR)?</span>
+          </div>
+          <div style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.6;">
+            ระบบสตูดิโอตัวเต็มต้องรันผ่าน Local Server โดยเปิด Terminal ในโฟลเดอร์นี้ แล้วพิมพ์คำสั่ง:<br>
+            <span class="code-pill">npm run dev</span> แล้วเข้าใช้งานที่ <a href="http://localhost:3000"
+              style="color: #6ee7b7; font-weight: bold; text-decoration: underline;"
+              target="_blank">http://localhost:3000</a>
           </div>
         </div>
+      </div>
 
-        <div class="section-heading">
-          <span>🎮 เลือกเล่น 11 เทมเพลตเกมออฟไลน์ได้ทันที (ไม่ต้องเปิดเซิร์ฟเวอร์)</span>
-        </div>
+      <div class="section-heading">
+        <span>🎮 เลือกเล่น 11 เทมเพลตเกมออฟไลน์ได้ทันที (ไม่ต้องเปิดเซิร์ฟเวอร์)</span>
+      </div>
 
-        <div class="game-grid">
-          <!-- 1. Subway Runner -->
-          <a class="game-card" href="template/subway-correct-lane.html">
-            <div>
-              <div class="game-icon">🏃</div>
-              <div class="game-name">Speedy Lane: Right Way Runner</div>
-              <div class="game-target">เหมาะสำหรับ: สมาธิสั้น (ADHD) / การเคลื่อนไหว</div>
-              <div class="game-info">เกมวิ่งหลบสิ่งกีดขวางแล้วเลือกเลนคำตอบที่ถูกต้อง ควบคุมง่ายด้วยคีย์บอร์ดหรือทัชสกรีน</div>
+      <div class="game-grid">
+        <!-- 1. Subway Runner -->
+        <a class="game-card" href="template/subway-correct-lane.html">
+          <div>
+            <div class="game-icon">🏃</div>
+            <div class="game-name">Speedy Lane: Right Way Runner</div>
+            <div class="game-target">เหมาะสำหรับ: สมาธิสั้น (ADHD) / การเคลื่อนไหว</div>
+            <div class="game-info">เกมวิ่งหลบสิ่งกีดขวางแล้วเลือกเลนคำตอบที่ถูกต้อง ควบคุมง่ายด้วยคีย์บอร์ดหรือทัชสกรีน
             </div>
-            <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-          </a>
+          </div>
+          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
+        </a>
 
-          <!-- 2. Escape The School -->
-          <a class="game-card" href="template/escape-the-school.html">
-            <div>
-              <div class="game-icon">🏫</div>
-              <div class="game-name">Escape The School: ผจญภัยหนีโรงเรียน</div>
-              <div class="game-target">เหมาะสำหรับ: ทั่วไป / สมาธิสั้น</div>
-              <div class="game-info">ตอบคำถามเพื่อไขปริศนาสะสมกุญแจและหาทางออกจากโรงเรียน มีระบบเสียงและภาพชัดเจน</div>
-            </div>
-            <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-          </a>
+        <!-- 2. Escape The School -->
+        <a class="game-card" href="template/escape-the-school.html">
+          <div>
+            <div class="game-icon">🏫</div>
+            <div class="game-name">Escape The School: ผจญภัยหนีโรงเรียน</div>
+            <div class="game-target">เหมาะสำหรับ: ทั่วไป / สมาธิสั้น</div>
+            <div class="game-info">ตอบคำถามเพื่อไขปริศนาสะสมกุญแจและหาทางออกจากโรงเรียน มีระบบเสียงและภาพชัดเจน</div>
+          </div>
+          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
+        </a>
 
-          <!-- 3. Quiz Jenga 3D -->
-          <a class="game-card" href="template/quiz-jenga-3d.html">
-            <div>
-              <div class="game-icon">🧱</div>
-              <div class="game-name">Quiz Jenga 3D: ตึกถล่มตอบคำถาม</div>
-              <div class="game-target">เหมาะสำหรับ: การมองเห็น / สมาธิ</div>
-              <div class="game-info">เกมดึงบล็อกตึกถล่ม 3 มิติ ตอบถูกตึกมั่นคง ตอบผิดตึกสั่นสะเทือน สนุกตื่นเต้น</div>
-            </div>
-            <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-          </a>
+        <!-- 3. Quiz Jenga 3D -->
+        <a class="game-card" href="template/quiz-jenga-3d.html">
+          <div>
+            <div class="game-icon">🧱</div>
+            <div class="game-name">Quiz Jenga 3D: ตึกถล่มตอบคำถาม</div>
+            <div class="game-target">เหมาะสำหรับ: การมองเห็น / สมาธิ</div>
+            <div class="game-info">เกมดึงบล็อกตึกถล่ม 3 มิติ ตอบถูกตึกมั่นคง ตอบผิดตึกสั่นสะเทือน สนุกตื่นเต้น</div>
+          </div>
+          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
+        </a>
 
-          <!-- 4. Wave & Play AR World -->
-          <a class="game-card" href="template/wave_play_ar_world.html">
-            <div>
-              <div class="game-icon">🌊</div>
-              <div class="game-name">Wave & Play: AR World (จับฟอง/ตีตุ่น)</div>
-              <div class="game-target">เหมาะสำหรับ: สายตาเลือนราง / สายตาเลือนราง</div>
-              <div class="game-info">ระบบสี High-Contrast พิเศษ เสียงบรรยาย Audio Cues ชัดเจน สัมผัสเป้าหมายเพื่อตอบ</div>
-            </div>
-            <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-          </a>
+        <!-- 4. Wave & Play AR World -->
+        <a class="game-card" href="template/wave_play_ar_world.html">
+          <div>
+            <div class="game-icon">🌊</div>
+            <div class="game-name">Wave & Play: AR World (จับฟอง/ตีตุ่น)</div>
+            <div class="game-target">เหมาะสำหรับ: สายตาเลือนราง / สายตาเลือนราง</div>
+            <div class="game-info">ระบบสี High-Contrast พิเศษ เสียงบรรยาย Audio Cues ชัดเจน สัมผัสเป้าหมายเพื่อตอบ</div>
+          </div>
+          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
+        </a>
 
-          <!-- 5. Step & Run Finish Line -->
-          <a class="game-card" href="template/finish-line-race.html">
-            <div>
-              <div class="game-icon">🏁</div>
-              <div class="game-name">Step & Run: Finish Line Race</div>
-              <div class="game-target">เหมาะสำหรับ: ร่างกายและการเคลื่อนไหว / สวิตช์เดี่ยว</div>
-              <div class="game-info">ตอบคำถามเพื่อพานักวิ่งก้าวไปข้างหน้าสู่เส้นชัย รองรับ Single-switch และแป้นเว้นวรรค</div>
+        <!-- 5. Step & Run Finish Line -->
+        <a class="game-card" href="template/finish-line-race.html">
+          <div>
+            <div class="game-icon">🏁</div>
+            <div class="game-name">Step & Run: Finish Line Race</div>
+            <div class="game-target">เหมาะสำหรับ: ร่างกายและการเคลื่อนไหว / สวิตช์เดี่ยว</div>
+            <div class="game-info">ตอบคำถามเพื่อพานักวิ่งก้าวไปข้างหน้าสู่เส้นชัย รองรับ Single-switch และแป้นเว้นวรรค
             </div>
-            <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-          </a>
+          </div>
+          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
+        </a>
 
-          <!-- 6. Memory Pair -->
-          <a class="game-card" href="template/memory-card-matching.html">
-            <div>
-              <div class="game-icon">🃏</div>
-              <div class="game-name">Memory Pair: จับคู่การ์ดความจำ</div>
-              <div class="game-target">เหมาะสำหรับ: ออทิสติก / ความจำการทำงาน</div>
-              <div class="game-info">จับคู่การ์ดที่มีความสัมพันธ์กัน ภาพคมชัด ไม่กระพริบตา แอนิเมชันนุ่มนวลช่วยลด sensory overload</div>
-            </div>
-            <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-          </a>
+        <!-- 6. Memory Pair -->
+        <a class="game-card" href="template/memory-card-matching.html">
+          <div>
+            <div class="game-icon">🃏</div>
+            <div class="game-name">Memory Pair: จับคู่การ์ดความจำ</div>
+            <div class="game-target">เหมาะสำหรับ: ออทิสติก / ความจำการทำงาน</div>
+            <div class="game-info">จับคู่การ์ดที่มีความสัมพันธ์กัน ภาพคมชัด ไม่กระพริบตา แอนิเมชันนุ่มนวลช่วยลด sensory
+              overload</div>
+          </div>
+          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
+        </a>
 
-          <!-- 7. Logic Match Categorize -->
-          <a class="game-card" href="template/categorize.html">
-            <div>
-              <div class="game-icon">📦</div>
-              <div class="game-name">Logic Match: Categorize & Win</div>
-              <div class="game-target">เหมาะสำหรับ: สติปัญญา / การคิดเชิงตรรกะ</div>
-              <div class="game-info">ลากวางสิ่งของลงในกล่องหมวดหมู่ที่ถูกต้อง ฝึกการจำแนกประเภทและความคิดรวบยอด</div>
-            </div>
-            <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-          </a>
+        <!-- 7. Logic Match Categorize -->
+        <a class="game-card" href="template/categorize.html">
+          <div>
+            <div class="game-icon">📦</div>
+            <div class="game-name">Logic Match: Categorize & Win</div>
+            <div class="game-target">เหมาะสำหรับ: สติปัญญา / การคิดเชิงตรรกะ</div>
+            <div class="game-info">ลากวางสิ่งของลงในกล่องหมวดหมู่ที่ถูกต้อง ฝึกการจำแนกประเภทและความคิดรวบยอด</div>
+          </div>
+          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
+        </a>
 
-          <!-- 8. Fishing Champion -->
-          <a class="game-card" href="template/fishing-correct-answer.html">
-            <div>
-              <div class="game-icon">🎣</div>
-              <div class="game-name">Fishing Champion: ตกปลาคำตอบ</div>
-              <div class="game-target">เหมาะสำหรับ: ออทิสติก / การได้ยิน</div>
-              <div class="game-info">บรรยากาศริมน้ำผ่อนคลาย เล็งเบ็ดตกปลาตัวที่ถือคำตอบที่ถูก ไม่มีเสียงแหลมรบกวน</div>
-            </div>
-            <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-          </a>
+        <!-- 8. Fishing Champion -->
+        <a class="game-card" href="template/fishing-correct-answer.html">
+          <div>
+            <div class="game-icon">🎣</div>
+            <div class="game-name">Fishing Champion: ตกปลาคำตอบ</div>
+            <div class="game-target">เหมาะสำหรับ: ออทิสติก / การได้ยิน</div>
+            <div class="game-info">บรรยากาศริมน้ำผ่อนคลาย เล็งเบ็ดตกปลาตัวที่ถือคำตอบที่ถูก ไม่มีเสียงแหลมรบกวน</div>
+          </div>
+          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
+        </a>
 
-          <!-- 9. Little Writer Fill Blank -->
-          <a class="game-card" href="template/fill-blank.html">
-            <div>
-              <div class="game-icon">✍️</div>
-              <div class="game-name">Little Writer: Fill the Blanks</div>
-              <div class="game-target">เหมาะสำหรับ: การอ่านการเขียน (LD)</div>
-              <div class="game-info">เลือกคำศัพท์ที่ถูกต้องมาเติมลงในประโยค ฟอนต์ตัวหนังสืออ่านง่ายและขนาดใหญ่พิเศษ</div>
-            </div>
-            <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-          </a>
+        <!-- 9. Little Writer Fill Blank -->
+        <a class="game-card" href="template/fill-blank.html">
+          <div>
+            <div class="game-icon">✍️</div>
+            <div class="game-name">Little Writer: Fill the Blanks</div>
+            <div class="game-target">เหมาะสำหรับ: การอ่านการเขียน (LD)</div>
+            <div class="game-info">เลือกคำศัพท์ที่ถูกต้องมาเติมลงในประโยค ฟอนต์ตัวหนังสืออ่านง่ายและขนาดใหญ่พิเศษ</div>
+          </div>
+          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
+        </a>
 
-          <!-- 10. Answer Meteor -->
-          <a class="game-card" href="template/answer-meteor.html">
-            <div>
-              <div class="game-icon">☄️</div>
-              <div class="game-name">Answer Meteor: อุกกาบาตคำตอบ</div>
-              <div class="game-target">เหมาะสำหรับ: ทั่วไป / สมาธิและการตัดสินใจ</div>
-              <div class="game-info">เล็งเป้าหมายแล้วเลือกคำตอบที่ถูกต้องก่อนอุกกาบาตตกลงมาถึงพื้นโลก</div>
-            </div>
-            <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-          </a>
-        </div>
+        <!-- 10. Answer Meteor -->
+        <a class="game-card" href="template/answer-meteor.html">
+          <div>
+            <div class="game-icon">☄️</div>
+            <div class="game-name">Answer Meteor: อุกกาบาตคำตอบ</div>
+            <div class="game-target">เหมาะสำหรับ: ทั่วไป / สมาธิและการตัดสินใจ</div>
+            <div class="game-info">เล็งเป้าหมายแล้วเลือกคำตอบที่ถูกต้องก่อนอุกกาบาตตกลงมาถึงพื้นโลก</div>
+          </div>
+          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
+        </a>
       </div>
     </div>
+  </div>
 
-    <!-- ส่วนแสดงผลของ React App เมื่อรันผ่าน Web Server (Vite / Local Server) -->
-    <div id="root"></div>
+  <!-- ส่วนแสดงผลของ React App เมื่อรันผ่าน Web Server (Vite / Local Server) -->
+  <div id="root"></div>
 
-    <script>
-      // ตรวจสอบ protocol: หากเปิดผ่าน file:/// ให้แสดงหน้า Offline Hub ทันที
-      if (window.location.protocol === 'file:') {
-        document.getElementById('file-protocol-view').style.display = 'block';
-        var rootEl = document.getElementById('root');
-        if (rootEl) rootEl.style.display = 'none';
-      }
-    </script>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <script>
+    // ตรวจสอบ protocol: หากเปิดผ่าน file:/// ให้แสดงหน้า Offline Hub ทันที
+    if (window.location.protocol === 'file:') {
+      document.getElementById('file-protocol-view').style.display = 'block';
+      var rootEl = document.getElementById('root');
+      if (rootEl) rootEl.style.display = 'none';
+    }
+  </script>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>

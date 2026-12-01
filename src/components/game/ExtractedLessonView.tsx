@@ -1,9 +1,13 @@
 import React from 'react';
-import { BookOpen, Sparkles, FileText, Tag, GraduationCap, ArrowRight } from 'lucide-react';
+import { BookOpen, Sparkles, FileText, Tag, GraduationCap, ArrowRight, Wand2 } from 'lucide-react';
 import { ExtractedLesson } from '../../types';
 
 interface ExtractedLessonViewProps {
   lesson: ExtractedLesson;
+  onNavigateToQuestions?: () => void;
+  questionsCount?: number;
+  onGenerateQuestions?: () => void;
+  isGeneratingQuestions?: boolean;
 }
 
 function formatCleanLessonText(text: string): string {
@@ -39,47 +43,57 @@ function formatCleanLessonText(text: string): string {
     .trim();
 }
 
-export const ExtractedLessonView: React.FC<ExtractedLessonViewProps> = ({ lesson }) => {
+export const ExtractedLessonView: React.FC<ExtractedLessonViewProps> = ({
+  lesson,
+  onNavigateToQuestions,
+  questionsCount = 0,
+  onGenerateQuestions,
+  isGeneratingQuestions = false,
+}) => {
   const cleanedContent = formatCleanLessonText(lesson.rawContent || '');
+
   return (
-    <div className="flex flex-col h-full bg-white rounded-xl border border-zinc-200 overflow-hidden shadow-xs">
+    <div className="flex flex-col h-full bg-[#FFFDF7]/95 rounded-xl border border-[#7A2E1D]/35 overflow-hidden shadow-xs">
       {/* Header */}
-      <div className="p-4 sm:p-5 bg-zinc-50 border-b border-zinc-200">
-        <div className="flex items-start gap-3">
-          <span className="p-2 rounded-lg bg-zinc-900 text-white shadow-2xs shrink-0 mt-0.5">
-            <BookOpen className="w-5 h-5" />
+      <div className="p-3 sm:p-4 bg-[#F8F0DC]/90 border-b border-[#7A2E1D]/25">
+        <div className="flex items-start gap-2.5 sm:gap-3">
+          <span className="p-2 rounded-lg bg-[#8C2418] text-[#FFF7E8] shadow-xs shrink-0 mt-0.5">
+            <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" />
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-[11px] font-bold tracking-wider text-zinc-700 uppercase bg-zinc-200/80 px-2 py-0.5 rounded-full">
-                บทเรียน
+              <span className="text-[10px] font-extrabold tracking-wider text-[#7A4E15] uppercase bg-[#EBD9B2] px-2 py-0.5 rounded-md border border-[#D3BC8D]">
+                เนื้อหาบทเรียนที่สกัดแล้ว
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-zinc-900">
-                {lesson.title}
-              </h2>
+            <h2 className="text-sm sm:text-base font-extrabold text-[#38250C] leading-snug mb-1.5">
+              {lesson.title}
+            </h2>
 
-              {/* Metadata badges: ระดับชั้น, วิชา, #Keywords ย้ายมาไว้หลังชื่อ Topic */}
+            {/* Metadata badges: ระดับชั้น, หมวดหมู่, คำสำคัญ */}
+            <div className="flex flex-wrap items-center gap-1.5">
               {lesson.target_levels && lesson.target_levels.length > 0 && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-zinc-100 text-zinc-800 border border-zinc-300 text-xs font-semibold">
-                  <GraduationCap className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FFFDF7] text-[#523A1E] border border-[#D3BC8D] text-[11px] font-bold">
+                  <GraduationCap className="w-3 h-3 text-[#7A4E15]" />
                   <span>{lesson.target_levels.join(', ')}</span>
                 </span>
               )}
 
               {lesson.categories && lesson.categories.length > 0 && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-zinc-100 text-zinc-800 border border-zinc-300 text-xs font-semibold">
-                  <Tag className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FFFDF7] text-[#523A1E] border border-[#D3BC8D] text-[11px] font-bold">
+                  <Tag className="w-3 h-3 text-[#7A4E15]" />
                   <span>{lesson.categories.join(', ')}</span>
                 </span>
               )}
 
               {lesson.keywords && lesson.keywords.length > 0 && (
                 <div className="inline-flex items-center gap-1 flex-wrap">
-                  {lesson.keywords.map(kw => (
-                    <span key={kw} className="text-[11px] font-medium bg-zinc-50 text-zinc-600 px-2 py-0.5 rounded border border-zinc-200">
+                  {lesson.keywords.map((kw) => (
+                    <span
+                      key={kw}
+                      className="text-[10px] font-semibold bg-[#F4E9D5] text-[#7A4E15] px-1.5 py-0.5 rounded border border-[#DFCA9E]"
+                    >
                       #{kw}
                     </span>
                   ))}
@@ -91,13 +105,13 @@ export const ExtractedLessonView: React.FC<ExtractedLessonViewProps> = ({ lesson
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4 max-h-[calc(100vh-14rem)] scrollbar-thin">
+      <div className="flex-1 p-3 sm:p-4 overflow-y-auto space-y-3 scrollbar-thin">
         {/* Objective / Summary */}
         {lesson.objective && (
-          <div className="p-3 bg-zinc-50 rounded-xl border border-zinc-200 text-xs text-zinc-800 flex items-start gap-2">
-            <Sparkles className="w-4 h-4 text-zinc-900 shrink-0 mt-0.5" />
+          <div className="p-3 bg-[#FBF6EC] rounded-xl border border-[#E2CEAC] text-xs text-[#38250C] flex items-start gap-2 shadow-2xs">
+            <Sparkles className="w-4 h-4 text-[#8C2418] shrink-0 mt-0.5" />
             <div className="leading-relaxed">
-              <span className="font-bold text-zinc-900">สรุป: </span>
+              <span className="font-extrabold text-[#8C2418]">สรุปวัตถุประสงค์: </span>
               {lesson.objective}
             </div>
           </div>
@@ -105,14 +119,15 @@ export const ExtractedLessonView: React.FC<ExtractedLessonViewProps> = ({ lesson
 
         {/* Key Points */}
         {lesson.key_points && lesson.key_points.length > 0 && (
-          <div className="p-3.5 rounded-xl border border-zinc-200 bg-white space-y-2">
-            <h4 className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
+          <div className="p-3.5 rounded-xl border border-[#E2CEAC] bg-[#FFFDF7] space-y-2 shadow-2xs">
+            <h4 className="text-xs font-extrabold text-[#38250C] flex items-center gap-1.5">
               <span>สาระสำคัญ</span>
+              <span className="text-[10px] text-[#7A4E15] font-semibold">({lesson.key_points.length} ข้อ)</span>
             </h4>
-            <ul className="space-y-1.5 pl-1">
+            <ul className="space-y-1.5 pl-0.5">
               {lesson.key_points.map((pt, idx) => (
-                <li key={idx} className="text-xs text-zinc-700 flex items-start gap-2 leading-relaxed">
-                  <span className="w-4 h-4 rounded-full bg-zinc-100 text-zinc-800 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5 border border-zinc-300">
+                <li key={idx} className="text-xs text-[#38250C] flex items-start gap-2 leading-relaxed">
+                  <span className="w-4 h-4 rounded-full bg-[#F0E2C6] text-[#7A4E15] font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5 border border-[#D3BC8D]">
                     {idx + 1}
                   </span>
                   <span>{pt}</span>
@@ -124,28 +139,57 @@ export const ExtractedLessonView: React.FC<ExtractedLessonViewProps> = ({ lesson
 
         {/* Cleaned Extracted Lesson Content */}
         {cleanedContent && (
-          <div className="p-3.5 rounded-xl border border-zinc-200 bg-zinc-50/50 space-y-2">
-            <div className="flex items-center justify-between pb-1.5 border-b border-zinc-200">
-              <h4 className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
-                <FileText className="w-4 h-4 text-zinc-700" />
+          <div className="p-3.5 rounded-xl border border-[#E2CEAC] bg-[#FBF8F1] space-y-2 shadow-2xs">
+            <div className="flex items-center justify-between pb-1.5 border-b border-[#E2CEAC]/80">
+              <h4 className="text-xs font-extrabold text-[#38250C] flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 text-[#7A4E15]" />
                 <span>เนื้อหาบทเรียนที่สกัดได้</span>
               </h4>
-              <span className="text-[11px] font-semibold text-zinc-500">
+              <span className="text-[10px] font-bold text-[#7A4E15] bg-[#F0E2C6]/60 px-2 py-0.5 rounded-md border border-[#D3BC8D]/60">
                 {cleanedContent.length.toLocaleString()} ตัวอักษร
               </span>
             </div>
-            <div className="text-xs text-zinc-700 leading-relaxed whitespace-pre-line max-h-96 overflow-y-auto pr-2 scrollbar-thin">
+            <div className="text-xs text-[#38250C] leading-relaxed whitespace-pre-line max-h-56 overflow-y-auto pr-2 scrollbar-thin bg-[#FFFDF7] p-2.5 rounded-lg border border-[#E2CEAC]/60">
               {cleanedContent}
             </div>
           </div>
         )}
       </div>
 
-      {/* Bottom Guidance Banner */}
-      <div className="p-3 sm:p-4 bg-zinc-100 border-t border-zinc-200 flex items-center justify-between text-xs text-zinc-700">
-        <div className="flex items-center gap-2">
-          <span className="font-bold text-zinc-900">👈 ขั้นตอนถัดไป:</span>
-          <span>เลือกประเภทผู้เรียนในส่วนที่ 2 และเทมเพลตเกมในส่วนที่ 3 แล้วกด <b>"สร้างคำถาม"</b></span>
+      {/* Bottom Guidance Banner / Actions */}
+      <div className="p-2.5 sm:p-3 bg-[#F8F0DC] border-t border-[#7A2E1D]/25 flex flex-wrap items-center justify-between gap-2 text-xs text-[#38250C]">
+        <div className="flex items-center gap-1.5">
+          <span className="font-extrabold text-[#8C2418]">ขั้นตอนถัดไป:</span>
+          <span className="text-[11px] text-[#523A1E]">
+            {questionsCount > 0
+              ? 'ชุดคำถามพร้อมแล้ว กดดูรายการคำถามหรือเริ่มทดลองเล่นเกม'
+              : 'เลือกกลุ่มผู้เรียนและเทมเพลตในหน้า 7 (ซ้าย) แล้วกด "สร้างคำถามด้วย AI"'}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 ml-auto">
+          {questionsCount > 0 && onNavigateToQuestions && (
+            <button
+              type="button"
+              onClick={onNavigateToQuestions}
+              className="px-2.5 py-1 bg-[#8C2418] hover:bg-[#A32A1C] text-[#FFF7E8] border border-[#5E4225] rounded-lg text-[11px] font-extrabold shadow-xs transition-all flex items-center gap-1 cursor-pointer"
+            >
+              <span>ดูรายการคำถาม ({questionsCount} ข้อ)</span>
+              <ArrowRight className="w-3 h-3" />
+            </button>
+          )}
+
+          {questionsCount === 0 && onGenerateQuestions && (
+            <button
+              type="button"
+              onClick={onGenerateQuestions}
+              disabled={isGeneratingQuestions}
+              className="px-3 py-1 bg-gradient-to-r from-[#8C2418] to-[#A32A1C] hover:from-[#A32A1C] hover:to-[#B83222] text-[#FFF7E8] border border-[#5E4225] rounded-lg text-[11px] font-extrabold shadow-xs transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
+            >
+              <Wand2 className="w-3 h-3" />
+              <span>{isGeneratingQuestions ? 'กำลังสร้างคำถาม...' : 'สร้างคำถามด้วย AI'}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

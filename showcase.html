@@ -1,302 +1,1048 @@
 <!doctype html>
 <html lang="th">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>คลังเทมเพลตเกมการศึกษาเพื่อทุกคน - Accessible Educational Game Showcase</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-      html, body {
-        width: 100%;
-        max-width: 100vw;
-        overflow-x: hidden;
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-      *, *::before, *::after {
-        box-sizing: border-box;
-      }
-      body {
-        min-height: 100vh;
-        background: linear-gradient(135deg, #090d16 0%, #111827 50%, #1e1b4b 100%);
-        color: #f3f4f6;
-        font-family: 'Noto Sans Thai', 'Sarabun', system-ui, -apple-system, sans-serif;
-        padding: 24px 16px 60px;
-      }
-      .offline-container {
-        max-width: 1100px;
-        margin: 0 auto;
-      }
-      .offline-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: rgba(234, 179, 8, 0.15);
-        color: #fde047;
-        border: 1px solid rgba(234, 179, 8, 0.4);
-        padding: 6px 14px;
-        border-radius: 9999px;
-        font-size: 0.85rem;
-        font-weight: 600;
-        margin-bottom: 12px;
-      }
-      .offline-hero {
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 20px;
-        padding: 28px 24px;
-        backdrop-filter: blur(12px);
-        margin-bottom: 28px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-      }
-      .offline-title {
-        font-size: 1.85rem;
-        font-weight: 700;
-        color: #ffffff;
-        margin: 0 0 8px;
-        letter-spacing: -0.02em;
-      }
-      .offline-desc {
-        color: #9ca3af;
-        font-size: 1rem;
-        line-height: 1.6;
-        margin: 0 0 20px;
-      }
-      .quick-start-box {
-        background: rgba(16, 185, 129, 0.1);
-        border: 1px solid rgba(16, 185, 129, 0.3);
-        border-radius: 14px;
-        padding: 16px 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .quick-start-header {
-        font-weight: 700;
-        color: #6ee7b7;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 1rem;
-      }
-      .code-pill {
-        background: #000000;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 8px;
-        padding: 8px 14px;
-        font-family: Consolas, monospace;
-        font-size: 0.95rem;
-        color: #a7f3d0;
-        display: inline-block;
-      }
-      .section-heading {
-        font-size: 1.35rem;
-        font-weight: 700;
-        color: #ffffff;
-        margin: 32px 0 16px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .game-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-        gap: 18px;
-      }
-      .game-card {
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 16px;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-        text-decoration: none;
-        color: inherit;
-      }
-      .game-card:hover {
-        transform: translateY(-3px);
-        border-color: rgba(99, 102, 241, 0.6);
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
-        background: rgba(255, 255, 255, 0.08);
-      }
-      .game-icon {
-        font-size: 2rem;
-        margin-bottom: 12px;
-      }
-      .game-name {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: #ffffff;
-        margin-bottom: 6px;
-      }
-      .game-target {
-        font-size: 0.8rem;
-        background: rgba(99, 102, 241, 0.2);
-        color: #a5b4fc;
-        padding: 3px 8px;
-        border-radius: 6px;
-        display: inline-block;
-        margin-bottom: 10px;
-        width: fit-content;
-      }
-      .game-info {
-        font-size: 0.88rem;
-        color: #94a3b8;
-        line-height: 1.5;
-        margin-bottom: 16px;
-        flex-grow: 1;
-      }
-      .play-btn {
-        background: #4f46e5;
-        color: #ffffff;
-        text-align: center;
-        padding: 10px 16px;
-        border-radius: 10px;
-        font-weight: 600;
-        font-size: 0.9rem;
-        border: none;
-        cursor: pointer;
-        transition: background 0.15s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-      }
-      .game-card:hover .play-btn {
-        background: #6366f1;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="offline-container">
-      <div class="offline-hero">
-        <div class="offline-badge">🎮 คลังเทมเพลตเกมออฟไลน์ (Showcase)</div>
-        <h1 class="offline-title">ระบบสร้างเกมการศึกษาเพื่อทุกคน</h1>
-        <p class="offline-desc">
-          Accessible Educational Game Studio — รวมเทมเพลตเกม HTML เดี่ยวที่ทำงานได้ 100% ทั้งแบบออนไลน์และออฟไลน์ ปรับแต่งเพื่อผู้เรียนที่มีความต้องการจำเป็นพิเศษ
-        </p>
 
-        <div class="quick-start-box">
-          <div class="quick-start-header">
-            <span>🚀 ต้องการเปิดระบบสตูดิโอสร้างเกมตัวเต็ม (Web Studio)?</span>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>คลังเกมการเรียนรู้สำหรับเด็กพิเศษ - Special Ed Accessible Game Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --cream-bg: #FBF4E8;
+      --parchment: #FDF8ED;
+      --parchment-border: #D8BD8E;
+      --ink: #3D2614;
+      --ink-soft: #6E4927;
+      --crimson: #8C2418;
+      --crimson-hover: #701B11;
+      --gold: #DCA446;
+      --wood: #5E3E1C;
+      --wood-dark: #382410;
+      --shadow-card: 0 4px 14px rgba(61, 38, 20, 0.12);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--cream-bg);
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(247, 233, 205, 0.75) 0%, rgba(235, 214, 175, 0.45) 70%, rgba(220, 195, 150, 0.35) 100%),
+        repeating-linear-gradient(90deg, rgba(220, 195, 150, 0.15) 0 40px, rgba(240, 222, 190, 0.15) 40px 80px);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans Thai', 'Sarabun', system-ui, sans-serif;
+      line-height: 1.5;
+      padding: 24px 20px 80px;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    /* Top Header */
+    .header-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+    }
+
+    .header-title {
+      font-family: 'Sarabun', system-ui, sans-serif;
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--crimson);
+      letter-spacing: -0.01em;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+    }
+
+    /* Mode Switch Pills */
+    .view-switcher {
+      display: inline-flex;
+      background: #EEDCBA;
+      border: 2px solid var(--parchment-border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 4px;
+      box-shadow: 0 2px 4px rgba(61, 38, 20, 0.08);
+    }
+
+    .view-btn {
+      background: transparent;
+      border: none;
+      color: var(--wood-dark);
+      font-family: 'Sarabun', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .view-btn.active {
+      background: var(--crimson);
+      color: #FFF7EB;
+      box-shadow: 0 2px 0 #5C1A11;
+    }
+
+    /* Section Header / Navigation Hints */
+    .section-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-label {
+      font-family: 'Sarabun', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--wood-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-arrows {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .arrow-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #EEDCBA;
+      border: 2px solid var(--parchment-border);
+      color: var(--wood-dark);
+      font-size: 1.05rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--parchment-border);
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+
+    .arrow-btn:hover {
+      background: #E5D0A7;
+      color: var(--crimson);
+      transform: scale(1.08);
+    }
+
+    .arrow-btn:active {
+      transform: scale(0.95);
+      box-shadow: none;
+    }
+
+    /* Slider Carousel Track (Default Mode: อยากให้เคลื่อนได้) */
+    .slider-container {
+      position: relative;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .cards-track {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 8px 4px 22px;
+      -webkit-overflow-scrolling: touch;
+      cursor: grab;
+    }
+
+    .cards-track.active {
+      cursor: grabbing;
+      user-select: none;
+      scroll-behavior: auto;
+    }
+
+    /* Custom scrollbar for track */
+    .cards-track::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    .cards-track::-webkit-scrollbar-track {
+      background: rgba(216, 189, 142, 0.25);
+      border-radius: 4px;
+    }
+
+    .cards-track::-webkit-scrollbar-thumb {
+      background: #C9A26A;
+      border-radius: 4px;
+    }
+
+    .cards-track::-webkit-scrollbar-thumb:hover {
+      background: #A87D44;
+    }
+
+    /* Grid Mode (When user switches) */
+    .cards-track.grid-mode {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 22px;
+      overflow-x: visible;
+      scroll-snap-type: none;
+      cursor: default;
+    }
+
+    /* Storybook Game Card */
+    .game-card {
+      flex: 0 0 340px;
+      width: 340px;
+      scroll-snap-align: start;
+      background: var(--parchment);
+      border: 2px solid var(--parchment-border);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    .cards-track.grid-mode .game-card {
+      flex: initial;
+      width: 100%;
+    }
+
+    .game-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 14px 28px rgba(61, 38, 20, 0.18);
+      border-color: #B58F55;
+    }
+
+    /* Card Image Wrapper */
+    .card-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #2D1D13;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 2px solid var(--parchment-border);
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+      pointer-events: none;
+    }
+
+    .game-card:hover .card-media img {
+      transform: scale(1.05);
+    }
+
+    .order-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(46, 28, 12, 0.88);
+      color: #FEE7B6;
+      border: 1.5px solid var(--gold);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      z-index: 2;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .disability-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(140, 36, 24, 0.92);
+      color: #FFF6E7;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 230, 185, 0.4);
+      z-index: 2;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Card Content Body */
+    .card-body {
+      padding: 16px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .title-row {
+      margin-bottom: 6px;
+    }
+
+    .game-title-en {
+      font-family: 'Fredoka', 'Sarabun', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--wood-dark);
+      line-height: 1.25;
+    }
+
+    .game-title-th {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--crimson);
+      margin-top: 2px;
+    }
+
+    .game-desc {
+      color: var(--ink-soft);
+      font-size: 0.85rem;
+      line-height: 1.52;
+      margin-bottom: 12px;
+      flex: 1;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+
+    .feature-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #5A3A17;
+      background: #F3E6CB;
+      border: 1px solid #D8BD8E;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    /* Action Buttons */
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .btn-play {
+      flex: 1;
+      background: var(--crimson);
+      color: #FFF7EB;
+      border: 2px solid #5C1A11;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 0 #5C1A11;
+      transition: all 0.15s ease;
+    }
+
+    .btn-play:hover {
+      background: var(--crimson-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 0 #5C1A11;
+    }
+
+    .btn-play:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .btn-link {
+      background: #EEDCBA;
+      color: var(--wood-dark);
+      border: 2px solid var(--parchment-border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      box-shadow: 0 2px 0 var(--parchment-border);
+    }
+
+    .btn-link:hover {
+      background: #E5D0A7;
+      color: var(--crimson);
+    }
+
+    /* Clean Elegant Divider Between Top 7 and Remaining */
+    .simple-divider {
+      margin: 36px 0 28px;
+      height: 2px;
+      background: repeating-linear-gradient(90deg, #C29B63 0 12px, transparent 12px 20px);
+      border-radius: 2px;
+    }
+
+    /* Interactive Modal for In-Page Play */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 18, 9, 0.82);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-window {
+      width: 100%;
+      max-width: 1100px;
+      height: 90vh;
+      max-height: 800px;
+      background: #241508;
+      border: 3px solid var(--parchment-border);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-header {
+      background: #3B2412;
+      border-bottom: 2px solid var(--parchment-border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #FEE7B6;
+    }
+
+    .modal-title {
+      font-family: 'Sarabun', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-btn {
+      background: #5A381B;
+      border: 1.5px solid var(--parchment-border);
+      color: #FFF7EB;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s;
+      text-decoration: none;
+    }
+
+    .modal-btn:hover {
+      background: #734723;
+    }
+
+    .modal-close {
+      background: var(--crimson);
+      border-color: #5C1A11;
+    }
+
+    .modal-close:hover {
+      background: var(--crimson-hover);
+    }
+
+    .modal-iframe {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Top Title Area with View Mode Toggle -->
+    <div class="header-wrap">
+      <h1 class="header-title">Accessible Educational Game Showcase</h1>
+      <div class="view-switcher">
+        <button id="btn-carousel" class="view-btn active" onclick="setViewMode('carousel')">
+          <span>↔ สไลด์เลื่อน (Slider)</span>
+        </button>
+        <button id="btn-grid" class="view-btn" onclick="setViewMode('grid')">
+          <span>⊞ ตาราง (Grid)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 1 Navigation & Slider (7 Special Ed Games) -->
+    <div class="section-nav-bar">
+      <div class="section-label">
+        <span>7 เกมการศึกษาพิเศษ</span>
+      </div>
+      <div class="nav-arrows" id="arrows-1">
+        <button class="arrow-btn" onclick="slideTrack('track-1', -1)" title="เลื่อนซ้าย">◀</button>
+        <button class="arrow-btn" onclick="slideTrack('track-1', 1)" title="เลื่อนขวา">▶</button>
+      </div>
+    </div>
+
+    <div class="slider-container">
+      <div class="cards-track" id="track-1">
+        <!-- 1. Speedy Lane: Right Way Runner -->
+        <div class="game-card">
+          <div class="card-media">
+            <span class="order-pill">#1</span>
+            <span class="disability-badge">สมาธิสั้น (ADHD)</span>
+            <img src="images/templates/subway_runner.png" onerror="this.src='public/images/templates/subway_runner.png'"
+              alt="Speedy Lane">
           </div>
-          <div style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.6;">
-            เปิด Terminal ในโฟลเดอร์โครงการ แล้วพิมพ์คำสั่ง:<br>
-            <span class="code-pill">npm run dev</span> แล้วเข้าใช้งานที่ <a href="http://localhost:3000" style="color: #6ee7b7; font-weight: bold; text-decoration: underline;" target="_blank">http://localhost:3000</a>
+          <div class="card-body">
+            <div class="title-row">
+              <div class="game-title-en">Speedy Lane: Right Way Runner</div>
+              <div class="game-title-th">เกมวิ่ง 3 ลู่เลือกคำตอบ</div>
+            </div>
+            <p class="game-desc">
+              วิ่ง 3 ลู่สไตล์ Runner สลับเลนเข้าประตูคำตอบที่ถูกต้องเพื่อวิ่งต่อไป ฝึกสมาธิ ความตั้งใจจดจ่อ
+              ควบคุมง่ายด้วยคีย์บอร์ดหรือทัชสกรีน
+            </p>
+            <div class="tag-row">
+              <span class="feature-tag">Visual Focus</span>
+              <span class="feature-tag">ลูกศร / สัมผัส</span>
+              <span class="feature-tag">รอบเล่นสั้น</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn-play"
+                onclick="openGameModal('template/subway-correct-lane.html', 'Speedy Lane: Right Way Runner')">▶
+                เล่นตัวอย่าง</button>
+              <a class="btn-link" href="template/subway-correct-lane.html" target="_blank"
+                title="เปิดเต็มหน้าต่างใหม่">↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Hook & Catch: Matching Fish -->
+        <div class="game-card">
+          <div class="card-media">
+            <span class="order-pill">#2</span>
+            <span class="disability-badge">ออทิสติก (Autism)</span>
+            <img src="images/templates/fishing.png" onerror="this.src='public/images/templates/fishing.png'"
+              alt="Hook & Catch">
+          </div>
+          <div class="card-body">
+            <div class="title-row">
+              <div class="game-title-en">Hook & Catch: Matching Fish</div>
+              <div class="game-title-th">เกมตกปลาเลือกคำตอบ</div>
+            </div>
+            <p class="game-desc">
+              หย่อนเบ็ดตกปลาตัวที่มีคำตอบถูกต้อง บรรยากาศริมน้ำสงบผ่อนคลาย ไร้เสียงรบกวน
+              ลดสิ่งเร้าเพื่อการเรียนรู้อย่างมีความสุข
+            </p>
+            <div class="tag-row">
+              <span class="feature-tag">โทนสีสงบสบายตา</span>
+              <span class="feature-tag">ขั้นตอนชัดเจน</span>
+              <span class="feature-tag">ลดสิ่งเร้า</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn-play"
+                onclick="openGameModal('template/fishing-correct-answer.html', 'Hook & Catch: Matching Fish')">▶
+                เล่นตัวอย่าง</button>
+              <a class="btn-link" href="template/fishing-correct-answer.html" target="_blank"
+                title="เปิดเต็มหน้าต่างใหม่">↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Memory Pair -->
+        <div class="game-card">
+          <div class="card-media">
+            <span class="order-pill">#3</span>
+            <span class="disability-badge">การได้ยิน (Visual 100%)</span>
+            <img src="images/templates/card_matching.png" onerror="this.src='public/images/templates/card_matching.png'"
+              alt="Memory Pair">
+          </div>
+          <div class="card-body">
+            <div class="title-row">
+              <div class="game-title-en">Memory Pair</div>
+              <div class="game-title-th">เกมจับคู่แผ่นป้ายความจำ</div>
+            </div>
+            <p class="game-desc">
+              พลิกแผ่นป้ายจับคู่ภาพกับคำศัพท์ที่สัมพันธ์กัน สื่อสารด้วยภาพ 100% (Visual-First)
+              มีคำบรรยายและแอนิเมชันนำสายตาชัดเจน
+            </p>
+            <div class="tag-row">
+              <span class="feature-tag">สื่อสารด้วยภาพ</span>
+              <span class="feature-tag">คำบรรยาย Captions</span>
+              <span class="feature-tag">ฝึกความจำ</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn-play" onclick="openGameModal('template/memory-card-matching.html', 'Memory Pair')">▶
+                เล่นตัวอย่าง</button>
+              <a class="btn-link" href="template/memory-card-matching.html" target="_blank"
+                title="เปิดเต็มหน้าต่างใหม่">↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Little Writer: Fill the Blanks -->
+        <div class="game-card">
+          <div class="card-media">
+            <span class="order-pill">#4</span>
+            <span class="disability-badge">การอ่านเขียน (LD)</span>
+            <img src="images/templates/fill_in_blank.png" onerror="this.src='public/images/templates/fill_in_blank.png'"
+              alt="Little Writer">
+          </div>
+          <div class="card-body">
+            <div class="title-row">
+              <div class="game-title-en">Little Writer: Fill the Blanks</div>
+              <div class="game-title-th">เกมเติมคำในช่องว่าง</div>
+            </div>
+            <p class="game-desc">
+              เลือกคำศัพท์หรือตัวอักษรมาเติมลงในประโยคให้สมบูรณ์ ตัวหนังสือขนาดใหญ่ ฟอนต์อ่านง่าย ระยะบรรทัดกว้าง
+              พร้อมภาพคำใบ้
+            </p>
+            <div class="tag-row">
+              <span class="feature-tag">ฟอนต์อ่านง่าย</span>
+              <span class="feature-tag">กรอบช่วยเล็ง</span>
+              <span class="feature-tag">เสียงคู่ข้อความ</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn-play"
+                onclick="openGameModal('template/fill-blank.html', 'Little Writer: Fill the Blanks')">▶
+                เล่นตัวอย่าง</button>
+              <a class="btn-link" href="template/fill-blank.html" target="_blank" title="เปิดเต็มหน้าต่างใหม่">↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Wave & Play: AR World -->
+        <div class="game-card">
+          <div class="card-media">
+            <span class="order-pill">#5</span>
+            <span class="disability-badge">การมองเห็น (High Contrast)</span>
+            <img src="images/templates/wave_play_ar_world.png"
+              onerror="this.src='public/images/templates/wave_play_ar_world.png'" alt="Wave & Play">
+          </div>
+          <div class="card-body">
+            <div class="title-row">
+              <div class="game-title-en">Wave & Play: AR World</div>
+              <div class="game-title-th">เกมตอบคำถามโบกมือและจับฟอง</div>
+            </div>
+            <p class="game-desc">
+              ตอบคำถาม 2 ตัวเลือก ซ้าย/ขวา ด้วยการแตะปุ่มใหญ่หรือโบกมือผ่านกล้อง โทนสีคอนทราสต์สูงพิเศษ พร้อมเสียงบรรยาย
+              Audio Cues ชัดเจน
+            </p>
+            <div class="tag-row">
+              <span class="feature-tag">เสียงนำทาง TTS</span>
+              <span class="feature-tag">2 ตัวเลือก ซ้าย/ขวา</span>
+              <span class="feature-tag">คอนทราสต์สูง</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn-play"
+                onclick="openGameModal('template/wave_play_ar_world.html', 'Wave & Play: AR World')">▶
+                เล่นตัวอย่าง</button>
+              <a class="btn-link" href="template/wave_play_ar_world.html" target="_blank"
+                title="เปิดเต็มหน้าต่างใหม่">↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Logic Match: Categorize & Win -->
+        <div class="game-card">
+          <div class="card-media">
+            <span class="order-pill">#6</span>
+            <span class="disability-badge">สติปัญญา (จัดหมวดหมู่)</span>
+            <img src="images/templates/categorize.png" onerror="this.src='public/images/templates/categorize.png'"
+              alt="Logic Match">
+          </div>
+          <div class="card-body">
+            <div class="title-row">
+              <div class="game-title-en">Logic Match: Categorize & Win</div>
+              <div class="game-title-th">เกมจัดหมวดหมู่สิ่งของในร้านค้า</div>
+            </div>
+            <p class="game-desc">
+              ลากวางสินค้าและสิ่งของลงในตู้แช่และชั้นวางให้ถูกต้อง ฝึกการคิดรวบยอดและจำแนกประเภทสิ่งของในชีวิตประจำวัน
+            </p>
+            <div class="tag-row">
+              <span class="feature-tag">กติกาเรียบง่าย</span>
+              <span class="feature-tag">ไอคอนภาพใหญ่</span>
+              <span class="feature-tag">แตะหรือลากวาง</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn-play"
+                onclick="openGameModal('template/categorize.html', 'Logic Match: Categorize & Win')">▶
+                เล่นตัวอย่าง</button>
+              <a class="btn-link" href="template/categorize.html" target="_blank" title="เปิดเต็มหน้าต่างใหม่">↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. Step & Run: Finish Line Trivia -->
+        <div class="game-card">
+          <div class="card-media">
+            <span class="order-pill">#7</span>
+            <span class="disability-badge">ร่างกาย/เคลื่อนไหว (สวิตช์เดี่ยว)</span>
+            <img src="images/templates/race_finish.png" onerror="this.src='public/images/templates/race_finish.png'"
+              alt="Step & Run">
+          </div>
+          <div class="card-body">
+            <div class="title-row">
+              <div class="game-title-en">Step & Run: Finish Line Trivia</div>
+              <div class="game-title-th">เกมตอบคำถามเข้าเส้นชัย</div>
+            </div>
+            <p class="game-desc">
+              ตอบคำถามเพื่อขับเคลื่อนตัวละครก้าวไปข้างหน้าสู่เส้นชัย ปุ่มใหญ่พิเศษ รองรับการควบคุมด้วยสวิตช์เดี่ยว
+              (Single Switch) หรือแป้น Spacebar
+            </p>
+            <div class="tag-row">
+              <span class="feature-tag">ปุ่มกดใหญ่พิเศษ</span>
+              <span class="feature-tag">สวิตช์เดี่ยว (Single-switch)</span>
+              <span class="feature-tag">แตะแทนลาก</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn-play"
+                onclick="openGameModal('template/finish-line-race.html', 'Step & Run: Finish Line Trivia')">▶
+                เล่นตัวอย่าง</button>
+              <a class="btn-link" href="template/finish-line-race.html" target="_blank"
+                title="เปิดเต็มหน้าต่างใหม่">↗</a>
+            </div>
           </div>
         </div>
       </div>
+    </div>
 
-      <div class="section-heading">
-        <span>🎮 เลือกเล่น 11 เทมเพลตเกมการศึกษาได้ทันที</span>
+    <!-- เส้นคั่นระหว่าง 7 เกมบน กับเกมที่เหลือด้านล่าง -->
+    <div class="simple-divider"></div>
+
+    <!-- Section 2 Navigation & Slider (Remaining Games) -->
+    <div class="section-nav-bar">
+      <div class="section-label">
+        <span>เกมเสริมทักษะทั่วไป &amp; เกมฝึกคิดเลข</span>
       </div>
-
-      <div class="game-grid">
-        <a class="game-card" href="template/subway-correct-lane.html">
-          <div>
-            <div class="game-icon">🏃</div>
-            <div class="game-name">Speedy Lane: Right Way Runner</div>
-            <div class="game-target">เหมาะสำหรับ: สมาธิสั้น (ADHD) / การเคลื่อนไหว</div>
-            <div class="game-info">เกมวิ่งหลบสิ่งกีดขวางแล้วเลือกเลนคำตอบที่ถูกต้อง ควบคุมง่ายด้วยคีย์บอร์ดหรือทัชสกรีน</div>
-          </div>
-          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-        </a>
-
-        <a class="game-card" href="template/escape-the-school.html">
-          <div>
-            <div class="game-icon">🏫</div>
-            <div class="game-name">Escape The School: ผจญภัยหนีโรงเรียน</div>
-            <div class="game-target">เหมาะสำหรับ: ทั่วไป / สมาธิสั้น</div>
-            <div class="game-info">ตอบคำถามเพื่อไขปริศนาสะสมกุญแจและหาทางออกจากโรงเรียน มีระบบเสียงและภาพชัดเจน</div>
-          </div>
-          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-        </a>
-
-        <a class="game-card" href="template/quiz-jenga-3d.html">
-          <div>
-            <div class="game-icon">🧱</div>
-            <div class="game-name">Quiz Jenga 3D: ตึกถล่มตอบคำถาม</div>
-            <div class="game-target">เหมาะสำหรับ: การมองเห็น / สมาธิ</div>
-            <div class="game-info">เกมดึงบล็อกตึกถล่ม 3 มิติ ตอบถูกตึกมั่นคง ตอบผิดตึกสั่นสะเทือน สนุกตื่นเต้น</div>
-          </div>
-          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-        </a>
-
-        <a class="game-card" href="template/wave_play_ar_world.html">
-          <div>
-            <div class="game-icon">🌊</div>
-            <div class="game-name">Wave & Play: AR World (จับฟอง/ตีตุ่น)</div>
-            <div class="game-target">เหมาะสำหรับ: สายตาเลือนราง / สายตาเลือนราง</div>
-            <div class="game-info">ระบบสี High-Contrast พิเศษ เสียงบรรยาย Audio Cues ชัดเจน สัมผัสเป้าหมายเพื่อตอบ</div>
-          </div>
-          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-        </a>
-
-        <a class="game-card" href="template/finish-line-race.html">
-          <div>
-            <div class="game-icon">🏁</div>
-            <div class="game-name">Step & Run: Finish Line Race</div>
-            <div class="game-target">เหมาะสำหรับ: ร่างกายและการเคลื่อนไหว / สวิตช์เดี่ยว</div>
-            <div class="game-info">ตอบคำถามเพื่อพานักวิ่งก้าวไปข้างหน้าสู่เส้นชัย รองรับ Single-switch และแป้นเว้นวรรค</div>
-          </div>
-          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-        </a>
-
-        <a class="game-card" href="template/memory-card-matching.html">
-          <div>
-            <div class="game-icon">🃏</div>
-            <div class="game-name">Memory Pair: จับคู่การ์ดความจำ</div>
-            <div class="game-target">เหมาะสำหรับ: ออทิสติก / ความจำการทำงาน</div>
-            <div class="game-info">จับคู่การ์ดที่มีความสัมพันธ์กัน ภาพคมชัด ไม่กระพริบตา แอนิเมชันนุ่มนวลช่วยลด sensory overload</div>
-          </div>
-          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-        </a>
-
-        <a class="game-card" href="template/categorize.html">
-          <div>
-            <div class="game-icon">📦</div>
-            <div class="game-name">Logic Match: Categorize & Win</div>
-            <div class="game-target">เหมาะสำหรับ: สติปัญญา / การคิดเชิงตรรกะ</div>
-            <div class="game-info">ลากวางสิ่งของลงในกล่องหมวดหมู่ที่ถูกต้อง ฝึกการจำแนกประเภทและความคิดรวบยอด</div>
-          </div>
-          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-        </a>
-
-        <a class="game-card" href="template/fishing-correct-answer.html">
-          <div>
-            <div class="game-icon">🎣</div>
-            <div class="game-name">Fishing Champion: ตกปลาคำตอบ</div>
-            <div class="game-target">เหมาะสำหรับ: ออทิสติก / การได้ยิน</div>
-            <div class="game-info">บรรยากาศริมน้ำผ่อนคลาย เล็งเบ็ดตกปลาตัวที่ถือคำตอบที่ถูก ไม่มีเสียงแหลมรบกวน</div>
-          </div>
-          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-        </a>
-
-        <a class="game-card" href="template/fill-blank.html">
-          <div>
-            <div class="game-icon">✍️</div>
-            <div class="game-name">Little Writer: Fill the Blanks</div>
-            <div class="game-target">เหมาะสำหรับ: การอ่านการเขียน (LD)</div>
-            <div class="game-info">เลือกคำศัพท์ที่ถูกต้องมาเติมลงในประโยค ฟอนต์ตัวหนังสืออ่านง่ายและขนาดใหญ่พิเศษ</div>
-          </div>
-          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-        </a>
-
-        <a class="game-card" href="template/answer-meteor.html">
-          <div>
-            <div class="game-icon">☄️</div>
-            <div class="game-name">Answer Meteor: อุกกาบาตคำตอบ</div>
-            <div class="game-target">เหมาะสำหรับ: ทั่วไป / สมาธิและการตัดสินใจ</div>
-            <div class="game-info">เล็งเป้าหมายแล้วเลือกคำตอบที่ถูกต้องก่อนอุกกาบาตตกลงมาถึงพื้นโลก</div>
-          </div>
-          <div class="play-btn">▶ เปิดเล่นเกมนี้</div>
-        </a>
+      <div class="nav-arrows" id="arrows-2">
+        <button class="arrow-btn" onclick="slideTrack('track-2', -1)" title="เลื่อนซ้าย">◀</button>
+        <button class="arrow-btn" onclick="slideTrack('track-2', 1)" title="เลื่อนขวา">▶</button>
       </div>
     </div>
-  </body>
+
+    <div class="slider-container">
+      <div class="cards-track" id="track-2">
+        <!-- 8. Cozy Cashier (เกมทอนเงิน) -->
+        <div class="game-card">
+          <div class="card-media">
+            <span class="order-pill">#8</span>
+            <span class="disability-badge" style="background: rgba(30, 100, 50, 0.9);">คิดเลข &amp; ทอนเงิน</span>
+            <img src="images/templates/bear_cashier.png?v=2"
+              onerror="this.src='public/images/templates/bear_cashier.png?v=2'" alt="Cozy Cashier">
+          </div>
+          <div class="card-body">
+            <div class="title-row">
+              <div class="game-title-en">Cozy Cashier: ร้านหมีน้อยทอนเงิน</div>
+              <div class="game-title-th">เกมฝึกคิดเลขและทอนเงินเหรียญ/ธนบัตรไทย</div>
+            </div>
+            <p class="game-desc">
+              รับบทพนักงานร้านคาเฟ่หมีน้อย ฝึกคิดเงิน นับเงินเหรียญและธนบัตรไทยอย่างเป็นระบบ
+              พร้อมตัวช่วยบอกทอนเงินในชีวิตประจำวัน
+            </p>
+            <div class="tag-row">
+              <span class="feature-tag">เกมทอนเงิน</span>
+              <span class="feature-tag">เหรียญและธนบัตรไทย</span>
+              <span class="feature-tag">คาเฟ่หมีน้อย</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn-play"
+                onclick="openGameModal('template/bear-cashier.html', 'Cozy Cashier: ร้านหมีน้อยทอนเงิน')">▶
+                เล่นตัวอย่าง</button>
+              <a class="btn-link" href="template/bear-cashier.html" target="_blank" title="เปิดเต็มหน้าต่างใหม่">↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9. Answer Meteor: Galaxy Blaster -->
+        <div class="game-card">
+          <div class="card-media">
+            <span class="order-pill">#9</span>
+            <span class="disability-badge" style="background: rgba(40, 50, 120, 0.9);">สมาธิ / ความคล่องแคล่ว</span>
+            <img src="images/templates/answer_meteor.png?v=2"
+              onerror="this.src='public/images/templates/answer_meteor.png?v=2'" alt="Galaxy Blaster">
+          </div>
+          <div class="card-body">
+            <div class="title-row">
+              <div class="game-title-en">Galaxy Blaster: Answer Meteor</div>
+              <div class="game-title-th">เกมยิงจรวดอุกกาบาตคำตอบ</div>
+            </div>
+            <p class="game-desc">
+              ควบคุมยานอวกาศ ยิงจรวดใส่ข้อที่ถูกต้องเพื่อเก็บสะสมดาว ไม่จำกัดเวลา ตอบผิดสามารถลองใหม่ได้ตลอดเวลา
+              เสริมความมั่นใจ
+            </p>
+            <div class="tag-row">
+              <span class="feature-tag">ยิงจรวด</span>
+              <span class="feature-tag">อวกาศ</span>
+              <span class="feature-tag">สะสมดาว</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn-play"
+                onclick="openGameModal('template/answer-meteor.html', 'Galaxy Blaster: Answer Meteor')">▶
+                เล่นตัวอย่าง</button>
+              <a class="btn-link" href="template/answer-meteor.html" target="_blank" title="เปิดเต็มหน้าต่างใหม่">↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10. Quiz Jenga 3D -->
+        <div class="game-card">
+          <div class="card-media">
+            <span class="order-pill">#10</span>
+            <span class="disability-badge" style="background: rgba(120, 60, 20, 0.9);">สมาธิ 3 มิติ / ฟิสิกส์</span>
+            <img src="images/templates/quiz_jenga_3d.png?v=2"
+              onerror="this.src='public/images/templates/quiz_jenga_3d.png?v=2'" alt="Quiz Jenga 3D">
+          </div>
+          <div class="card-body">
+            <div class="title-row">
+              <div class="game-title-en">Quiz Jenga 3D</div>
+              <div class="game-title-th">ไม้จังก้าตอบคำถาม 3 มิติ</div>
+            </div>
+            <p class="game-desc">
+              เกมดึงบล็อกไม้จังก้า 3 มิติพร้อมฟิสิกส์เสมือนจริง ตอบคำถามให้ถูกต้องเพื่อดึงไม้โดยไม่ให้หอคอยถล่ม
+              ฝึกสมาธิและความนิ่ง
+            </p>
+            <div class="tag-row">
+              <span class="feature-tag">3D Physics</span>
+              <span class="feature-tag">ไม้จังก้า</span>
+              <span class="feature-tag">ฝึกสมาธิ</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn-play" onclick="openGameModal('template/quiz-jenga-3d.html', 'Quiz Jenga 3D')">▶
+                เล่นตัวอย่าง</button>
+              <a class="btn-link" href="template/quiz-jenga-3d.html" target="_blank" title="เปิดเต็มหน้าต่างใหม่">↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 11. Escape the School -->
+        <div class="game-card">
+          <div class="card-media">
+            <span class="order-pill">#11</span>
+            <span class="disability-badge" style="background: rgba(80, 20, 80, 0.9);">ผจญภัย / Pixel Art</span>
+            <img src="images/templates/escape_the_school.png?v=2"
+              onerror="this.src='public/images/templates/escape_the_school.png?v=2'" alt="Escape the School">
+          </div>
+          <div class="card-body">
+            <div class="title-row">
+              <div class="game-title-en">Zombie Escape: Escape The School</div>
+              <div class="game-title-th">หนีตายโรงเรียนซอมบี้</div>
+            </div>
+            <p class="game-desc">
+              เกมผจญภัยเอาชีวิตรอดแนว Pixel Art สำรวจห้องเรียน 6 วิชา
+              ไขปริศนาและโจทย์คำถามเพื่อหากุญแจหนีออกจากโรงเรียนซอมบี้
+            </p>
+            <div class="tag-row">
+              <span class="feature-tag">Pixel Art</span>
+              <span class="feature-tag">ผจญภัย</span>
+              <span class="feature-tag">ไขปริศนา</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn-play"
+                onclick="openGameModal('template/escape-the-school.html', 'Zombie Escape: Escape The School')">▶
+                เล่นตัวอย่าง</button>
+              <a class="btn-link" href="template/escape-the-school.html" target="_blank"
+                title="เปิดเต็มหน้าต่างใหม่">↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for Instant In-Page Play -->
+  <div id="game-modal" class="modal-backdrop" onclick="handleBackdropClick(event)">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>🎮</span>
+          <span id="modal-game-name">ตัวอย่างเกม</span>
+        </div>
+        <div class="modal-controls">
+          <a id="modal-new-tab" class="modal-btn" href="#" target="_blank" title="เปิดในแท็บใหม่">↗ เปิดเต็มจอ</a>
+          <button class="modal-btn modal-close" onclick="closeGameModal()" title="ปิดหน้าต่าง">✕ ปิด</button>
+        </div>
+      </div>
+      <iframe id="modal-iframe" class="modal-iframe" src="about:blank"></iframe>
+    </div>
+  </div>
+
+  <script>
+    function slideTrack(trackId, direction) {
+      var track = document.getElementById(trackId);
+      if (!track) return;
+      var scrollDistance = 360 * direction;
+      track.scrollBy({ left: scrollDistance, behavior: 'smooth' });
+    }
+
+    function setViewMode(mode) {
+      var track1 = document.getElementById('track-1');
+      var track2 = document.getElementById('track-2');
+      var btnCarousel = document.getElementById('btn-carousel');
+      var btnGrid = document.getElementById('btn-grid');
+      var arrows1 = document.getElementById('arrows-1');
+      var arrows2 = document.getElementById('arrows-2');
+
+      if (mode === 'grid') {
+        track1.classList.add('grid-mode');
+        track2.classList.add('grid-mode');
+        btnGrid.classList.add('active');
+        btnCarousel.classList.remove('active');
+        arrows1.style.display = 'none';
+        arrows2.style.display = 'none';
+      } else {
+        track1.classList.remove('grid-mode');
+        track2.classList.remove('grid-mode');
+        btnCarousel.classList.add('active');
+        btnGrid.classList.remove('active');
+        arrows1.style.display = 'flex';
+        arrows2.style.display = 'flex';
+      }
+    }
+
+    // Drag to scroll / Touch support
+    function setupDragScroll(trackId) {
+      var slider = document.getElementById(trackId);
+      if (!slider) return;
+      var isDown = false;
+      var startX;
+      var scrollLeft;
+
+      slider.addEventListener('mousedown', function (e) {
+        if (slider.classList.contains('grid-mode')) return;
+        // Ignore if clicking on button or link
+        if (e.target.closest('button, a')) return;
+        isDown = true;
+        slider.classList.add('active');
+        startX = e.pageX - slider.offsetLeft;
+        scrollLeft = slider.scrollLeft;
+      });
+
+      slider.addEventListener('mouseleave', function () {
+        isDown = false;
+        slider.classList.remove('active');
+      });
+
+      slider.addEventListener('mouseup', function () {
+        isDown = false;
+        slider.classList.remove('active');
+      });
+
+      slider.addEventListener('mousemove', function (e) {
+        if (!isDown) return;
+        e.preventDefault();
+        var x = e.pageX - slider.offsetLeft;
+        var walk = (x - startX) * 1.5;
+        slider.scrollLeft = scrollLeft - walk;
+      });
+    }
+
+    setupDragScroll('track-1');
+    setupDragScroll('track-2');
+
+    // Modal functions
+    function openGameModal(url, title) {
+      var modal = document.getElementById('game-modal');
+      var iframe = document.getElementById('modal-iframe');
+      var titleEl = document.getElementById('modal-game-name');
+      var newTabEl = document.getElementById('modal-new-tab');
+
+      titleEl.textContent = title || 'ตัวอย่างเกม';
+      newTabEl.href = url;
+      iframe.src = url;
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeGameModal() {
+      var modal = document.getElementById('game-modal');
+      var iframe = document.getElementById('modal-iframe');
+      modal.classList.remove('open');
+      iframe.src = 'about:blank';
+      document.body.style.overflow = '';
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === 'game-modal') {
+        closeGameModal();
+      }
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeGameModal();
+      }
+    });
+  </script>
+</body>
+
 </html>

@@ -8,30 +8,28 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 function getBaseUrl(): string {
-  return (process.env.OCR_BASE_URL || 'https://tokenmind.pathumma.in.th/v1').replace(/\/$/, '');
+  return (process.env.OCR_BASE_URL || 'https://tokenmind.pathumma.in.th/v1').replace(/["']/g, '').replace(/\/$/, '').trim();
 }
 
 function getApiKey(): string {
-  return process.env.OCR_API_KEY || '';
+  return (process.env.OCR_API_KEY || '').replace(/["']/g, '').trim();
 }
 
 function getLlmModel(): string {
-  return process.env.LLM_MODEL || 'ptm-oss-120b';
+  return (process.env.LLM_MODEL || 'ptm-oss-120b').replace(/["']/g, '').trim();
 }
 
 // Absolute paths to existing Skill markdown files in .agents/skills/
 const SKILLS_DIR = path.resolve(process.cwd(), '.agents', 'skills');
-const SKILL_EXTRACTION_PATH = path.join(SKILLS_DIR, 'extraction-analysis', 'SKILL.md');
 const SKILL_QUESTION_PATH = path.join(SKILLS_DIR, 'okrp-question-generation-verification', 'SKILL.md');
 const SKILL_TEMPLATE_PATH = path.join(SKILLS_DIR, 'accessible-game-template-generator', 'SKILL.md');
 
 /**
  * Load system prompt directly from .agents/skills/<name>/SKILL.md
  */
-export function loadSkillPrompt(skillName: 'extraction' | 'question' | 'template'): string {
+export function loadSkillPrompt(skillName: 'question' | 'template'): string {
   let targetPath = '';
-  if (skillName === 'extraction') targetPath = SKILL_EXTRACTION_PATH;
-  else if (skillName === 'question') targetPath = SKILL_QUESTION_PATH;
+  if (skillName === 'question') targetPath = SKILL_QUESTION_PATH;
   else if (skillName === 'template') targetPath = SKILL_TEMPLATE_PATH;
 
   if (!fs.existsSync(targetPath)) {
@@ -141,31 +139,14 @@ export async function generateQuestionBankFromSkill(params: {
 }): Promise<any> {
   const { rawContent, sourceUrl = 'direct-input', disabilityType, gameTemplate, onProgress } = params;
 
-  // 1. เรียกโมเดลวิเคราะห์เนื้อหาด้วย Skill 1 (.agents/skills/extraction-analysis/SKILL.md)
-  onProgress?.('AI กำลังวิเคราะห์แก่นความรู้ คำสำคัญ และโครงสร้างบทเรียน...', 60);
-  const skill1Prompt = loadSkillPrompt('extraction');
-  const extractionUserPrompt = `แหล่งข้อมูล: ${sourceUrl}
-เนื้อหาที่ถอดได้:
-${rawContent.slice(0, 25000)}
-
-จงสกัด canonical source และวิเคราะห์โครงสร้างเนื้อหาตามข้อกำหนดใน SKILL.md อย่างเคร่งครัด
-และตอบกลับเป็น JSON ตาม schema ที่กำหนดเท่านั้น`;
-
-  const extractionJsonStr = await callLLM(skill1Prompt, extractionUserPrompt);
-  let extractionResult: any;
-  try {
-    extractionResult = JSON.parse(extractionJsonStr);
-  } catch (e) {
-    throw new Error('Skill 1 (extraction) คืนค่าไม่ใช่ JSON ที่ถูกต้อง');
-  }
-
-  // 2. เรียกโมเดลสร้างคำถามและตรวจทานด้วย Skill 2 (.agents/skills/okrp-question-generation-verification/SKILL.md)
-  onProgress?.('AI กำลังสร้างชุดคำถามสำหรับผู้เรียนพิเศษ และตรวจสอบความถูกต้องตามหลักฐาน...', 80);
+  // เรียกโมเดลสร้างคำถามและตรวจทานด้วย Skill 2 (.agents/skills/okrp-question-generation-verification/SKILL.md)
+  onProgress?.('AI กำลังสร้างชุดคำถามสำหรับผู้เรียนพิเศษ และตรวจสอบความถูกต้องตามหลักฐาน...', 75);
   const skill2Prompt = loadSkillPrompt('question');
   const questionUserPrompt = `ประเภทผู้เรียนเป้าหมาย: ${disabilityType}
 เทมเพลตที่เลือกเบื้องต้น: ${gameTemplate}
-Canonical Source จาก Skill 1:
-${JSON.stringify(extractionResult, null, 2)}
+แหล่งข้อมูล: ${sourceUrl}
+เนื้อหาบทเรียนที่ถอดได้:
+${rawContent.slice(0, 25000)}
 
 จงวิเคราะห์เนื้อหาและสร้าง Question Bank v2.0 ตามข้อกำหนดใน SKILL.md โดยละเอียด:
 1. ประเมินเนื้อหาใน content_assessment พร้อมระบุ recommended_templates (พร้อมเหตุผลที่แนะนำ) และ unsupported_templates
@@ -184,7 +165,7 @@ ${JSON.stringify(extractionResult, null, 2)}
   onProgress?.('ตรวจสอบคำถามและคัดกรองข้อที่ผ่านเกณฑ์เรียบร้อย', 95);
 
   return {
-    extraction: extractionResult,
+    extraction: { rawContent, sourceUrl },
     questionBank: questionBankResult
   };
 }

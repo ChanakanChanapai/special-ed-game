@@ -15,43 +15,43 @@ import {
 export const DISABILITY_CATEGORIES: DisabilityCategory[] = [
   {
     id: 'visual',
-    name: 'ความบกพร่องทางการมองเห็น',
+    name: 'ผู้พิการทางด้านการมองเห็น',
     shortDesc: 'ตาบอดหรือสายตาเลือนราง ต้องการเสียงพากย์ คอนทราสต์สูง และการนำทางด้วยเสียง',
     iconName: 'Eye'
   },
   {
     id: 'hearing',
-    name: 'ความบกพร่องทางการได้ยินหรือสื่อความหมาย',
+    name: 'ผู้พิการทางด้านการได้ยิน',
     shortDesc: 'หูตึงหรือหูหนวก เน้นการสื่อสารด้วยภาพ คำบรรยาย (Captions) และภาษามือ',
     iconName: 'Ear'
   },
   {
     id: 'physical',
-    name: 'ความบกพร่องทางร่างกายหรือการเคลื่อนไหว',
+    name: 'ผู้พิการทางด้านร่างกายและการเคลื่อนไหว',
     shortDesc: 'กล้ามเนื้อมืออ่อนแรงหรือควบคุมยาก ต้องการปุ่มใหญ่ แตะแทนลาก และสวิตช์เดี่ยว',
     iconName: 'Activity'
   },
   {
     id: 'behavioral',
-    name: 'ความบกพร่องทางจิตใจหรือพฤติกรรม (รวมสมาธิสั้น)',
+    name: 'ผู้พิการทางด้านสมาธิสั้นและพฤติกรรม',
     shortDesc: 'สมาธิสั้น/วอกแวกง่าย ต้องการลดสิ่งเร้า รอบเล่นสั้น และคำชมเสริมแรงเชิงบวก',
     iconName: 'HeartHandshake'
   },
   {
     id: 'intellectual',
-    name: 'ความบกพร่องทางสติปัญญา',
+    name: 'ผู้พิการทางด้านสติปัญญา',
     shortDesc: 'ต้องการเนื้อหาเรียบง่าย ตัวเลือกน้อย (เริ่มที่ 2 ตัวเลือก) สาธิตนำ และ Hint หลายระดับ',
     iconName: 'Brain'
   },
   {
     id: 'autism',
-    name: 'ออทิสติก',
+    name: 'ผู้พิการทางด้านออทิสติก',
     shortDesc: 'ต้องการตารางภาพขั้นตอนชัดเจน ตัวละครคงที่ ลดสิ่งเร้าฉูดฉาด และเสียงที่คุ้นเคย',
     iconName: 'Puzzle'
   },
   {
     id: 'ld',
-    name: 'ความบกพร่องทางการเรียนรู้ (LD)',
+    name: 'ผู้พิการทางด้านการเรียนรู้ (LD)',
     shortDesc: 'อ่าน/สะกด/คำนวณลำบาก ต้องการฟอนต์อ่านง่าย ระยะบรรทัดกว้าง และเสียงอ่านคู่ข้อความ',
     iconName: 'BookOpen'
   }
@@ -131,14 +131,14 @@ export const ACCESSIBILITY_FEATURES_META: AccessibilityFeatureMeta[] = [
 export const GAME_TEMPLATES: GameTemplateMeta[] = [
   {
     id: 'subway_runner',
-    name: 'เกมวิ่งไปทางที่ถูกต้อง subway surfer',
+    name: 'Speedy Lane: เกมวิ่ง 3 ลู่เลือกคำตอบ',
     description: 'วิ่ง 3 ลู่ สไตล์ Runner สลับเลนเข้าประตูคำตอบที่ถูกต้องเพื่อวิ่งต่อ (Speedy Lane: Right Way Runner)',
     iconName: 'Zap',
     bestFor: ['behavioral', 'physical']
   },
   {
     id: 'fishing',
-    name: 'เกมตกปลา',
+    name: 'Hook & Catch: เกมตกปลาเลือกคำตอบ',
     description: 'หย่อนเบ็ดตกปลาตัวที่มีคำตอบถูกต้อง บรรยากาศสงบ ผ่อนคลาย ลดสิ่งเร้า (Hook & Catch: Matching Fish)',
     iconName: 'Anchor',
     bestFor: ['autism', 'intellectual']
@@ -152,28 +152,28 @@ export const GAME_TEMPLATES: GameTemplateMeta[] = [
   },
   {
     id: 'categorize',
-    name: 'เกมจัดหมวดหมู่สิ่งของ',
+    name: 'Logic Match: เกมจัดหมวดหมู่สิ่งของ',
     description: 'จำแนกสิ่งของหรือการกระทำลงใน 2 กล่องหมวดหมู่ที่ถูกต้อง (Logic Match: Categorize & Win)',
     iconName: 'Layers',
     bestFor: ['intellectual', 'autism']
   },
   {
     id: 'race_finish',
-    name: 'เกมตอบคำถามเข้าเส้นชัย',
+    name: 'Step & Run: เกมตอบคำถามเข้าเส้นชัย',
     description: 'ตอบคำถามเพื่อขับเคลื่อนตัวละครเข้าเส้นชัย ปุ่มใหญ่พิเศษ รองรับสวิตช์เดี่ยว (Step & Run: Finish Line Trivia)',
     iconName: 'Flag',
     bestFor: ['physical', 'intellectual']
   },
   {
     id: 'card_matching',
-    name: 'เกมจับคู่แผ่นป้าย',
+    name: 'Memory Pair: เกมจับคู่แผ่นป้าย',
     description: 'พลิกแผ่นป้ายจับคู่ภาพกับข้อความที่สัมพันธ์กัน สื่อสารด้วยภาพ 100% (Memory Pair)',
     iconName: 'Grid2x2',
     bestFor: ['hearing', 'autism']
   },
   {
     id: 'fill_in_blank',
-    name: 'เกมเติมคำในช่องว่าง',
+    name: 'Little Writer: เกมเติมคำในช่องว่าง',
     description: 'เลือกคำศัพท์หรือตัวอักษรมาเติมในช่องว่างให้สมบูรณ์ ตัวหนังสือใหญ่ (Little Writer: Fill the Blanks)',
     iconName: 'SpellCheck',
     bestFor: ['ld', 'hearing']

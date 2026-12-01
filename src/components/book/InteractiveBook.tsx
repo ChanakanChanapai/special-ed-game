@@ -19,6 +19,7 @@ import { TemplateSection } from '../builder/TemplateSection';
 import { RecommendationSection } from '../builder/RecommendationSection';
 import { CreateGameButton } from '../builder/CreateGameButton';
 import { QuestionEditorView } from '../game/QuestionEditorView';
+import { ExtractedLessonView } from '../game/ExtractedLessonView';
 import { GameContainer } from '../game/GameContainer';
 import {
   Sparkles,
@@ -237,6 +238,50 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
   >(isOpen ? 'open' : 'closed');
   const [pageFlipDir, setPageFlipDir] = useState<'next' | 'prev' | null>(null);
 
+  // Folded-paper sheet state for Spread 4 (Game Builder)
+  const [builderPaperPhase, setBuilderPaperPhase] = useState<
+    'folded' | 'unfolding' | 'unfolded' | 'folding'
+  >('folded');
+  const paperTimerRef = useRef<number | null>(null);
+
+  const clearPaperTimer = () => {
+    if (paperTimerRef.current !== null) {
+      window.clearTimeout(paperTimerRef.current);
+      paperTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => clearPaperTimer();
+  }, []);
+
+  const unfoldBuilderPaper = () => {
+    clearPaperTimer();
+    playStorytellerSound('flip');
+    setBuilderPaperPhase('unfolding');
+    paperTimerRef.current = window.setTimeout(() => {
+      setBuilderPaperPhase('unfolded');
+      paperTimerRef.current = null;
+    }, 1250);
+  };
+
+  const foldBuilderPaper = (onFolded?: () => void) => {
+    clearPaperTimer();
+    playStorytellerSound('flip');
+    setBuilderPaperPhase('folding');
+    paperTimerRef.current = window.setTimeout(() => {
+      setBuilderPaperPhase('folded');
+      paperTimerRef.current = null;
+      if (onFolded) {
+        // Brief pause so user sees the folded paper tucked back in the book before flipping away
+        paperTimerRef.current = window.setTimeout(() => {
+          onFolded();
+          paperTimerRef.current = null;
+        }, 160);
+      }
+    }, 1150);
+  };
+
   // Synchronize animPhase when controlled isOpen changes
   useEffect(() => {
     if (isOpen && (animPhase === 'closed' || animPhase === 'closing')) {
@@ -268,42 +313,76 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
   // Storyteller: 3D Cover Swing Shut & Button Clasp Snap
   const handleCloseBook = () => {
     if (animPhase !== 'open') return;
-    setAnimPhase('closing');
-    playStorytellerSound('close');
+    const performClose = () => {
+      setAnimPhase('closing');
+      playStorytellerSound('close');
 
-    // 1. Cover swings back shut (540ms)
-    setTimeout(() => {
-      setAnimPhase('snapping');
-      playStorytellerSound('unclasp');
-    }, 540);
+      // 1. Cover swings back shut (540ms)
+      setTimeout(() => {
+        setAnimPhase('snapping');
+        playStorytellerSound('unclasp');
+      }, 540);
 
-    // 2. Strap wraps & button snaps securely into place (860ms)
-    setTimeout(() => {
-      setIsOpen(false);
-      setAnimPhase('closed');
-    }, 860);
+      // 2. Strap wraps & button snaps securely into place (860ms)
+      setTimeout(() => {
+        setIsOpen(false);
+        setAnimPhase('closed');
+      }, 860);
+    };
+
+    if (currentSpread === 4 && builderPaperPhase !== 'folded') {
+      foldBuilderPaper(performClose);
+    } else {
+      performClose();
+    }
   };
 
   // Storyteller: Turn pages smoothly between spreads with paper flip sound
   const handleFlipToSpread = (targetSpread: number) => {
-    if (targetSpread === currentSpread || pageFlipDir !== null) return;
-    const dir = targetSpread > currentSpread ? 'next' : 'prev';
-    playStorytellerSound('flip');
-    setPageFlipDir(dir);
-    // At exact 90-degree midpoint (280ms of 560ms symmetric ease-in-out), swap spread seamlessly
-    setTimeout(() => {
-      setCurrentSpread(targetSpread);
-    }, 280);
-    // Complete animation at 560ms
-    setTimeout(() => {
-      setPageFlipDir(null);
-    }, 560);
+    if (pageFlipDir !== null) return;
+    if (targetSpread === currentSpread) {
+      if (targetSpread === 4 && builderPaperPhase === 'folded') {
+        unfoldBuilderPaper();
+      }
+      return;
+    }
+
+    const performFlip = (dest: number) => {
+      const dir = dest > currentSpread ? 'next' : 'prev';
+      playStorytellerSound('flip');
+      if (dest === 4) {
+        clearPaperTimer();
+        setBuilderPaperPhase('folded');
+      }
+      setPageFlipDir(dir);
+      // At exact 90-degree midpoint (280ms of 560ms symmetric ease-in-out), swap spread seamlessly
+      setTimeout(() => {
+        setCurrentSpread(dest);
+      }, 280);
+      // Complete animation at 560ms
+      setTimeout(() => {
+        setPageFlipDir(null);
+        if (dest === 4) {
+          // Brief pause showing the folded paper sheet inside Spread 4, then unfold to full screen
+          paperTimerRef.current = window.setTimeout(() => {
+            unfoldBuilderPaper();
+          }, 220);
+        }
+      }, 560);
+    };
+
+    if (currentSpread === 4 && builderPaperPhase !== 'folded') {
+      foldBuilderPaper(() => performFlip(targetSpread));
+    } else {
+      performFlip(targetSpread);
+    }
   };
 
 
 
   // Modal preview game
   const [activePreviewGame, setActivePreviewGame] = useState<ShowcaseTemplateItem | null>(null);
+  const [previewTimestamp, setPreviewTimestamp] = useState<number>(Date.now());
   const [previewHtml, setPreviewHtml] = useState<string>('');
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportSuccess, setExportSuccess] = useState<boolean>(false);
@@ -409,10 +488,22 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
   };
 
 
-  // Page 6 sub-tab: 'questions' | 'game'
-  const [page6Tab, setPage6Tab] = useState<'questions' | 'game'>('questions');
+  // Page 6 sub-tab: 'content' | 'questions' | 'game'
+  const [page6Tab, setPage6Tab] = useState<'content' | 'questions' | 'game'>('questions');
 
+  // When lesson is extracted and no questions exist yet, switch to 'content'
+  useEffect(() => {
+    if (lesson && (!questions || questions.length === 0)) {
+      setPage6Tab('content');
+    }
+  }, [lesson]);
 
+  // When questions are generated, switch to 'questions'
+  useEffect(() => {
+    if (questions && questions.length > 0) {
+      setPage6Tab('questions');
+    }
+  }, [questions]);
 
   // When activeGameConfig is generated, focus the game preview tab on Page 6
   useEffect(() => {
@@ -427,6 +518,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
       setPreviewHtml('');
       return;
     }
+    setPreviewTimestamp(Date.now());
     let isCancelled = false;
     fetch(`/template/${encodeURIComponent(activePreviewGame.filename)}?t=${Date.now()}`)
       .then(res => {
@@ -469,28 +561,27 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
     }
   };
 
-  // Games matching user's requests (10 accessible & educational offline games)
+  // Games matching user's requests (11 accessible & educational offline games)
   const orderedGames = [
-    SHOWCASE_TEMPLATES.find(t => t.id === 'wave_play_ar_world')!,
-    SHOWCASE_TEMPLATES.find(t => t.id === 'fill_in_blank')!,
-    SHOWCASE_TEMPLATES.find(t => t.id === 'card_matching')!,
-    SHOWCASE_TEMPLATES.find(t => t.id === 'categorize')!,
-    SHOWCASE_TEMPLATES.find(t => t.id === 'race_finish')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'subway_runner')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'fishing')!,
+    SHOWCASE_TEMPLATES.find(t => t.id === 'card_matching')!,
+    SHOWCASE_TEMPLATES.find(t => t.id === 'fill_in_blank')!,
+    SHOWCASE_TEMPLATES.find(t => t.id === 'wave_play_ar_world')!,
+    SHOWCASE_TEMPLATES.find(t => t.id === 'categorize')!,
+    SHOWCASE_TEMPLATES.find(t => t.id === 'race_finish')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'answer_meteor')!,
-    SHOWCASE_TEMPLATES.find(t => t.id === 'escape_the_school')!,
+    SHOWCASE_TEMPLATES.find(t => t.id === 'bear_cashier')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'quiz_jenga_3d')!,
+    SHOWCASE_TEMPLATES.find(t => t.id === 'escape_the_school')!,
   ].filter(Boolean);
 
-  // Antique Aged Brown Parchment paper CSS style (ตามหนังสือตัวอย่าง)
+  // Field Journal Warm Ivory-Cream Parchment Paper Style
   const parchmentPaperStyle: React.CSSProperties = {
-    backgroundColor: '#E4CF9F',
+    backgroundColor: '#F3E9D2',
     backgroundImage: `
-      radial-gradient(ellipse at 50% 50%, rgba(255, 248, 230, 0.45) 0%, rgba(220, 192, 140, 0.35) 80%, rgba(185, 150, 95, 0.55) 100%),
-      repeating-linear-gradient(transparent, transparent 31px, rgba(165, 130, 80, 0.28) 31px, rgba(165, 130, 80, 0.28) 32px)
+      radial-gradient(ellipse at 50% 45%, rgba(252, 247, 235, 0.72) 0%, rgba(240, 227, 198, 0.45) 75%, rgba(212, 190, 148, 0.55) 100%)
     `,
-    backgroundPosition: '0 12px'
   };
 
   // Antique Brass Filigree Corner Bracket for Grimoire Cover
@@ -546,121 +637,142 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
     );
   };
 
-  // Delicate double-line vintage storybook frame (ตามรูปแบบหนังสือภาพประกอบคลาสสิก)
-  const VintagePageBorder = () => (
-    <div className="pointer-events-none absolute inset-2 sm:inset-2.5 border border-[#7A2E1D]/65 rounded-sm z-20">
-      <div className="absolute inset-[3px] border border-[#7A2E1D]/35 rounded-xs" />
-      <span className="absolute -top-1.5 -left-1.5 w-3 h-3 border-t-2 border-l-2 border-[#7A2E1D]/80 rounded-tl-sm" />
-      <span className="absolute -top-1.5 -right-1.5 w-3 h-3 border-t-2 border-r-2 border-[#7A2E1D]/80 rounded-tr-sm" />
-      <span className="absolute -bottom-1.5 -left-1.5 w-3 h-3 border-b-2 border-l-2 border-[#7A2E1D]/80 rounded-bl-sm" />
-      <span className="absolute -bottom-1.5 -right-1.5 w-3 h-3 border-b-2 border-r-2 border-[#7A2E1D]/80 rounded-br-sm" />
-    </div>
-  );
+  // Delicate Field Journal botanical double-line frame
+  const VintagePageBorder = ({ side = 'left' }: { side?: 'left' | 'right' }) => {
+    const isLeft = side === 'left';
+    return (
+      <div
+        className={`pointer-events-none absolute top-2.5 bottom-2.5 border border-[#8C7351]/35 rounded-sm z-20 ${isLeft
+            ? 'left-2.5 right-5 sm:right-6'
+            : 'left-5 sm:left-6 right-2.5'
+          }`}
+      >
+        <div className="absolute inset-[3px] border border-[#8C7351]/20 rounded-2xs" />
+        <span className="absolute -top-0.5 -left-0.5 w-2 h-2 border-t-[1.5px] border-l-[1.5px] border-[#748F6E]/70" />
+        <span className="absolute -top-0.5 -right-0.5 w-2 h-2 border-t-[1.5px] border-r-[1.5px] border-[#748F6E]/70" />
+        <span className="absolute -bottom-0.5 -left-0.5 w-2 h-2 border-b-[1.5px] border-l-[1.5px] border-[#748F6E]/70" />
+        <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 border-b-[1.5px] border-r-[1.5px] border-[#748F6E]/70" />
+      </div>
+    );
+  };
 
-  // Vintage zig-zag illustrated game entry (สลับซ้าย-ขวาตรงลงบนกระดาษ ไม่มีกล่องการ์ด)
+  // Field Journal Quest-Card Game Entry (taped photo frame + vertical colored ribbon badge)
   const renderStorybookGameItem = (
     game: ShowcaseTemplateItem,
     displayNumber: number,
     idxOnPage: number,
-    totalOnPage = 3
+    _totalOnPage = 3
   ) => {
-    const isImageLeft = idxOnPage % 2 === 0;
+    const ribbonColors = [
+      { bg: '#C47D75', border: '#9E5B53' }, // Dusty Rose
+      { bg: '#6D89A3', border: '#4E6880' }, // Slate Blue
+      { bg: '#748F6E', border: '#546E4E' }, // Sage Green
+      { bg: '#B8925A', border: '#8F6D3C' }, // Warm Ochre
+    ];
+    const ribbon = ribbonColors[(displayNumber - 1) % ribbonColors.length];
+
     return (
-      <React.Fragment key={game.id}>
+      <div
+        key={game.id}
+        className="relative flex items-center gap-3 sm:gap-3.5 bg-[#FAF4E4]/95 border border-[#D4C09B] rounded-xl p-2 sm:p-2.5 pl-4 sm:pl-5 shadow-[0_2px_8px_rgba(61,38,20,0.08)] hover:shadow-[0_4px_12px_rgba(61,38,20,0.14)] transition-shadow"
+      >
+        {/* Vertical Colored Bookmark Ribbon on Left Edge */}
         <div
-          className={`flex items-center gap-3 sm:gap-4 px-2 sm:px-3 py-1 ${isImageLeft ? 'flex-row' : 'flex-row-reverse'
-            }`}
-        >
-          {/* Illustrated Medallion / Framed Preview */}
-          <div className="relative shrink-0 flex items-center justify-center p-1.5">
-            {/* Vintage Crimson Circular Medallion Accent behind illustration */}
-            <div className="absolute w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#9E2A2B]/85 border-2 border-[#5C1A1B]/50 shadow-inner pointer-events-none" />
-            <div className="absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-dashed border-[#7A2E1D]/45 pointer-events-none" />
+          className="absolute left-1.5 top-0 w-2.5 sm:w-3 h-9 sm:h-10 rounded-b-xs shadow-xs pointer-events-none flex items-end justify-center"
+          style={{
+            backgroundColor: ribbon.bg,
+            borderLeft: `1px solid ${ribbon.border}`,
+            borderRight: `1px solid ${ribbon.border}`,
+            clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)',
+          }}
+        />
 
-            <div className="relative z-10 w-28 sm:w-32 md:w-36 aspect-video rounded-xl border-2 border-[#4A2511] overflow-hidden bg-[#EBD9B2] flex items-center justify-center shadow-[0_4px_10px_rgba(46,28,8,0.32)]">
-              <img
-                src={game.previewImage}
-                alt={game.name}
-                onError={(e) => {
-                  const target = e.currentTarget;
-                  if (!target.dataset.fallback && target.src.endsWith('.png')) {
-                    target.dataset.fallback = 'jpg';
-                    target.src = target.src.replace('.png', '.jpg');
-                  } else {
-                    target.style.display = 'none';
-                  }
-                }}
-                className="relative z-10 w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none bg-[#1E2E4B]">
-                {game.id === 'answer_meteor' ? (
-                  <Rocket className="w-7 h-7 text-[#F5D273]" />
-                ) : game.id === 'escape_the_school' ? (
-                  <Skull className="w-7 h-7 text-[#F5D273]" />
-                ) : game.id === 'quiz_jenga_3d' ? (
-                  <Layers className="w-7 h-7 text-[#F5D273]" />
-                ) : game.id === 'bear_cashier' ? (
-                  <Store className="w-7 h-7 text-[#F5D273]" />
-                ) : game.id === 'whack_a_mole' ? (
-                  <Volume2 className="w-7 h-7 text-[#F5D273]" />
-                ) : (
-                  <Gamepad2 className="w-7 h-7 text-[#F5D273]/70" />
-                )}
-              </div>
-            </div>
-          </div>
+        {/* Taped Journal Photo Frame */}
+        <div className="relative shrink-0 p-1">
+          {/* Masking Tape Strips on Top-Left & Bottom-Right */}
+          <div className="pointer-events-none absolute -top-0.5 -left-0.5 w-6 h-2.5 bg-[#E6D3AA]/85 border border-[#C4AE80]/60 -rotate-12 z-20 shadow-2xs" />
+          <div className="pointer-events-none absolute -bottom-0.5 -right-0.5 w-6 h-2.5 bg-[#E6D3AA]/85 border border-[#C4AE80]/60 -rotate-12 z-20 shadow-2xs" />
 
-          {/* Editorial Text & Actions */}
-          <div className={`flex-1 min-w-0 flex flex-col ${isImageLeft ? 'items-start text-left' : 'items-end text-right'}`}>
-            <div className={`flex flex-wrap items-center gap-1.5 mb-0.5 ${isImageLeft ? 'justify-start' : 'justify-end'}`}>
-              <h3 className="font-extrabold text-sm sm:text-[15px] text-[#8C2418] leading-tight tracking-tight">
-                {displayNumber}. {game.englishTitle}
-              </h3>
-            </div>
-
-            <div className={`flex flex-wrap items-center gap-1.5 mb-1 ${isImageLeft ? 'justify-start' : 'justify-end'}`}>
-              <span className="text-[11px] sm:text-xs font-bold text-[#5C3A16]">
-                {game.name}
-              </span>
-              {game.categoryLabel && (
-                <span className="px-2 py-0.5 bg-[#8C2D19]/10 border border-[#8C2D19]/35 rounded-full text-[9px] sm:text-[10px] font-bold text-[#7A2414] whitespace-nowrap">
-                  {game.categoryLabel}
-                </span>
+          <div className="relative z-10 w-28 sm:w-32 aspect-video rounded-md border-[1.5px] border-[#8C7351] overflow-hidden bg-[#EBD9B2] flex items-center justify-center shadow-[0_3px_8px_rgba(46,28,8,0.22)]">
+            <img
+              src={`${game.previewImage}?v=20261128`}
+              alt={game.name}
+              onError={(e) => {
+                const target = e.currentTarget;
+                if (!target.dataset.fallback && target.src.includes('.png')) {
+                  target.dataset.fallback = 'jpg';
+                  target.src = target.src.replace('.png', '.jpg');
+                } else {
+                  target.style.display = 'none';
+                }
+              }}
+              className="relative z-10 w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none bg-[#1E2E4B]">
+              {game.id === 'answer_meteor' ? (
+                <Rocket className="w-6 h-6 text-[#F5D273]" />
+              ) : game.id === 'escape_the_school' ? (
+                <Skull className="w-6 h-6 text-[#F5D273]" />
+              ) : game.id === 'quiz_jenga_3d' ? (
+                <Layers className="w-6 h-6 text-[#F5D273]" />
+              ) : game.id === 'bear_cashier' ? (
+                <Store className="w-6 h-6 text-[#F5D273]" />
+              ) : game.id === 'whack_a_mole' ? (
+                <Volume2 className="w-6 h-6 text-[#F5D273]" />
+              ) : (
+                <Gamepad2 className="w-6 h-6 text-[#F5D273]/70" />
               )}
             </div>
+          </div>
+        </div>
 
-            <p className="text-[11px] sm:text-xs text-[#3F2912]/90 line-clamp-2 leading-snug mb-2">
-              {game.description}
-            </p>
+        {/* Editorial Text & Actions */}
+        <div className="flex-1 min-w-0 flex flex-col items-start text-left">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 w-full mb-0.5">
+            <h3 className="font-extrabold text-[13px] sm:text-sm text-[#3A2618] leading-tight truncate">
+              {displayNumber}. {game.englishTitle}
+            </h3>
+            {game.categoryLabel && (
+              <span className="px-2 py-0.5 bg-[#EFE2C6] border border-[#C9B38C] rounded-md text-[9px] sm:text-[10px] font-bold text-[#6E4927] whitespace-nowrap">
+                {game.categoryLabel}
+              </span>
+            )}
+          </div>
 
-            <div className={`flex items-center gap-1.5 ${isImageLeft ? 'justify-start' : 'justify-end'}`}>
-              <button
-                type="button"
-                onClick={() => setActivePreviewGame(game)}
-                className="px-2.5 py-0.5 bg-[#8C2418] hover:bg-[#701B11] text-[#FFF7E8] border border-[#4A140E] rounded-lg text-[10px] sm:text-[11px] font-extrabold shadow-[0_1.5px_0_#4A140E] active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
-              >
-                <Play className="w-2.5 h-2.5 fill-current" />
-                <span>เล่นตัวอย่าง</span>
-              </button>
+          <div className="text-[11px] font-bold text-[#8F4A42] mb-1 truncate w-full">
+            {game.name}
+          </div>
+
+          <p className="text-[10px] sm:text-[11px] text-[#5E452C]/90 line-clamp-2 leading-snug mb-2">
+            {game.description}
+          </p>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActivePreviewGame(game)}
+              className="px-2.5 py-1 bg-[#8F4A42] hover:bg-[#753A33] text-[#FAF4E4] border border-[#5C2A24] rounded-lg text-[10px] sm:text-[11px] font-bold shadow-[0_1.5px_0_#5C2A24] active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
+            >
+              <Play className="w-2.5 h-2.5 fill-current" />
+              <span>เล่นตัวอย่าง</span>
+            </button>
+            {displayNumber <= 7 ? (
               <button
                 type="button"
                 onClick={() => handleSelectTemplateAndGoToBuilder(game.id)}
-                className="px-2.5 py-0.5 bg-[#EBD9B2] hover:bg-[#DCA446] border border-[#5E4225] rounded-lg text-[10px] sm:text-[11px] font-bold text-[#38250C] shadow-[0_1px_0_#5E4225] active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1 bg-[#EEDCBA] hover:bg-[#E0C898] border border-[#A88F68] rounded-lg text-[10px] sm:text-[11px] font-bold text-[#3A2618] shadow-[0_1px_0_#A88F68] active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
               >
                 <Wand2 className="w-2.5 h-2.5" />
                 <span>สร้างเกมนี้</span>
               </button>
-            </div>
+            ) : (
+              <span className="px-2 py-0.5 bg-[#748F6E]/15 border border-[#748F6E]/40 rounded-md text-[9px] sm:text-[10px] font-semibold text-[#475E42] whitespace-nowrap">
+                เล่นได้ทันที
+              </span>
+            )}
           </div>
         </div>
-        {idxOnPage < totalOnPage - 1 && (
-          <div className="mx-6 sm:mx-10 flex items-center gap-2 opacity-65 pointer-events-none shrink-0">
-            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[#7A2E1D]/45 to-[#7A2E1D]/45" />
-            <span className="w-1.5 h-1.5 rotate-45 bg-[#7A2E1D]/50 shrink-0" />
-            <div className="flex-1 h-px bg-gradient-to-l from-transparent via-[#7A2E1D]/45 to-[#7A2E1D]/45" />
-          </div>
-        )}
-      </React.Fragment>
+      </div>
     );
   };
 
@@ -934,7 +1046,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
       {/* ============================================================ */}
       {(isOpen || animPhase === 'opening' || animPhase === 'closing') && (
         <div
-          className={`relative w-full max-w-[min(1220px,calc(100vw-6rem))] h-full max-h-[calc(100vh-2.2rem)] flex flex-col items-center justify-center min-h-0 ${animPhase === 'opening'
+          className={`relative w-full max-w-[min(1180px,calc(100vw-11rem))] h-full max-h-[calc(100vh-2.4rem)] flex flex-col items-center justify-center min-h-0 ${animPhase === 'opening'
             ? 'animate-in fade-in zoom-in-95 duration-500'
             : animPhase === 'closing'
               ? 'transition-all duration-500 scale-95 opacity-50'
@@ -942,44 +1054,85 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
             }`}
         >
 
-          {/* Main Book Shell (Deep Antique Brown Leather Backing) */}
-          <div className="relative w-full h-full max-h-full rounded-[2rem] border-[4px] border-[#5E4225] bg-[#2E1E12] p-2 sm:p-3 md:p-3.5 shadow-[0_25px_60px_rgba(0,0,0,0.85)] flex flex-col min-h-0">
+          {/* Main Book Shell (Field Journal Rich Leather Cover with Stitched Trim) */}
+          <div className="relative w-full h-full max-h-full rounded-[1.4rem] border-[3px] border-[#2C1A0E] bg-gradient-to-br from-[#5A3D28] via-[#472F1E] to-[#362215] p-2.5 sm:p-3.5 shadow-[0_28px_65px_rgba(0,0,0,0.75)] flex flex-col min-h-0">
+            {/* Subtle Leather Stitching Inside Cover Edge */}
+            <div className="pointer-events-none absolute inset-1.5 rounded-[1.1rem] border border-dashed border-[#A68362]/30 z-0" />
 
-            {/* Bookmark Tabs Protruding Outside on Right Edge */}
-            <div className="absolute left-[calc(100%-2px)] top-8 sm:top-12 flex flex-col gap-2.5 z-40">
+            {/* Left-Side Colorful Stitched Index Tabs (Field Journal Style) */}
+            <div className="hidden md:flex absolute right-[calc(100%-3px)] top-6 sm:top-8 flex-col items-end gap-2 z-40">
+              {/* Top Linen Journal Badge Tab */}
+              <div className="px-3.5 py-2 rounded-l-xl border-2 border-r-0 border-[#5E4225] bg-[#E8D8B8] text-[#3A2618] shadow-[-3px_3px_6px_rgba(0,0,0,0.35)] text-right">
+                <div className="text-[11px] font-extrabold tracking-wide leading-tight">FIELD JOURNAL</div>
+                <div className="text-[9px] font-bold text-[#7A5433]">คลังเกมการศึกษา</div>
+              </div>
+
+              {/* Tab 1: สารบัญ & เกม 1-3 (Dusty Rose) */}
               <button
                 type="button"
-                onClick={() => handleFlipToSpread(currentSpread <= 3 ? (currentSpread < 3 ? currentSpread + 1 : 1) : 1)}
-                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-r-2xl border-[3px] border-[#5E4225] border-l-0 text-xs sm:text-sm font-extrabold shadow-[3px_4px_0_#5E4225] transition-all cursor-pointer whitespace-nowrap ${currentSpread <= 3
-                  ? 'bg-[#EBD9B2] text-[#38250C] translate-x-1 shadow-[4px_4px_0_#5E4225]'
-                  : 'bg-[#C7AD80] text-[#4A3414] hover:bg-[#D5BE92]'
+                onClick={() => handleFlipToSpread(1)}
+                className={`px-3.5 py-1.5 rounded-l-xl border-2 border-r-0 border-[#3A2218] text-xs font-extrabold shadow-[-3px_3px_5px_rgba(0,0,0,0.3)] transition-all cursor-pointer whitespace-nowrap ${currentSpread === 1
+                    ? 'bg-[#C47D75] text-[#FFF9EE] -translate-x-1.5 pr-4'
+                    : 'bg-[#A6655E] text-[#F5E6DF] hover:bg-[#C47D75]'
                   }`}
-                title="เปิดหน้าตัวอย่างเกม"
               >
-                หน้าตัวอย่างเกม
+                สารบัญ • เกม 1–3
               </button>
 
+              {/* Tab 2: เกม 4-7 (Slate Blue) */}
               <button
                 type="button"
-                onClick={() => handleFlipToSpread(4)}
-                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-r-2xl border-[3px] border-[#5E4225] border-l-0 text-xs sm:text-sm font-extrabold shadow-[3px_4px_0_#5E4225] transition-all cursor-pointer whitespace-nowrap ${currentSpread === 4
-                  ? 'bg-[#DCA446] text-[#2E1C08] translate-x-1 shadow-[4px_4px_0_#5E4225]'
-                  : 'bg-[#B88533] text-[#241505] hover:bg-[#DCA446]'
+                onClick={() => handleFlipToSpread(2)}
+                className={`px-3.5 py-1.5 rounded-l-xl border-2 border-r-0 border-[#283847] text-xs font-extrabold shadow-[-3px_3px_5px_rgba(0,0,0,0.3)] transition-all cursor-pointer whitespace-nowrap ${currentSpread === 2
+                    ? 'bg-[#6D89A3] text-[#FFF9EE] -translate-x-1.5 pr-4'
+                    : 'bg-[#56708A] text-[#E6EEF5] hover:bg-[#6D89A3]'
                   }`}
-                title="เปิดหน้าสร้างเกม"
               >
-                หน้าสร้างเกม
+                เกม 4–7
               </button>
 
+              {/* Tab 3: เกม 8-11 (Sage Green) */}
+              <button
+                type="button"
+                onClick={() => handleFlipToSpread(3)}
+                className={`px-3.5 py-1.5 rounded-l-xl border-2 border-r-0 border-[#2E3F2B] text-xs font-extrabold shadow-[-3px_3px_5px_rgba(0,0,0,0.3)] transition-all cursor-pointer whitespace-nowrap ${currentSpread === 3
+                    ? 'bg-[#748F6E] text-[#FFF9EE] -translate-x-1.5 pr-4'
+                    : 'bg-[#5A7355] text-[#EAF2E8] hover:bg-[#748F6E]'
+                  }`}
+              >
+                เกม 8–11
+              </button>
+
+              {/* Tab 4: ปิดสมุด (Muted Plum/Burgundy) */}
               <button
                 type="button"
                 onClick={handleCloseBook}
-                className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-r-2xl border-[3px] border-[#5E4225] border-l-0 text-xs sm:text-sm font-extrabold bg-[#A03D37] text-[#FFF4DE] hover:bg-[#B54640] shadow-[3px_4px_0_#5E4225] transition-all cursor-pointer whitespace-nowrap"
+                className="px-3.5 py-1.5 rounded-l-xl border-2 border-r-0 border-[#3B1D22] text-xs font-extrabold bg-[#7D4B53] text-[#FFF4DE] hover:bg-[#945A63] shadow-[-3px_3px_5px_rgba(0,0,0,0.3)] transition-all cursor-pointer whitespace-nowrap mt-1"
                 title="พับปิดสมุดกลับสู่หน้าปก"
               >
                 ปิดสมุด
               </button>
             </div>
+
+            {/* Signmaiden-Style Tucked Folded Map/Sheet Peeking Out Naturally from Top-Right Page Edge */}
+            {builderPaperPhase === 'folded' && (
+              <button
+                type="button"
+                onClick={() => handleFlipToSpread(4)}
+                className="hidden md:flex group absolute left-[calc(100%-22px)] top-10 sm:top-12 w-20 h-20 rounded-r-xl border-2 border-l-0 border-[#8C7351] bg-gradient-to-br from-[#F7EDD4] via-[#EBD9B2] to-[#D8BF8A] shadow-[4px_6px_14px_rgba(0,0,0,0.42)] flex-col items-center justify-center pl-4 pr-2 py-1.5 rotate-6 hover:rotate-2 hover:translate-x-2.5 transition-all duration-300 z-[5] cursor-pointer"
+                title="ดึงแผ่นกระดาษพับออกมาเพื่อเปิดหน้าสร้างเกม"
+              >
+                {/* Folded paper crease & inner shadow */}
+                <div className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-[#5E4225]/35 to-transparent" />
+                <div className="pointer-events-none absolute inset-x-2 top-1/2 h-px bg-[#8C6A3E]/35 -rotate-6" />
+                <div className="w-6 h-6 rounded-full bg-[#8F4A42] border border-[#5C2A24] flex items-center justify-center mb-1 shadow-xs group-hover:scale-110 transition-transform">
+                  <Wand2 className="w-3 h-3 text-[#FCE29B]" />
+                </div>
+                <span className="text-[10px] font-extrabold text-[#3A2618] leading-tight">
+                  สร้างเกม
+                </span>
+              </button>
+            )}
 
             {/* Unclipped 3D Page-Turn Layer (outside overflow-hidden so 3D rotation never flattens or clips) */}
             {pageFlipDir && (
@@ -1069,22 +1222,35 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
               </div>
             )}
 
-            {/* Dual Pages Container (Split left and right - Antique Brown Parchment) */}
+            {/* Dual Pages Container (Field Journal Open Spread with Layered Page Edges) */}
             <div
-              className="relative w-full h-full min-h-0 flex-1 grid grid-cols-1 md:grid-cols-2 rounded-2xl border-[3.5px] border-[#5E4225] overflow-hidden shadow-inner bg-[#E4CF9F]"
+              className="relative z-10 w-full h-full min-h-0 flex-1 grid grid-cols-1 md:grid-cols-2 rounded-xl border-2 border-[#6E5338] overflow-hidden shadow-[0_4px_16px_rgba(0,0,0,0.45)] bg-[#F3E9D2]"
             >
+              {/* Layered Paper Stack Edge Effect (Left & Right) */}
+              <div
+                className="hidden md:block pointer-events-none absolute inset-y-0 left-0 w-2.5 z-30 opacity-85"
+                style={{
+                  backgroundImage: 'repeating-linear-gradient(90deg, #C7B38E 0px, #EDE0C4 1.5px, #B09B76 2.5px)',
+                }}
+              />
+              <div
+                className="hidden md:block pointer-events-none absolute inset-y-0 right-0 w-2.5 z-30 opacity-85"
+                style={{
+                  backgroundImage: 'repeating-linear-gradient(90deg, #B09B76 0px, #EDE0C4 1.5px, #C7B38E 2.5px)',
+                }}
+              />
 
-              {/* Central Spine with Antique Brass Binder Ring Clips (Desktop only) */}
-              <div className="hidden md:flex absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-8 bg-[#4A3414]/15 border-x border-[#5E4225]/30 flex-col items-center justify-between py-4 z-30 pointer-events-none">
-                {[...Array(8)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="w-8 h-3 rounded-full bg-gradient-to-r from-[#A0762E] via-[#E5BA5A] to-[#A0762E] border-2 border-[#4A3414] shadow-md flex items-center justify-between px-1"
-                  >
-                    <div className="w-1.5 h-1.5 rounded-full bg-[#E4CF9F]" />
-                    <div className="w-1.5 h-1.5 rounded-full bg-[#E4CF9F]" />
-                  </div>
-                ))}
+              {/* Sewn Center Spine Gutter & Burgundy Ribbon Bookmark (Desktop only) */}
+              <div className="hidden md:flex absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-8 sm:w-9 bg-gradient-to-r from-transparent via-[#4A321F]/25 to-transparent flex-col items-center z-30 pointer-events-none">
+                {/* Center sewn crease */}
+                <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-px bg-[#4A321F]/40" />
+                {/* Vertical Burgundy Ribbon Bookmark */}
+                <div
+                  className="w-2.5 h-[88%] bg-gradient-to-b from-[#8F4A42] via-[#7A3B34] to-[#632D27] shadow-[1px_2px_6px_rgba(0,0,0,0.35)]"
+                  style={{
+                    clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 94%, 0 100%)',
+                  }}
+                />
               </div>
 
               {/* ============================================================ */}
@@ -1096,17 +1262,20 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                   <div
                     style={parchmentPaperStyle}
                     onClick={(e) => handlePageClick(e, 'prev')}
-                    className="relative p-4 sm:p-5 flex flex-col justify-between h-full min-h-0 border-b md:border-b-0 md:border-r border-[#5E4225]/30 overflow-hidden cursor-pointer select-none"
-                    title="คลิกตรงไหนก็ได้บนกระดาษฝั่งซ้ายเพื่อพลิกปิดสมุด"
+                    className="relative p-4 sm:p-5 flex flex-col justify-between h-full min-h-0 border-b md:border-b-0 overflow-hidden cursor-pointer select-none"
                   >
-                    <VintagePageBorder />
+                    <VintagePageBorder side="left" />
                     <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
-                      <div className="px-3 sm:px-5 pt-2 sm:pt-3 pb-2.5 flex items-baseline justify-between shrink-0">
-                        <h2 className="font-extrabold text-lg sm:text-xl text-[#38250C] tracking-tight">
-                          สารบัญ
-                        </h2>
-                        <span className="text-[11px] sm:text-xs font-bold text-[#7A4E15]">
-                          คลัง {orderedGames.length} เกม &amp; หน้าสร้างเกม
+                      <div className="px-3 sm:px-5 pt-2 sm:pt-3 pb-2.5 flex items-center justify-between shrink-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[#748F6E] text-sm">❦</span>
+                          <h2 className="font-extrabold text-lg sm:text-xl text-[#3A2618] tracking-tight">
+                            สารบัญสมุดเกม
+                          </h2>
+                          <span className="text-[#748F6E] text-sm scale-x-[-1]">❦</span>
+                        </div>
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#C47D75]/20 border border-[#C47D75]/45 text-[10px] sm:text-xs font-bold text-[#7A3B34]">
+                          {orderedGames.length} เกม &amp; สร้างเกม
                         </span>
                       </div>
 
@@ -1140,24 +1309,25 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                           );
                         })}
 
-                        {/* กลุ่ม 2: แยกตั้งแต่เกมที่ 8 เป็นต้นไป (เกมที่ 8–10) */}
+                        {/* กลุ่ม 2: แยกตั้งแต่เกมที่ 8 เป็นต้นไป (เกมที่ 8–11) */}
                         <div className="pt-1.5 mt-0.5 border-t border-dashed border-[#8C6A3E]/40 space-y-1 sm:space-y-1.5">
                           <div className="px-1.5 flex items-center justify-between text-[10px] font-extrabold text-[#8C2418] tracking-wide">
                             <span>เกมอื่นๆ / ทั่วไป</span>
-                            <span className="text-[9px] text-[#7A4E15]/80 font-normal">หน้า 5</span>
+                            <span className="text-[9px] text-[#7A4E15]/80 font-normal">หน้า 5–6</span>
                           </div>
                           {orderedGames.slice(7).map((game, idx) => {
                             const actualIdx = idx + 7;
+                            const targetPage = actualIdx < 10 ? 5 : 6;
                             return (
                               <button
                                 key={game.id}
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  if (currentSpread !== 3) handleFlipToSpread(3);
+                                  handleFlipToSpread(3);
                                 }}
                                 className="group w-full flex items-baseline gap-2 text-left px-1.5 py-0.5 rounded-md hover:bg-[#5E4225]/10 transition-colors cursor-pointer"
-                                title={`เปิดไปหน้า 5: ${game.name}`}
+                                title={`เปิดไปหน้า ${targetPage}: ${game.englishTitle}`}
                               >
                                 <span className="font-bold text-xs sm:text-[13px] text-[#38250C] group-hover:text-[#1D3759] truncate">
                                   {actualIdx + 1}. {game.englishTitle}
@@ -1167,7 +1337,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                                 </span>
                                 <span className="flex-1 border-b-2 border-dotted border-[#8C6A3E]/45 mb-1 min-w-[16px]" />
                                 <span className="font-extrabold text-xs sm:text-[14px] text-[#C2412D] group-hover:scale-110 transition-transform tabular-nums shrink-0">
-                                  5
+                                  {targetPage}
                                 </span>
                               </button>
                             );
@@ -1205,7 +1375,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                         type="button"
                         onClick={handleCloseBook}
                         className="px-3 py-1 bg-[#EBD9B2] hover:bg-[#DCA446] border-2 border-[#5E4225] rounded-lg text-[11px] sm:text-xs font-extrabold text-[#38250C] shadow-[0_1.5px_0_#5E4225] active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
-                        title="คลิกที่นี่ หรือคลิกตรงไหนก็ได้บนกระดาษฝั่งซ้ายเพื่อพลิกปิดสมุด"
+
                       >
                         <ChevronLeft className="w-3 h-3" />
                         <span>ปิดสมุด</span>
@@ -1222,7 +1392,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                     onClick={(e) => handlePageClick(e, 'next')}
                     className="relative p-4 sm:p-5 flex flex-col justify-between h-full min-h-0 overflow-hidden cursor-pointer select-none"
                   >
-                    <VintagePageBorder />
+                    <VintagePageBorder side="right" />
                     <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
                       <div className="px-2 pb-1.5 border-b border-[#7A2E1D]/30 flex items-baseline justify-between shrink-0">
                         <span className="font-extrabold text-[#8C2418] text-sm sm:text-base tracking-tight">
@@ -1248,7 +1418,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                         type="button"
                         onClick={() => handleFlipToSpread(2)}
                         className="px-3 py-1 bg-[#DCA446] hover:bg-[#E5BA5A] border-2 border-[#5E4225] rounded-lg text-[11px] sm:text-xs font-extrabold text-[#2E1C08] shadow-[0_1.5px_0_#5E4225] active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
-                        title="คลิกที่นี่ หรือคลิกตรงไหนก็ได้บนหน้ากระดาษเพื่อไปหน้าถัดไป"
+
                       >
                         <span>หน้าถัดไป</span>
                         <ChevronRight className="w-3 h-3" />
@@ -1267,10 +1437,9 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                   <div
                     style={parchmentPaperStyle}
                     onClick={(e) => handlePageClick(e, 'prev')}
-                    className="relative p-4 sm:p-5 flex flex-col justify-between h-full min-h-0 border-b md:border-b-0 md:border-r border-[#5E4225]/30 overflow-hidden cursor-pointer select-none"
-                    title="คลิกตรงไหนก็ได้บนหน้านี้เพื่อพลิกย้อนกลับ"
+                    className="relative p-4 sm:p-5 flex flex-col justify-between h-full min-h-0 border-b md:border-b-0 overflow-hidden cursor-pointer select-none"
                   >
-                    <VintagePageBorder />
+                    <VintagePageBorder side="left" />
                     <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
                       <div className="px-2 pb-1.5 border-b border-[#7A2E1D]/30 flex items-baseline justify-between shrink-0">
                         <span className="font-extrabold text-[#8C2418] text-sm sm:text-base tracking-tight">
@@ -1293,7 +1462,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                         type="button"
                         onClick={() => handleFlipToSpread(1)}
                         className="px-3 py-1 bg-[#EBD9B2] hover:bg-[#DCA446] border-2 border-[#5E4225] rounded-lg text-[11px] sm:text-xs font-bold text-[#38250C] shadow-[0_1.5px_0_#5E4225] active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
-                        title="คลิกที่นี่ หรือคลิกตรงไหนก็ได้บนหน้ากระดาษเพื่อย้อนกลับ"
+
                       >
                         <ChevronLeft className="w-3 h-3" />
                         <span>หน้าก่อนหน้า</span>
@@ -1309,9 +1478,8 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                     style={parchmentPaperStyle}
                     onClick={(e) => handlePageClick(e, 'next')}
                     className="relative p-4 sm:p-5 flex flex-col justify-between h-full min-h-0 overflow-hidden cursor-pointer select-none"
-                    title="คลิกตรงไหนก็ได้บนหน้านี้เพื่อพลิกไปหน้าถัดไป"
                   >
-                    <VintagePageBorder />
+                    <VintagePageBorder side="right" />
                     <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
                       <div className="px-2 pb-1.5 border-b border-[#7A2E1D]/30 flex items-baseline justify-between shrink-0">
                         <span className="font-extrabold text-[#8C2418] text-sm sm:text-base tracking-tight">
@@ -1322,10 +1490,42 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                         </span>
                       </div>
 
-                      <div className="flex-1 min-h-0 flex flex-col justify-start pt-3 sm:pt-4 overflow-y-auto">
-                        {orderedGames.slice(6, 7).map((game, idx) =>
-                          renderStorybookGameItem(game, idx + 7, idx, 1)
-                        )}
+                      <div className="flex-1 min-h-0 flex flex-col justify-between py-1 overflow-y-auto">
+                        {/* เกมที่ 7 */}
+                        <div className="shrink-0">
+                          {orderedGames.slice(6, 7).map((game, idx) =>
+                            renderStorybookGameItem(game, idx + 7, idx, 1)
+                          )}
+                        </div>
+
+                        {/* การ์ดเชิญชวนไปหน้าสร้างเกม */}
+                        <div className="flex-1 min-h-0 flex flex-col items-center justify-center text-center p-3 sm:p-4 bg-[#8C2418]/5 border border-dashed border-[#7A2E1D]/35 rounded-xl my-2">
+                          <div className="relative flex items-center justify-center mb-2">
+                            <div className="w-12 h-12 rounded-full bg-[#9E2A2B]/85 border-2 border-[#5C1A1B]/50 shadow-inner flex items-center justify-center">
+                              <Wand2 className="w-6 h-6 text-[#FFF7E8]" />
+                            </div>
+                            <div className="absolute w-16 h-16 rounded-full border border-dashed border-[#7A2E1D]/50 pointer-events-none" />
+                          </div>
+
+                          <h3 className="font-extrabold text-sm sm:text-base text-[#8C2418] mb-1">
+                            สร้างเกมการเรียนรู้เฉพาะบุคคล
+                          </h3>
+                          <p className="text-[11px] sm:text-xs text-[#4A3216] max-w-xs leading-relaxed mb-3">
+                            นำเนื้อหาบทเรียนจากลิงก์ OKRP, PDF หรือวิดีโอ มาสร้างชุดคำถามและประกอบเป็นเกม HTML เฉพาะกลุ่มได้ทันที
+                          </p>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleFlipToSpread(4);
+                            }}
+                            className="px-3.5 py-1.5 bg-[#8C2418] hover:bg-[#701B11] text-[#FFF7E8] border-2 border-[#4A140E] rounded-xl text-xs font-extrabold shadow-[0_2px_0_#4A140E] active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Sparkles className="w-3.5 h-3.5 text-[#F5D273]" />
+                            <span>เปิดหน้าสร้างเกม (หน้า 7–8)</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -1337,7 +1537,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                         type="button"
                         onClick={() => handleFlipToSpread(3)}
                         className="px-3 py-1 bg-[#DCA446] hover:bg-[#E5BA5A] border-2 border-[#5E4225] rounded-lg text-[11px] sm:text-xs font-extrabold text-[#2E1C08] shadow-[0_1.5px_0_#5E4225] active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
-                        title="คลิกที่นี่ หรือคลิกตรงไหนก็ได้บนหน้ากระดาษเพื่อไปหน้าถัดไป"
+
                       >
                         <span>หน้าถัดไป</span>
                         <ChevronRight className="w-3 h-3" />
@@ -1356,10 +1556,9 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                   <div
                     style={parchmentPaperStyle}
                     onClick={(e) => handlePageClick(e, 'prev')}
-                    className="relative p-4 sm:p-5 flex flex-col justify-between h-full min-h-0 border-b md:border-b-0 md:border-r border-[#5E4225]/30 overflow-hidden cursor-pointer select-none"
-                    title="คลิกตรงไหนก็ได้บนหน้านี้เพื่อพลิกย้อนกลับ"
+                    className="relative p-4 sm:p-5 flex flex-col justify-between h-full min-h-0 border-b md:border-b-0 overflow-hidden cursor-pointer select-none"
                   >
-                    <VintagePageBorder />
+                    <VintagePageBorder side="left" />
                     <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
                       <div className="px-2 pb-1.5 border-b border-[#7A2E1D]/30 flex items-baseline justify-between shrink-0">
                         <span className="font-extrabold text-[#8C2418] text-sm sm:text-base tracking-tight">
@@ -1371,7 +1570,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                       </div>
 
                       <div className="flex-1 min-h-0 flex flex-col justify-evenly py-1 overflow-y-auto">
-                        {orderedGames.slice(7).map((game, idx) =>
+                        {orderedGames.slice(7, 10).map((game, idx) =>
                           renderStorybookGameItem(game, idx + 8, idx, 3)
                         )}
                       </div>
@@ -1382,7 +1581,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                         type="button"
                         onClick={() => handleFlipToSpread(2)}
                         className="px-3 py-1 bg-[#EBD9B2] hover:bg-[#DCA446] border-2 border-[#5E4225] rounded-lg text-[11px] sm:text-xs font-bold text-[#38250C] shadow-[0_1.5px_0_#5E4225] active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
-                        title="คลิกที่นี่ หรือคลิกตรงไหนก็ได้บนหน้ากระดาษเพื่อย้อนกลับ"
+
                       >
                         <ChevronLeft className="w-3 h-3" />
                         <span>หน้าก่อนหน้า</span>
@@ -1393,37 +1592,55 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                     </div>
                   </div>
 
-                  {/* --- RIGHT PAGE (หน้า 6 • เตรียมพร้อมสร้างเกม) --- */}
+                  {/* --- RIGHT PAGE (หน้า 6 • เกมที่ 11 & เตรียมพร้อมสร้างเกม) --- */}
                   <div
                     style={parchmentPaperStyle}
                     onClick={(e) => handlePageClick(e, 'next')}
                     className="relative p-4 sm:p-5 flex flex-col justify-between h-full min-h-0 overflow-hidden cursor-pointer select-none"
-                    title="คลิกตรงไหนก็ได้บนหน้านี้เพื่อพลิกไปหน้าสร้างเกม"
                   >
-                    <VintagePageBorder />
-                    <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center text-center px-4">
-                      <div className="relative flex items-center justify-center mb-4">
-                        <div className="w-20 h-20 rounded-full bg-[#9E2A2B]/85 border-2 border-[#5C1A1B]/50 shadow-inner flex items-center justify-center">
-                          <Wand2 className="w-9 h-9 text-[#FFF7E8]" />
-                        </div>
-                        <div className="absolute w-24 h-24 rounded-full border border-dashed border-[#7A2E1D]/50 pointer-events-none" />
+                    <VintagePageBorder side="right" />
+                    <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
+                      <div className="px-2 pb-1.5 border-b border-[#7A2E1D]/30 flex items-baseline justify-between shrink-0">
+                        <span className="font-extrabold text-[#8C2418] text-sm sm:text-base tracking-tight">
+                          หน้า 6
+                        </span>
+                        <span className="text-[11px] font-bold text-[#7A4E15] italic">
+                          คลิกหน้ากระดาษเพื่อไปต่อ
+                        </span>
                       </div>
 
-                      <h3 className="font-extrabold text-lg sm:text-xl text-[#8C2418] mb-2">
-                        สร้างเกมการเรียนรู้เฉพาะบุคคล
-                      </h3>
-                      <p className="text-xs sm:text-sm text-[#4A3216] max-w-sm leading-relaxed mb-5">
-                        นำเนื้อหาบทเรียนจากลิงก์ OKRP, ไฟล์ PDF หรือวิดีโอ มาสร้างชุดคำถามและประกอบเป็นเกม HTML ที่ปรับแต่งให้เหมาะกับผู้เรียนแต่ละกลุ่มได้ทันที
-                      </p>
+                      {/* เกมที่ 11 */}
+                      <div className="py-2 shrink-0">
+                        {orderedGames.slice(10, 11).map((game, idx) =>
+                          renderStorybookGameItem(game, 11, idx, 1)
+                        )}
+                      </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleFlipToSpread(4)}
-                        className="px-4 py-2 bg-[#8C2418] hover:bg-[#701B11] text-[#FFF7E8] border-2 border-[#4A140E] rounded-xl text-xs sm:text-sm font-extrabold shadow-[0_3px_0_#4A140E] active:translate-y-0.5 transition-all flex items-center gap-2 cursor-pointer"
-                      >
-                        <Sparkles className="w-4 h-4 text-[#F5D273]" />
-                        <span>เปิดหน้าสร้างเกม (หน้า 7–8)</span>
-                      </button>
+                      {/* การ์ดเชิญชวนไปหน้าสร้างเกม */}
+                      <div className="flex-1 min-h-0 flex flex-col items-center justify-center text-center p-3 sm:p-4 bg-[#8C2418]/5 border border-dashed border-[#7A2E1D]/35 rounded-xl my-1">
+                        <div className="relative flex items-center justify-center mb-2">
+                          <div className="w-12 h-12 rounded-full bg-[#9E2A2B]/85 border-2 border-[#5C1A1B]/50 shadow-inner flex items-center justify-center">
+                            <Wand2 className="w-6 h-6 text-[#FFF7E8]" />
+                          </div>
+                          <div className="absolute w-16 h-16 rounded-full border border-dashed border-[#7A2E1D]/50 pointer-events-none" />
+                        </div>
+
+                        <h3 className="font-extrabold text-sm sm:text-base text-[#8C2418] mb-1">
+                          สร้างเกมการเรียนรู้เฉพาะบุคคล
+                        </h3>
+                        <p className="text-[11px] sm:text-xs text-[#4A3216] max-w-xs leading-relaxed mb-3">
+                          นำเนื้อหาบทเรียนจากลิงก์ OKRP, PDF หรือวิดีโอ มาสร้างชุดคำถามและประกอบเป็นเกม HTML เฉพาะกลุ่มได้ทันที
+                        </p>
+
+                        <button
+                          type="button"
+                          onClick={() => handleFlipToSpread(4)}
+                          className="px-3.5 py-1.5 bg-[#8C2418] hover:bg-[#701B11] text-[#FFF7E8] border-2 border-[#4A140E] rounded-xl text-xs font-extrabold shadow-[0_2px_0_#4A140E] active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-[#F5D273]" />
+                          <span>เปิดหน้าสร้างเกม (หน้า 7–8)</span>
+                        </button>
+                      </div>
                     </div>
 
                     <div className="relative z-10 pt-1.5 border-t border-[#7A2E1D]/25 flex items-center justify-between shrink-0">
@@ -1434,7 +1651,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                         type="button"
                         onClick={() => handleFlipToSpread(4)}
                         className="px-3 py-1 bg-[#DCA446] hover:bg-[#E5BA5A] border-2 border-[#5E4225] rounded-lg text-[11px] sm:text-xs font-extrabold text-[#2E1C08] shadow-[0_1.5px_0_#5E4225] active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
-                        title="คลิกที่นี่ หรือคลิกตรงไหนก็ได้บนหน้ากระดาษเพื่อไปหน้าสร้างเกม"
+
                       >
                         <span>หน้าสร้างเกม</span>
                         <ChevronRight className="w-3 h-3" />
@@ -1445,82 +1662,22 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
               )}
 
               {/* ============================================================ */}
-              {/* SPREAD 4: PAGES 7 & 8 (หน้าสร้างเกม - Game Builder) */}
+              {/* SPREAD 4: PAGES 7 & 8 (แผ่นกระดาษพับที่สอดไว้ในหนังสือ) */}
               {/* ============================================================ */}
               {currentSpread === 4 && (
                 <>
-                  {/* --- LEFT PAGE (หน้า 7 • สกัดเนื้อหา & กลุ่มผู้เรียน) --- */}
+                  {/* --- LEFT PAGE (หน้า 7 • หน้ากระดาษฝั่งซ้าย) --- */}
                   <div
                     style={parchmentPaperStyle}
                     onClick={(e) => handlePageClick(e, 'prev')}
-                    className="relative p-3 sm:p-4 md:p-5 flex flex-col justify-between h-full min-h-0 border-b md:border-b-0 md:border-r border-[#5E4225]/30 overflow-hidden cursor-pointer select-none"
-                    title="คลิกตรงไหนก็ได้บนกระดาษฝั่งซ้ายเพื่อพลิกย้อนกลับ"
+                    className="relative p-4 sm:p-5 flex flex-col justify-between h-full min-h-0 border-b md:border-b-0 overflow-hidden cursor-pointer select-none"
                   >
-                    <VintagePageBorder />
-                    <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
-                      <div className="px-2 pb-1.5 border-b border-[#7A2E1D]/30 flex items-baseline justify-between mb-2 shrink-0">
-                        <span className="font-extrabold text-[#8C2418] text-sm sm:text-base tracking-tight flex items-center gap-1.5">
-                          <Wand2 className="w-3.5 h-3.5 text-[#C2412D]" />
-                          <span>หน้า 7 • สกัดเนื้อหา &amp; กลุ่มผู้เรียน</span>
-                        </span>
-                        <span className="text-[11px] font-bold text-[#7A4E15] italic">
-                          สเต็ป 1
-                        </span>
-                      </div>
-
-                      <div className="flex-1 min-h-0 overflow-y-auto pr-1 sm:pr-1.5 space-y-3">
-                        <ContentSection
-                          lesson={lesson}
-                          onLessonChange={onLessonExtracted}
-                          isExtracting={isExtracting}
-                          setIsExtracting={setIsExtracting}
-                        />
-
-                        <LearnerTypeSection
-                          selectedCategories={selectedCategories}
-                          onCategoriesChange={onCategoriesChange}
-                          features={features}
-                          onFeaturesChange={onFeaturesChange}
-                          autoEnabledKeys={autoEnabledKeys}
-                          difficulty={difficulty}
-                          onDifficultyChange={onDifficultyChange}
-                          choicesCount={choicesCount}
-                          onChoicesCountChange={onChoicesCountChange}
-                          hintTimeSec={hintTimeSec}
-                          onHintTimeSecChange={onHintTimeChange}
-                          sessionTimeMin={sessionTimeMin}
-                          onSessionTimeMinChange={onSessionTimeChange}
-                          timerEnabled={timerEnabled}
-                          onTimerEnabledChange={onTimerEnabledChange}
-                        />
-
-                        {lesson?.recommendation?.recommendedTemplates && (
-                          <RecommendationSection
-                            recommendations={lesson.recommendation.recommendedTemplates}
-                            selectedTemplateId={selectedTemplateId}
-                            onSelectTemplate={onTemplateSelect}
-                          />
-                        )}
-
-                        <TemplateSection
-                          selectedTemplateId={selectedTemplateId}
-                          onTemplateChange={onTemplateSelect}
-                          selectedCategories={selectedCategories}
-                        />
-
-                        <div className="pt-2">
-                          <CreateGameButton
-                            lesson={lesson}
-                            selectedCategories={selectedCategories}
-                            selectedTemplateId={selectedTemplateId}
-                            questionsCount={questions.length}
-                            isGeneratingQuestions={isGeneratingQuestions}
-                            isGeneratingGame={isGeneratingGame}
-                            onGenerateQuestions={onGenerateQuestions}
-                            onGenerateGame={onGenerateGame}
-                          />
-                        </div>
-                      </div>
+                    <VintagePageBorder side="left" />
+                    <div className="relative z-10 flex-1 min-h-0 flex flex-col justify-center items-center text-center px-4 opacity-40 pointer-events-none">
+                      <BookOpen className="w-12 h-12 text-[#8C6A3E] mb-2" />
+                      <span className="text-xs font-bold text-[#7A4E15] italic">
+                        คลิกหน้ากระดาษเพื่อย้อนกลับ
+                      </span>
                     </div>
 
                     <div className="relative z-10 pt-1.5 border-t border-[#7A2E1D]/25 flex items-center justify-between shrink-0 bg-transparent">
@@ -1528,7 +1685,6 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                         type="button"
                         onClick={() => handleFlipToSpread(3)}
                         className="px-3 py-1 bg-[#EBD9B2] hover:bg-[#DCA446] border-2 border-[#5E4225] rounded-lg text-[11px] sm:text-xs font-bold text-[#38250C] shadow-[0_1.5px_0_#5E4225] active:translate-y-0.5 transition-all flex items-center gap-1 cursor-pointer"
-                        title="คลิกที่นี่ หรือคลิกตรงไหนก็ได้บนหน้ากระดาษเพื่อย้อนกลับ"
                       >
                         <ChevronLeft className="w-3 h-3" />
                         <span>หน้าก่อนหน้า</span>
@@ -1539,136 +1695,55 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                     </div>
                   </div>
 
-                  {/* --- RIGHT PAGE (หน้า 8 • ชุดคำถาม & พรีวิวเกม) --- */}
+                  {/* --- RIGHT PAGE (หน้า 8 • แผ่นกระดาษที่ถูกพับสอดไว้) --- */}
                   <div
                     style={parchmentPaperStyle}
-                    onClick={(e) => handlePageClick(e, 'next')}
-                    className="relative p-3 sm:p-4 md:p-5 flex flex-col justify-between h-full min-h-0 overflow-hidden"
+                    className="relative p-4 sm:p-5 flex flex-col justify-between h-full min-h-0 overflow-hidden select-none"
                   >
-                    <VintagePageBorder />
-                    <div className="relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden">
-                      <div className="px-2 pb-1.5 border-b border-[#7A2E1D]/30 flex items-center justify-between mb-2 shrink-0">
-                        <span className="font-extrabold text-[#8C2418] text-sm sm:text-base tracking-tight">
-                          หน้า 8 • ชุดคำถาม &amp; พรีวิว
+                    <VintagePageBorder side="right" />
+                    <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center p-3 sm:p-5">
+                      {/* Tactile Folded Parchment Packet */}
+                      <div
+                        onClick={unfoldBuilderPaper}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            unfoldBuilderPaper();
+                          }
+                        }}
+                        className="group relative w-full max-w-[300px] aspect-[4/5] bg-gradient-to-br from-[#FBF2DC] via-[#F2E0B6] to-[#E5CB94] border-[3px] border-[#6E4927] rounded-2xl shadow-[0_14px_28px_rgba(46,28,8,0.32),inset_0_2px_0_rgba(255,255,255,0.6)] p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_36px_rgba(46,28,8,0.4)]"
+                        title="คลิกเพื่อคลี่แผ่นกระดาษออกเต็มจอ"
+                      >
+                        {/* 4-Panel Accordion Fold Stacked Edge Illusion */}
+                        <div className="absolute top-3 bottom-3 -right-2 w-3 bg-[#E3C78F] border-2 border-l-0 border-[#6E4927] rounded-r-xl -z-10" />
+                        <div className="absolute top-5 bottom-5 -right-3.5 w-3 bg-[#D4B377] border-2 border-l-0 border-[#6E4927] rounded-r-xl -z-20" />
+                        <div className="absolute -top-1.5 left-3 right-3 h-3 bg-[#E3C78F] border-2 border-b-0 border-[#6E4927] rounded-t-xl -z-10" />
+                        {/* Horizontal & vertical paper fold crease lines */}
+                        <div className="pointer-events-none absolute inset-x-0 top-1/2 h-[1.5px] bg-gradient-to-r from-transparent via-[#7A4E15]/30 to-transparent" />
+                        <div className="pointer-events-none absolute inset-y-0 left-1/2 w-[1.5px] bg-gradient-to-b from-transparent via-[#7A4E15]/25 to-transparent" />
+                        {/* Dashed inner stitching */}
+                        <div className="pointer-events-none absolute inset-3 rounded-xl border border-dashed border-[#8C6A3E]/50" />
+
+                        {/* Crimson Wax Seal with Classic Book Crest */}
+                        <div className="relative mb-4">
+                          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#A62D24] to-[#6E1710] border-2 border-[#4A140E] shadow-[0_4px_10px_rgba(74,20,14,0.45),inset_0_2px_3px_rgba(255,220,180,0.35)] flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <BookOpen className="w-7 h-7 text-[#FCE29B]" />
+                          </div>
+                        </div>
+
+                        <h4 className="font-extrabold text-base sm:text-lg text-[#38250C] mb-1.5">
+                          แผ่นงานสร้างเกม
+                        </h4>
+                        <p className="text-[11px] sm:text-xs text-[#5E3E1C] leading-relaxed mb-4 px-2">
+                          เปิดออกเพื่อสร้างและปรับแต่งเกม
+                        </p>
+
+                        <span className="px-4 py-1.5 rounded-xl bg-[#DCA446] group-hover:bg-[#E5BA5A] border-2 border-[#5E4225] text-xs font-extrabold text-[#2E1C08] shadow-[0_2px_0_#5E4225] transition-colors">
+                          คลี่ออก
                         </span>
-
-                        <div className="flex items-center gap-1 bg-[#DFCA9E]/80 p-0.5 rounded-lg border border-[#7A2E1D]/35">
-                          <button
-                            type="button"
-                            onClick={() => setPage6Tab('questions')}
-                            className={`px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-extrabold transition-all cursor-pointer ${page6Tab === 'questions'
-                              ? 'bg-[#8C2418] text-[#FFF7E8] shadow-xs'
-                              : 'text-[#38250C] hover:bg-[#EBD9B2]'
-                              }`}
-                          >
-                            รายการคำถาม ({questions.length})
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (!activeGameConfig && lesson && selectedTemplateId && questions.length > 0) {
-                                onGenerateGame();
-                              }
-                              setPage6Tab('game');
-                            }}
-                            className={`px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-extrabold transition-all cursor-pointer flex items-center gap-1 ${page6Tab === 'game'
-                              ? 'bg-[#5E4225] text-white shadow-xs'
-                              : 'text-[#38250C] hover:bg-[#EBD9B2]'
-                              }`}
-                          >
-                            <Gamepad2 className="w-3 h-3" />
-                            <span>พรีวิวเกม</span>
-                          </button>
-                        </div>
                       </div>
-
-                      {/* Tab 1: Questions Editor */}
-                      {page6Tab === 'questions' && (
-                        <div className="flex-1 min-h-0 overflow-y-auto pr-1 sm:pr-1.5 space-y-3">
-                          {questions.length > 0 ? (
-                            <>
-                              <QuestionEditorView
-                                questions={questions}
-                                onQuestionsChange={onQuestionsChange}
-                                templateId={selectedTemplateId || 'categorize'}
-                                selectedCategories={selectedCategories}
-                                onViewLessonContent={() => handleFlipToSpread(4)}
-                                onProceedToGame={() => {
-                                  if (!activeGameConfig && lesson && selectedTemplateId) {
-                                    onGenerateGame();
-                                  }
-                                  setPage6Tab('game');
-                                }}
-                              />
-                              <div className="pt-2 flex justify-end">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (!activeGameConfig && lesson && selectedTemplateId) {
-                                      onGenerateGame();
-                                    }
-                                    setPage6Tab('game');
-                                  }}
-                                  className="w-full py-2 bg-gradient-to-r from-[#25456E] to-[#1D3759] hover:from-[#2D5385] hover:to-[#25456E] text-white border-2 border-[#5E4225] rounded-xl text-xs font-extrabold shadow-[0_2px_0_#5E4225] active:translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                                >
-                                  <Gamepad2 className="w-3.5 h-3.5" />
-                                  <span>สร้างและทดลองเล่นเกม (เปิดพรีวิว) ▶</span>
-                                </button>
-                              </div>
-                            </>
-                          ) : (
-                            <div className="py-12 text-center flex flex-col items-center justify-center px-4">
-                              <div className="w-14 h-14 rounded-2xl bg-[#F8F0DC] border-2 border-[#5E4225] flex items-center justify-center mb-2 shadow-[0_2px_0_#5E4225]">
-                                <BookOpen className="w-7 h-7 text-[#7A4E15]" />
-                              </div>
-                              <h4 className="font-extrabold text-[#38250C] text-xs sm:text-sm mb-1">
-                                ยังไม่มีรายการคำถาม
-                              </h4>
-                              <p className="text-[11px] text-[#523A1E] max-w-xs leading-relaxed mb-3">
-                                กรุณาใส่เนื้อหาบทเรียนในหน้า 5 (ซ้าย) แล้วกดปุ่ม &quot;สร้างชุดคำถามด้วย AI&quot; เพื่อเริ่มต้น
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Tab 2: Game Live Preview & Container */}
-                      {page6Tab === 'game' && (
-                        <div className="flex-1 min-h-0 overflow-y-auto pr-1 sm:pr-1.5">
-                          {activeGameConfig ? (
-                            <GameContainer
-                              config={activeGameConfig}
-                              lesson={activeGameConfig.lesson}
-                              onRestartConfig={() => setPage6Tab('questions')}
-                              onEditQuestions={() => setPage6Tab('questions')}
-                              onNavigateToShowcase={() => handleFlipToSpread(1)}
-                            />
-                          ) : (
-                            <div className="py-12 text-center flex flex-col items-center justify-center px-4">
-                              <div className="w-14 h-14 rounded-2xl bg-[#F8F0DC] border-2 border-[#5E4225] flex items-center justify-center mb-2 shadow-[0_2px_0_#5E4225]">
-                                <Gamepad2 className="w-7 h-7 text-[#7A4E15]" />
-                              </div>
-                              <h4 className="font-extrabold text-[#38250C] text-xs sm:text-sm mb-1">
-                                กำลังรอการสร้างเกม
-                              </h4>
-                              <p className="text-[11px] text-[#523A1E] max-w-xs leading-relaxed mb-3">
-                                กดสร้างเกมจากคำถามที่มีอยู่เพื่อทดลองเล่นบนหน้ากระดาษได้ทันที
-                              </p>
-                              {questions.length > 0 && (
-                                <button
-                                  type="button"
-                                  onClick={onGenerateGame}
-                                  disabled={isGeneratingGame}
-                                  className="px-3.5 py-1.5 bg-gradient-to-r from-[#DCA446] to-[#C9933B] hover:from-[#E5BA5A] hover:to-[#DCA446] text-[#2E1C08] border-2 border-[#5E4225] rounded-xl text-xs font-extrabold shadow-[0_2px_0_#5E4225] active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5"
-                                >
-                                  <Sparkles className="w-3.5 h-3.5" />
-                                  <span>{isGeneratingGame ? 'กำลังประกอบเกม...' : 'ประกอบเกมเดี๋ยวนี้'}</span>
-                                </button>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      )}
                     </div>
 
                     <div className="relative z-10 pt-1.5 border-t border-[#7A2E1D]/25 flex items-center justify-between shrink-0 bg-transparent">
@@ -1688,6 +1763,350 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                 </>
               )}
 
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* FULL-SCREEN UNFOLDED PARCHMENT SHEET (หน้าสร้างเกมเต็มจอ) */}
+      {/* ============================================================ */}
+      {isOpen && currentSpread === 4 && builderPaperPhase !== 'folded' && (
+        <div
+          className={`fixed inset-0 z-50 flex flex-col p-2 sm:p-3 overflow-hidden ${builderPaperPhase === 'unfolding'
+              ? 'animate-paper-unfold'
+              : builderPaperPhase === 'folding'
+                ? 'animate-paper-fold'
+                : ''
+            }`}
+          style={parchmentPaperStyle}
+        >
+          {/* 4-Panel Accordion Fold (พับขนาน 3 ทบ 4 ตอน) 3D Overlay */}
+          {(builderPaperPhase === 'unfolding' || builderPaperPhase === 'folding') && (
+            <div className="pointer-events-none fixed inset-0 z-30 flex" style={{ perspective: '2000px' }}>
+              {[0, 1, 2, 3].map((panelIdx) => {
+                const isOdd = panelIdx % 2 === 0;
+                const animClass =
+                  builderPaperPhase === 'unfolding'
+                    ? isOdd
+                      ? 'animate-accordion-odd-open'
+                      : 'animate-accordion-even-open'
+                    : isOdd
+                      ? 'animate-accordion-odd-close'
+                      : 'animate-accordion-even-close';
+                return (
+                  <div
+                    key={panelIdx}
+                    style={{
+                      animationDelay:
+                        builderPaperPhase === 'unfolding'
+                          ? `${(3 - panelIdx) * 45}ms`
+                          : `${panelIdx * 40}ms`,
+                    }}
+                    className={`relative w-1/4 h-full bg-gradient-to-br from-[#FBF2DC] via-[#F2E0B6] to-[#E5CB94] border-y-[3px] border-[#6E4927] ${
+                      panelIdx === 0
+                        ? 'border-l-[3px] rounded-l-2xl'
+                        : panelIdx === 3
+                          ? 'border-r-[3px] rounded-r-2xl'
+                          : 'border-l border-[#8C6A3E]/40'
+                    } ${
+                      isOdd
+                        ? 'shadow-[inset_-22px_0_32px_rgba(74,46,24,0.16)]'
+                        : 'shadow-[inset_22px_0_32px_rgba(255,250,235,0.32)]'
+                    } ${animClass}`}
+                  >
+                    {/* Matching inner dashed stitching */}
+                    <div
+                      className={`pointer-events-none absolute inset-y-3 border-y border-dashed border-[#8C6A3E]/45 ${
+                        panelIdx === 0
+                          ? 'left-3 right-0 border-l rounded-l-xl'
+                          : panelIdx === 3
+                            ? 'left-0 right-3 border-r rounded-r-xl'
+                            : 'inset-x-0'
+                      }`}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Framed Parchment Sheet Container (keeps all content cleanly inside the border) */}
+          <div
+            className={`relative z-10 flex-1 min-h-0 flex flex-col border-2 border-[#7A4E15]/40 rounded-2xl overflow-hidden ${builderPaperPhase === 'unfolding'
+                ? 'animate-paper-content-in'
+                : builderPaperPhase === 'folding'
+                  ? 'animate-paper-content-out'
+                  : ''
+              }`}
+          >
+            {/* Top Bar */}
+            <header className="relative z-10 px-4 sm:px-6 py-2.5 sm:py-3 border-b-2 border-[#7A2E1D]/30 bg-[#EFE0BA]/85 backdrop-blur-xs flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#8C2418] border-2 border-[#4A140E] flex items-center justify-center shadow-[0_2px_0_#4A140E]">
+                  <Wand2 className="w-4 h-4 text-[#FCE29B]" />
+                </div>
+                <div>
+                  <h2 className="font-extrabold text-[#8C2418] text-sm sm:text-lg leading-tight">
+                    หน้าสร้างเกมการเรียนรู้
+                  </h2>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => foldBuilderPaper()}
+                  className="px-3 py-1.5 bg-[#EBD9B2] hover:bg-[#E2CA96] border-2 border-[#5E4225] rounded-xl text-xs font-extrabold text-[#38250C] shadow-[0_2px_0_#5E4225] active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer"
+                  title="พับแผ่นกระดาษเก็บไว้ในหน้าสมุด"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>พับกระดาษเก็บ</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleFlipToSpread(1)}
+                  className="px-3 py-1.5 bg-[#8C2418] hover:bg-[#701B11] border-2 border-[#4A140E] rounded-xl text-xs font-extrabold text-[#FFF7E8] shadow-[0_2px_0_#4A140E] active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>กลับสู่สารบัญ</span>
+                </button>
+              </div>
+            </header>
+
+            {/* Spacious Full-Screen 2-Column Workspace */}
+            <div className="relative z-10 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 p-2.5 sm:p-4 overflow-hidden">
+              {/* Left Column: สกัดเนื้อหา & ตั้งค่าเกม */}
+              <section className="lg:col-span-5 min-w-0 flex flex-col min-h-0 bg-[#FAF2DD]/80 border-2 border-[#7A2E1D]/30 rounded-2xl p-2.5 sm:p-3 shadow-[0_4px_14px_rgba(74,46,24,0.08)] overflow-hidden">
+                <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1 space-y-2.5 scrollbar-thin">
+                  <ContentSection
+                    lesson={lesson}
+                    onLessonChange={onLessonExtracted}
+                    isExtracting={isExtracting}
+                    setIsExtracting={setIsExtracting}
+                  />
+
+                  <LearnerTypeSection
+                    selectedCategories={selectedCategories}
+                    onCategoriesChange={onCategoriesChange}
+                    features={features}
+                    onFeaturesChange={onFeaturesChange}
+                    autoEnabledKeys={autoEnabledKeys}
+                    difficulty={difficulty}
+                    onDifficultyChange={onDifficultyChange}
+                    choicesCount={choicesCount}
+                    onChoicesCountChange={onChoicesCountChange}
+                    hintTimeSec={hintTimeSec}
+                    onHintTimeSecChange={onHintTimeChange}
+                    sessionTimeMin={sessionTimeMin}
+                    onSessionTimeMinChange={onSessionTimeChange}
+                    timerEnabled={timerEnabled}
+                    onTimerEnabledChange={onTimerEnabledChange}
+                  />
+
+                  {lesson?.recommendation?.recommendedTemplates && (
+                    <RecommendationSection
+                      recommendations={lesson.recommendation.recommendedTemplates}
+                      selectedTemplateId={selectedTemplateId}
+                      onSelectTemplate={onTemplateSelect}
+                    />
+                  )}
+
+                  <TemplateSection
+                    selectedTemplateId={selectedTemplateId}
+                    onTemplateChange={onTemplateSelect}
+                    selectedCategories={selectedCategories}
+                  />
+                </div>
+
+                <div className="pt-3 mt-2 border-t border-[#7A2E1D]/20 shrink-0">
+                  <CreateGameButton
+                    lesson={lesson}
+                    selectedCategories={selectedCategories}
+                    selectedTemplateId={selectedTemplateId}
+                    questionsCount={questions.length}
+                    isGeneratingQuestions={isGeneratingQuestions}
+                    isGeneratingGame={isGeneratingGame}
+                    onGenerateQuestions={onGenerateQuestions}
+                    onGenerateGame={onGenerateGame}
+                  />
+                </div>
+              </section>
+
+              {/* Right Column: เนื้อหาที่ถอดได้ / ชุดคำถาม / พรีวิวเกม */}
+              <section className="lg:col-span-7 min-w-0 flex flex-col min-h-0 bg-[#FAF2DD]/80 border-2 border-[#7A2E1D]/30 rounded-2xl p-2.5 sm:p-3.5 shadow-[0_4px_14px_rgba(74,46,24,0.08)] overflow-hidden">
+                <div className="pb-2 mb-3 border-b border-[#7A2E1D]/25 flex flex-wrap items-center justify-end gap-2 shrink-0">
+                  <div className="flex items-center gap-1 bg-[#DFCA9E]/85 p-1 rounded-xl border border-[#7A2E1D]/35">
+                    {lesson && (
+                      <button
+                        type="button"
+                        onClick={() => setPage6Tab('content')}
+                        className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${page6Tab === 'content'
+                            ? 'bg-[#8C2418] text-[#FFF7E8] shadow-xs'
+                            : 'text-[#38250C] hover:bg-[#EBD9B2]'
+                          }`}
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        <span>เนื้อหาที่ถอดได้</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setPage6Tab('questions')}
+                      className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${page6Tab === 'questions'
+                          ? 'bg-[#8C2418] text-[#FFF7E8] shadow-xs'
+                          : 'text-[#38250C] hover:bg-[#EBD9B2]'
+                        }`}
+                    >
+                      รายการคำถาม ({questions.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!activeGameConfig && lesson && selectedTemplateId && questions.length > 0) {
+                          onGenerateGame();
+                        }
+                        setPage6Tab('game');
+                      }}
+                      className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${page6Tab === 'game'
+                          ? 'bg-[#5E4225] text-white shadow-xs'
+                          : 'text-[#38250C] hover:bg-[#EBD9B2]'
+                        }`}
+                    >
+                      <Gamepad2 className="w-3.5 h-3.5" />
+                      <span>พรีวิวเกม</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Tab 0: Extracted Lesson Content */}
+                {page6Tab === 'content' && (
+                  <div className="flex-1 min-h-0 overflow-y-auto pr-2">
+                    {lesson ? (
+                      <ExtractedLessonView
+                        lesson={lesson}
+                        questionsCount={questions.length}
+                        onNavigateToQuestions={() => setPage6Tab('questions')}
+                        onGenerateQuestions={onGenerateQuestions}
+                        isGeneratingQuestions={isGeneratingQuestions}
+                      />
+                    ) : (
+                      <div className="py-16 text-center flex flex-col items-center justify-center px-4">
+                        <div className="w-16 h-16 rounded-2xl bg-[#F8F0DC] border-2 border-[#5E4225] flex items-center justify-center mb-3 shadow-[0_2px_0_#5E4225]">
+                          <BookOpen className="w-8 h-8 text-[#7A4E15]" />
+                        </div>
+                        <h4 className="font-extrabold text-[#38250C] text-sm sm:text-base mb-1">
+                          ยังไม่มีข้อมูลเนื้อหาที่ถอด
+                        </h4>
+                        <p className="text-xs sm:text-sm text-[#523A1E] max-w-md leading-relaxed">
+                          กรุณาใส่ลิงก์ OKRP หรืออัปโหลดไฟล์ในฝั่งซ้าย แล้วกดปุ่ม &quot;ถอดเนื้อหา&quot; เพื่อเริ่มต้น
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Tab 1: Questions Editor */}
+                {page6Tab === 'questions' && (
+                  <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1.5 space-y-3">
+                    {questions.length > 0 ? (
+                      <>
+                        <QuestionEditorView
+                          questions={questions}
+                          onQuestionsChange={onQuestionsChange}
+                          templateId={selectedTemplateId || 'categorize'}
+                          selectedCategories={selectedCategories}
+                          onViewLessonContent={() => setPage6Tab('content')}
+                          onProceedToGame={() => {
+                            if (!activeGameConfig && lesson && selectedTemplateId) {
+                              onGenerateGame();
+                            }
+                            setPage6Tab('game');
+                          }}
+                        />
+                        <div className="pt-2 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!activeGameConfig && lesson && selectedTemplateId) {
+                                onGenerateGame();
+                              }
+                              setPage6Tab('game');
+                            }}
+                            className="w-full py-2.5 bg-[#8C2418] hover:bg-[#701B11] text-[#FFF7E8] border-2 border-[#4A140E] rounded-xl text-sm font-extrabold shadow-[0_2px_0_#4A140E] active:translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                          >
+                            <Gamepad2 className="w-4 h-4 text-[#FCE29B]" />
+                            <span>สร้างและทดลองเล่นเกม</span>
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="py-16 text-center flex flex-col items-center justify-center px-4">
+                        <div className="w-16 h-16 rounded-2xl bg-[#F8F0DC] border-2 border-[#5E4225] flex items-center justify-center mb-3 shadow-[0_2px_0_#5E4225]">
+                          <BookOpen className="w-8 h-8 text-[#7A4E15]" />
+                        </div>
+                        <h4 className="font-extrabold text-[#38250C] text-sm sm:text-base mb-1">
+                          ยังไม่มีรายการคำถาม
+                        </h4>
+                        <p className="text-xs sm:text-sm text-[#523A1E] max-w-md leading-relaxed mb-4">
+                          {lesson
+                            ? 'ถอดเนื้อหาบทเรียนเรียบร้อยแล้ว กดปุ่ม "สร้างคำถามด้วย AI" ในฝั่งซ้าย หรือคลิกแท็บ "เนื้อหาที่ถอดได้" ด้านบนเพื่อตรวจสอบเนื้อหา'
+                            : 'กรุณาใส่เนื้อหาบทเรียนในฝั่งซ้าย แล้วกดปุ่ม "สร้างคำถามด้วย AI" เพื่อเริ่มต้น'}
+                        </p>
+                        {lesson && (
+                          <button
+                            type="button"
+                            onClick={() => setPage6Tab('content')}
+                            className="px-4 py-2 bg-[#8C2418] hover:bg-[#A32A1C] text-[#FFF7E8] rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-xs cursor-pointer"
+                          >
+                            <BookOpen className="w-4 h-4" />
+                            <span>ดูเนื้อหาที่ถอดได้</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Tab 2: Game Live Preview & Container */}
+                {page6Tab === 'game' && (
+                  <div className="flex-1 min-h-0 overflow-y-auto pr-2">
+                    {activeGameConfig ? (
+                      <GameContainer
+                        config={activeGameConfig}
+                        lesson={activeGameConfig.lesson}
+                        onRestartConfig={() => setPage6Tab('questions')}
+                        onEditQuestions={() => setPage6Tab('questions')}
+                        onNavigateToShowcase={() => handleFlipToSpread(1)}
+                      />
+                    ) : (
+                      <div className="py-16 text-center flex flex-col items-center justify-center px-4">
+                        <div className="w-16 h-16 rounded-2xl bg-[#F8F0DC] border-2 border-[#5E4225] flex items-center justify-center mb-3 shadow-[0_2px_0_#5E4225]">
+                          <Gamepad2 className="w-8 h-8 text-[#7A4E15]" />
+                        </div>
+                        <h4 className="font-extrabold text-[#38250C] text-sm sm:text-base mb-1">
+                          กำลังรอการสร้างเกม
+                        </h4>
+                        <p className="text-xs sm:text-sm text-[#523A1E] max-w-md leading-relaxed mb-4">
+                          กดสร้างเกมจากคำถามที่มีอยู่เพื่อทดลองเล่นได้ทันที
+                        </p>
+                        {questions.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={onGenerateGame}
+                            disabled={isGeneratingGame}
+                            className="px-4 py-2 bg-gradient-to-r from-[#DCA446] to-[#C9933B] hover:from-[#E5BA5A] hover:to-[#DCA446] text-[#2E1C08] border-2 border-[#5E4225] rounded-xl text-xs sm:text-sm font-extrabold shadow-[0_2px_0_#5E4225] active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5"
+                          >
+                            <Sparkles className="w-4 h-4" />
+                            <span>{isGeneratingGame ? 'กำลังประกอบเกม...' : 'ประกอบเกมเดี๋ยวนี้'}</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
             </div>
           </div>
         </div>
@@ -1723,15 +2142,17 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleSelectTemplateAndGoToBuilder(activePreviewGame.id)}
-                className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-gradient-to-r from-[#DCA446] to-[#C9933B] hover:from-[#E5BA5A] hover:to-[#DCA446] border-2 border-[#4A3414] rounded-xl text-xs font-extrabold text-[#2E1C08] shadow-[0_2px_0_#4A3414] active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer"
-              >
-                <Wand2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">สร้างเกมจากเทมเพลตนี้</span>
-                <span className="sm:hidden">สร้างเกม</span>
-              </button>
+              {orderedGames.slice(0, 7).some(g => g.id === activePreviewGame.id) && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectTemplateAndGoToBuilder(activePreviewGame.id)}
+                  className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-gradient-to-r from-[#DCA446] to-[#C9933B] hover:from-[#E5BA5A] hover:to-[#DCA446] border-2 border-[#4A3414] rounded-xl text-xs font-extrabold text-[#2E1C08] shadow-[0_2px_0_#4A3414] active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Wand2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">สร้างเกมจากเทมเพลตนี้</span>
+                  <span className="sm:hidden">สร้างเกม</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -1784,7 +2205,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
           <div className="flex-1 w-full h-full min-h-0 bg-black relative">
             <iframe
               id="preview-game-iframe"
-              src={`/template/${encodeURIComponent(activePreviewGame.filename)}`}
+              src={`/template/${encodeURIComponent(activePreviewGame.filename)}?t=${previewTimestamp}`}
               title={activePreviewGame.name}
               className="w-full h-full border-0 block"
               allow="autoplay; fullscreen; camera; microphone; display-capture"

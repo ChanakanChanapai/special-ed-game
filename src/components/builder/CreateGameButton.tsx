@@ -34,34 +34,16 @@ export const CreateGameButton: React.FC<CreateGameButtonProps> = ({
   const canCreateGame = hasContent && hasTemplate && hasQuestions && !isGeneratingGame;
 
   return (
-    <div className="bg-[#EBD9B2]/50 backdrop-blur-[2px] rounded-xl border border-[#7A2E1D]/35 p-3 sm:p-3.5 shadow-[0_1.5px_3px_rgba(94,66,37,0.12)] space-y-2">
+    <div
+      title=""
+      className="bg-[#EBD9B2]/50 backdrop-blur-[2px] rounded-xl border border-[#7A2E1D]/35 p-3 sm:p-3.5 shadow-[0_1.5px_3px_rgba(94,66,37,0.12)] space-y-2 select-none"
+    >
       {/* Informational Guidance */}
-      {!hasContent ? (
-        <div className="text-[11px] sm:text-xs text-[#5C3D1E] font-extrabold bg-[#E4CF9F]/70 p-2 rounded-lg border border-[#7A2E1D]/25 text-center">
-          ใส่ลิงก์ OKRP แล้วกด <span className="font-extrabold text-[#8C2418]">&quot;ถอดเนื้อหา&quot;</span>
-        </div>
-      ) : !hasTemplate ? (
+      {hasContent && !hasTemplate ? (
         <div className="text-[11px] sm:text-xs text-[#5C3D1E] font-extrabold bg-[#E4CF9F]/70 p-2 rounded-lg border border-[#7A2E1D]/25 text-center">
           เลือกเทมเพลตเกมในส่วนที่ 3
         </div>
-      ) : !hasQuestions ? (
-        <div className="text-[11px] sm:text-xs text-[#8C2418] font-extrabold bg-[#E4CF9F]/70 p-2 rounded-lg border border-[#7A2E1D]/25 text-center">
-          พร้อมสร้างคำถามด้วย AI
-        </div>
-      ) : (
-        <div className="text-xs text-[#38250C] font-extrabold bg-[#E4CF9F]/70 p-2 rounded-lg border border-[#7A2E1D]/25 flex items-center justify-between">
-          <span>คำถามพร้อมใช้งาน: <b className="text-[#8C2418]">{questionsCount} ข้อ</b></span>
-          <button
-            type="button"
-            onClick={onGenerateQuestions}
-            disabled={isGeneratingQuestions}
-            className="text-[11px] font-extrabold text-[#8C2418] hover:text-[#5A140B] underline flex items-center gap-1 cursor-pointer"
-          >
-            <RotateCcw className="w-3 h-3" />
-            <span>สร้างใหม่</span>
-          </button>
-        </div>
-      )}
+      ) : null}
 
       {/* Action Buttons */}
       {!hasQuestions ? (
@@ -84,7 +66,7 @@ export const CreateGameButton: React.FC<CreateGameButtonProps> = ({
           ) : (
             <>
               <Sparkles className="w-4 h-4" />
-              <span>สร้างคำถามด้วย AI</span>
+              <span>สร้างคำถาม</span>
             </>
           )}
         </button>

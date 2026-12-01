@@ -108,9 +108,9 @@ export const ContentSection: React.FC<ContentSectionProps> = ({
   };
 
   return (
-    <section className="bg-[#EBD9B2]/50 backdrop-blur-[2px] rounded-xl border border-[#7A2E1D]/35 p-3 sm:p-3.5 shadow-[0_1.5px_3px_rgba(94,66,37,0.12)]" aria-labelledby="section-1-heading">
+    <section className="bg-[#EBD9B2]/50 backdrop-blur-[2px] rounded-xl border border-[#7A2E1D]/35 p-2.5 sm:p-3 shadow-[0_1.5px_3px_rgba(94,66,37,0.12)] min-w-0" aria-labelledby="section-1-heading">
       {/* Section Header */}
-      <div className="flex items-center justify-between mb-2.5">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <span className="w-5 h-5 rounded-full bg-[#8C2418] text-[#FFF7E8] text-xs font-extrabold flex items-center justify-center shadow-xs">
             1

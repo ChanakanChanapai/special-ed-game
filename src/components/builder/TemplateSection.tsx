@@ -62,24 +62,24 @@ export const TemplateSection: React.FC<TemplateSectionProps> = ({
   }
 
   return (
-    <section className="bg-[#EBD9B2]/50 backdrop-blur-[2px] rounded-xl border border-[#7A2E1D]/35 p-3 sm:p-3.5 shadow-[0_1.5px_3px_rgba(94,66,37,0.12)]" aria-labelledby="section-3-heading">
+    <section className="bg-[#EBD9B2]/50 backdrop-blur-[2px] rounded-xl border border-[#7A2E1D]/35 p-2.5 sm:p-3 shadow-[0_1.5px_3px_rgba(94,66,37,0.12)] min-w-0" aria-labelledby="section-3-heading">
       {/* Header */}
-      <div className="flex items-center justify-between mb-2.5">
-        <div className="flex items-center gap-2">
-          <span className="w-5 h-5 rounded-full bg-[#8C2418] text-[#FFF7E8] text-xs font-extrabold flex items-center justify-center shadow-xs">
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-5 h-5 rounded-full bg-[#8C2418] text-[#FFF7E8] text-xs font-extrabold flex items-center justify-center shadow-xs shrink-0">
             3
           </span>
-          <h2 id="section-3-heading" className="text-sm font-extrabold text-[#8C2418] tracking-tight">
+          <h2 id="section-3-heading" className="text-sm font-extrabold text-[#8C2418] tracking-tight truncate">
             เทมเพลตเกม
           </h2>
         </div>
-        <span className="text-[10px] sm:text-[11px] font-extrabold text-[#7A2414] bg-[#DFCA9E] border border-[#7A2E1D]/30 px-2 py-0.5 rounded-full">
+        <span className="text-[10px] sm:text-[11px] font-extrabold text-[#7A2414] bg-[#DFCA9E] border border-[#7A2E1D]/30 px-2 py-0.5 rounded-full shrink-0">
           เลือก 1 เกม
         </span>
       </div>
 
       {/* 7 Templates Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
         {GAME_TEMPLATES.map(tpl => {
           const isSelected = selectedTemplateId === tpl.id;
 
@@ -89,42 +89,39 @@ export const TemplateSection: React.FC<TemplateSectionProps> = ({
               type="button"
               disabled={disabled}
               onClick={() => onTemplateChange(tpl.id)}
-              className={`p-2 rounded-lg border text-left transition-all flex flex-col justify-between cursor-pointer ${
+              className={`p-1.5 sm:p-2 rounded-lg border text-left transition-all flex items-center justify-between gap-1.5 min-w-0 cursor-pointer ${
                 disabled
                   ? 'opacity-50 cursor-not-allowed bg-[#EBD9B2]/50 border-[#8A6A45]'
                   : isSelected
-                  ? 'border-[#5A160F] bg-[#8C2418] text-[#FFF7E8] shadow-[0_2px_0_#5A160F] -translate-y-0.5'
+                  ? 'border-[#5A160F] bg-[#8C2418] text-[#FFF7E8] shadow-[0_2px_0_#5A160F]'
                   : 'border-[#7A2E1D]/30 bg-[#FFFDF9]/85 hover:bg-[#FFFDF9] text-[#38250C] shadow-[0_1px_2px_rgba(94,66,37,0.06)]'
               }`}
               aria-pressed={isSelected}
             >
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <div className="flex items-center gap-1.5">
-                    <div
-                      className={`p-1.5 rounded-md ${
-                        isSelected ? 'bg-[#5A160F] text-[#F5D273]' : 'bg-[#DFCA9E] text-[#7A2E1D]'
-                      }`}
-                    >
-                      {getTemplateIcon(tpl.iconName)}
-                    </div>
-                    {recommendedTemplateIds.includes(tpl.id) && (
-                      <span className="text-[9px] bg-[#DCA446] text-[#2E1C08] border border-[#2E1C08]/50 font-extrabold px-1.5 py-0.5 rounded shadow-2xs">
-                        แนะนำ
-                      </span>
-                    )}
-                  </div>
-
-                  <div
-                    className={`w-4 h-4 rounded flex items-center justify-center border ${
-                      isSelected ? 'bg-[#DCA446] border-[#2E1C08] text-[#2E1C08]' : 'border-[#7A2E1D]/40 bg-[#FFFDF9]'
-                    }`}
-                  >
-                    {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                  </div>
+              <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                <div
+                  className={`p-1.5 rounded-md shrink-0 ${
+                    isSelected ? 'bg-[#5A160F] text-[#F5D273]' : 'bg-[#DFCA9E] text-[#7A2E1D]'
+                  }`}
+                >
+                  {getTemplateIcon(tpl.iconName)}
                 </div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-extrabold text-[11px] leading-tight line-clamp-2">{tpl.name}</div>
+                  {recommendedTemplateIds.includes(tpl.id) && (
+                    <span className="inline-block mt-0.5 text-[9px] bg-[#DCA446] text-[#2E1C08] border border-[#2E1C08]/50 font-extrabold px-1.5 py-0 rounded shadow-2xs">
+                      แนะนำ
+                    </span>
+                  )}
+                </div>
+              </div>
 
-                <div className="font-extrabold text-xs leading-tight">{tpl.name}</div>
+              <div
+                className={`w-4 h-4 rounded flex items-center justify-center shrink-0 border ${
+                  isSelected ? 'bg-[#DCA446] border-[#2E1C08] text-[#2E1C08]' : 'border-[#7A2E1D]/40 bg-[#FFFDF9]'
+                }`}
+              >
+                {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
               </div>
             </button>
           );

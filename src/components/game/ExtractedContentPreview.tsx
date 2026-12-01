@@ -193,7 +193,6 @@ export const ExtractedContentPreview: React.FC<ExtractedContentPreviewProps> = (
       {/* Bottom Sticky Action Banner */}
       <div className="p-3 sm:p-4 bg-zinc-50 border-t border-zinc-200 flex items-center justify-between text-xs text-zinc-600">
         <div className="flex items-center gap-2">
-          <span className="text-base">👈</span>
           <span>
             <strong className="text-zinc-900">ขั้นตอนถัดไป:</strong> เลือกประเภทผู้เรียน และเทมเพลตเกมที่แถบด้านซ้าย แล้วกด <strong>"สร้างเกม"</strong>
           </span>

@@ -51,7 +51,7 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplateItem[] = [
   {
     id: 'subway_runner',
     name: 'เกมวิ่ง 3 ลู่เลือกคำตอบ',
-    englishTitle: 'Subway Correct Lane',
+    englishTitle: 'Speedy Lane',
     categoryKey: 'behavioral',
     categoryLabel: 'สมาธิสั้น/พฤติกรรม',
     targetDisability: 'ความบกพร่องทางพฤติกรรมหรือสมาธิสั้น',
@@ -65,7 +65,7 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplateItem[] = [
   {
     id: 'fishing',
     name: 'เกมตกปลาเลือกคำตอบ',
-    englishTitle: 'Fishing Correct Answer',
+    englishTitle: 'Hook & Catch',
     categoryKey: 'autism',
     categoryLabel: 'ออทิสติก',
     targetDisability: 'ออทิสติก',
@@ -75,6 +75,34 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplateItem[] = [
     icon: Fish,
     orderNumber: 2,
     previewImage: '/images/templates/fishing.png'
+  },
+  {
+    id: 'card_matching',
+    name: 'เกมจับคู่แผ่นป้าย',
+    englishTitle: 'Memory Pair',
+    categoryKey: 'hearing',
+    categoryLabel: 'ด้านการได้ยิน',
+    targetDisability: 'ความบกพร่องทางการได้ยิน',
+    description: 'พลิกแผ่นป้ายจับคู่ภาพกับข้อความที่สัมพันธ์กัน สื่อสารด้วยภาพ 100% (Visual-First) เล่นและเข้าใจได้โดยไม่ต้องพึ่งพาเสียง',
+    filename: 'memory-card-matching.html',
+    tags: ['สื่อสารด้วยภาพ 100%', 'มีคำบรรยาย Captions', 'แอนิเมชันนำสายตา'],
+    icon: Ear,
+    orderNumber: 3,
+    previewImage: '/images/templates/card_matching.png'
+  },
+  {
+    id: 'fill_in_blank',
+    name: 'เกมเติมคำในช่องว่าง',
+    englishTitle: 'Little Writer',
+    categoryKey: 'ld',
+    categoryLabel: 'อ่านเขียน (LD)',
+    targetDisability: 'ความบกพร่องทางการเรียนรู้ (LD)',
+    description: 'เลือกคำศัพท์หรือตัวอักษรมาเติมในช่องว่างให้สมบูรณ์ ตัวหนังสือขนาดใหญ่ ฟอนต์อ่านง่าย ระยะบรรทัดกว้าง พร้อมภาพคำใบ้',
+    filename: 'fill-blank.html',
+    tags: ['ฟอนต์อ่านง่าย', 'กรอบช่วยเล็ง', 'เสียงคู่ข้อความ'],
+    icon: BookOpen,
+    orderNumber: 4,
+    previewImage: '/images/templates/fill_in_blank.png'
   },
   {
     id: 'wave_play_ar_world',
@@ -87,13 +115,13 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplateItem[] = [
     filename: 'wave_play_ar_world.html',
     tags: ['เสียงนำทาง TTS', '2 ตัวเลือก ซ้าย/ขวา', 'คอนทราสต์สูง'],
     icon: Eye,
-    orderNumber: 3,
+    orderNumber: 5,
     previewImage: '/images/templates/wave_play_ar_world.png'
   },
   {
     id: 'categorize',
     name: 'เกมจัดหมวดหมู่สิ่งของ',
-    englishTitle: 'Categorize & Win',
+    englishTitle: 'Logic Match',
     categoryKey: 'intellectual',
     categoryLabel: 'ด้านสติปัญญา',
     targetDisability: 'ความบกพร่องทางสติปัญญา',
@@ -101,13 +129,13 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplateItem[] = [
     filename: 'categorize.html',
     tags: ['กติกาเรียบง่าย', 'ไอคอนภาพขนาดใหญ่', 'เริ่มที่ 2 ตัวเลือก'],
     icon: Brain,
-    orderNumber: 4,
+    orderNumber: 6,
     previewImage: '/images/templates/categorize.png'
   },
   {
     id: 'race_finish',
     name: 'เกมตอบคำถามเข้าเส้นชัย',
-    englishTitle: 'Finish Line Race',
+    englishTitle: 'Step & Run Finish Line',
     categoryKey: 'physical',
     categoryLabel: 'ด้านร่างกาย/เคลื่อนไหว',
     targetDisability: 'ความบกพร่องทางร่างกาย',
@@ -115,41 +143,13 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplateItem[] = [
     filename: 'finish-line-race.html',
     tags: ['ปุ่มกดใหญ่พิเศษ', 'รองรับสวิตช์เดี่ยว', 'แตะแทนลาก'],
     icon: Flag,
-    orderNumber: 5,
-    previewImage: '/images/templates/race_finish.png'
-  },
-  {
-    id: 'card_matching',
-    name: 'เกมจับคู่แผ่นป้าย',
-    englishTitle: 'Memory Card Matching',
-    categoryKey: 'hearing',
-    categoryLabel: 'ด้านการได้ยิน',
-    targetDisability: 'ความบกพร่องทางการได้ยิน',
-    description: 'พลิกแผ่นป้ายจับคู่ภาพกับข้อความที่สัมพันธ์กัน สื่อสารด้วยภาพ 100% (Visual-First) เล่นและเข้าใจได้โดยไม่ต้องพึ่งพาเสียง',
-    filename: 'memory-card-matching.html',
-    tags: ['สื่อสารด้วยภาพ 100%', 'มีคำบรรยาย Captions', 'แอนิเมชันนำสายตา'],
-    icon: Ear,
-    orderNumber: 6,
-    previewImage: '/images/templates/card_matching.png'
-  },
-  {
-    id: 'fill_in_blank',
-    name: 'เกมเติมคำในช่องว่าง',
-    englishTitle: 'Fill in the Blank',
-    categoryKey: 'ld',
-    categoryLabel: 'อ่านเขียน (LD)',
-    targetDisability: 'ความบกพร่องทางการเรียนรู้ (LD)',
-    description: 'เลือกคำศัพท์หรือตัวอักษรมาเติมในช่องว่างให้สมบูรณ์ ตัวหนังสือขนาดใหญ่ ฟอนต์อ่านง่าย ระยะบรรทัดกว้าง พร้อมภาพคำใบ้',
-    filename: 'fill-blank.html',
-    tags: ['ฟอนต์อ่านง่าย', 'กรอบช่วยเล็ง', 'เสียงคู่ข้อความ'],
-    icon: BookOpen,
     orderNumber: 7,
-    previewImage: '/images/templates/fill_in_blank.png'
+    previewImage: '/images/templates/race_finish.png'
   },
   {
     id: 'answer_meteor',
     name: 'เกมยิงจรวดอุกกาบาตคำตอบ',
-    englishTitle: 'Rocket Answer Meteor',
+    englishTitle: 'Galaxy Blaster',
     categoryKey: 'general',
     categoryLabel: 'เกมทั่วไป',
     targetDisability: 'เกมเสริมทักษะทั่วไป (ยังไม่ระบุกลุ่มเฉพาะ)',
@@ -161,23 +161,23 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplateItem[] = [
     previewImage: '/images/templates/answer_meteor.png'
   },
   {
-    id: 'escape_the_school',
-    name: 'หนีตายโรงเรียนซอมบี้',
-    englishTitle: 'Escape the School',
+    id: 'bear_cashier',
+    name: 'ร้านหมีน้อยทอนเงิน',
+    englishTitle: 'Cozy Cashier',
     categoryKey: 'general',
     categoryLabel: 'เกมทั่วไป',
-    targetDisability: 'เกมผจญภัยเอาชีวิตรอด (ยังไม่ระบุกลุ่มเฉพาะ)',
-    description: 'เกมผจญภัยเอาชีวิตรอดแนว Pixel Art สำรวจห้องเรียน 6 วิชา ไขปริศนาและโจทย์คำถามเพื่อหากุญแจหนีออกจากโรงเรียนซอมบี้',
-    filename: 'escape-the-school.html',
-    tags: ['Pixel Art', 'ผจญภัยเอาชีวิตรอด', '6 วิชา ม.ต้น', 'ไขปริศนา'],
-    icon: Skull,
+    targetDisability: 'เกมฝึกคิดเลขและทอนเงิน (ยังไม่ระบุกลุ่มเฉพาะ)',
+    description: 'เกมฝึกทอนเงินไทยในร้านคาเฟ่หมีน้อยแสนอบอุ่น ฝึกคิดเงิน นับเงินเหรียญและธนบัตรไทยอย่างเป็นระบบ พร้อมตัวช่วยบอกทอนเงินและการนับขึ้น',
+    filename: 'bear-cashier.html',
+    tags: ['ทอนเงิน', 'คาเฟ่หมีน้อย', 'เหรียญและธนบัตร', 'คิดเลข'],
+    icon: Store,
     orderNumber: 9,
-    previewImage: '/images/templates/escape_the_school.png'
+    previewImage: '/images/templates/bear_cashier.png'
   },
   {
     id: 'quiz_jenga_3d',
     name: 'ไม้จังก้าตอบคำถาม 3 มิติ',
-    englishTitle: 'Quiz Jenga 3D',
+    englishTitle: 'Quiz Jenga',
     categoryKey: 'general',
     categoryLabel: 'เกมทั่วไป',
     targetDisability: 'เกมฝึกสมาธิและการทรงตัว 3 มิติ (ยังไม่ระบุกลุ่มเฉพาะ)',
@@ -187,6 +187,20 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplateItem[] = [
     icon: Layers,
     orderNumber: 10,
     previewImage: '/images/templates/quiz_jenga_3d.png'
+  },
+  {
+    id: 'escape_the_school',
+    name: 'หนีตายโรงเรียนซอมบี้',
+    englishTitle: 'Zombie Escape',
+    categoryKey: 'general',
+    categoryLabel: 'เกมทั่วไป',
+    targetDisability: 'เกมผจญภัยเอาชีวิตรอด (ยังไม่ระบุกลุ่มเฉพาะ)',
+    description: 'เกมผจญภัยเอาชีวิตรอดแนว Pixel Art สำรวจห้องเรียน 6 วิชา ไขปริศนาและโจทย์คำถามเพื่อหากุญแจหนีออกจากโรงเรียนซอมบี้',
+    filename: 'escape-the-school.html',
+    tags: ['Pixel Art', 'ผจญภัยเอาชีวิตรอด', '6 วิชา ม.ต้น', 'ไขปริศนา'],
+    icon: Skull,
+    orderNumber: 11,
+    previewImage: '/images/templates/escape_the_school.png'
   }
 ];
 
@@ -473,7 +487,7 @@ export const TemplateShowcase: React.FC<TemplateShowcaseProps> = ({
                 onClick={() => setActivePreviewGame(item)}
               >
                 <img
-                  src={item.previewImage}
+                  src={`${item.previewImage}?v=20261128`}
                   alt={item.name}
                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                   loading="lazy"
@@ -530,7 +544,7 @@ export const TemplateShowcase: React.FC<TemplateShowcaseProps> = ({
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>ทดลองเล่น</span>
                 </button>
-                {onNavigateToBuilder && (
+                {onNavigateToBuilder && item.categoryKey !== 'general' && (
                   <button
                     type="button"
                     onClick={() => onNavigateToBuilder(item.id)}
@@ -590,7 +604,7 @@ export const TemplateShowcase: React.FC<TemplateShowcaseProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2">
-              {onNavigateToBuilder && (
+              {onNavigateToBuilder && activePreviewGame.categoryKey !== 'general' && (
                 <button
                   type="button"
                   onClick={() => {

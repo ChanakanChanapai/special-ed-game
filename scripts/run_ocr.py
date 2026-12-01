@@ -15,23 +15,33 @@ import urllib.error
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-# Try to import dotenv and pymupdf
+# Try to import dotenv
 try:
     from dotenv import load_dotenv
-    # pyrefly: ignore[missing-import]
+    ROOT_DIR = Path(__file__).resolve().parent.parent
+    load_dotenv(ROOT_DIR / ".env")
+except Exception:
+    ROOT_DIR = Path(__file__).resolve().parent.parent
+
+# Check for pymupdf or pypdf
+HAS_PYMUPDF = False
+HAS_PYPDF = False
+
+try:
     import pymupdf
-except ImportError as e:
-    print(f"[Error] Missing dependency: {e}")
-    print("Please install requirements: pip install pymupdf python-dotenv")
-    sys.exit(1)
+    HAS_PYMUPDF = True
+except Exception:
+    try:
+        import pypdf
+        HAS_PYPDF = True
+    except Exception as e:
+        print(f"[Error] Neither pymupdf nor pypdf available: {e}")
+        print("Please install requirements: pip install pypdf python-dotenv")
+        sys.exit(1)
 
-# Paths
-ROOT_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(ROOT_DIR / ".env")
-
-BASE_URL = os.getenv("OCR_BASE_URL", "https://tokenmind.pathumma.in.th/v1").rstrip("/")
-API_KEY = os.getenv("OCR_API_KEY", "")
-MODEL = os.getenv("OCR_MODEL", "ocr/olmocr")
+BASE_URL = os.getenv("OCR_BASE_URL", "https://tokenmind.pathumma.in.th/v1").strip().strip('"').strip("'").rstrip("/")
+API_KEY = os.getenv("OCR_API_KEY", "").strip().strip('"').strip("'")
+MODEL = os.getenv("OCR_MODEL", "ocr/olmocr").strip().strip('"').strip("'")
 DEFAULT_INPUT_DIR = ROOT_DIR / "data" / "pdfs"
 DEFAULT_OUTPUT_DIR = ROOT_DIR / "output"
 
@@ -86,74 +96,112 @@ def process_pdf(pdf_path: Path, output_dir: Path, keep_pdf: bool = False, max_pa
     out_file = output_dir / f"{pdf_path.stem}.jsonl"
     
     print(f"\n📄 [Processing] {pdf_path.name}")
-    doc = pymupdf.open(str(pdf_path))
-    total_pages = len(doc)
-    pages_to_process = min(total_pages, max_pages)
-    print(f"   จำนวนหน้าทั้งหมด: {total_pages} หน้า (ประมวลผลหน้าเนื้อหาหลัก {pages_to_process} หน้า)")
-    
     results = {}
-    pages_needing_ocr = []
-    total_direct_chars = 0
-    
-    # 1. First pass: Fast direct digital text extraction (< 0.5s)
-    for idx in range(1, pages_to_process + 1):
-        page = doc[idx - 1]
-        direct_text = page.get_text().strip()
-        if len(direct_text) >= 50:
-            total_direct_chars += len(direct_text)
-            print(f"   ⚡ หน้า {idx}/{pages_to_process}: สกัดข้อความดิจิทัลตรง ({len(direct_text)} ตัวอักษร)")
-            results[idx] = {"page": idx, "text": direct_text, "status": "success", "error": None, "method": "direct_text"}
-        else:
-            pages_needing_ocr.append(idx)
-            
-    # 2. Second pass: If direct text is sufficient (>= 250 chars), skip slow Vision OCR
-    if total_direct_chars >= 250:
-        print(f"   ✨ พบข้อความดิจิทัลสมบูรณ์ ({total_direct_chars} ตัวอักษร) พร้อมใช้งานทันทีโดยไม่ต้องรอ Vision OCR")
-    elif pages_needing_ocr:
-        # Limit OCR to at most 5 key pages
-        ocr_targets = pages_needing_ocr[:5]
-        print(f"   ⏳ กำลังทำ Vision OCR แบบคู่ขนาน (Parallel) สำหรับหน้า {ocr_targets}...")
-        
-        page_images = []
-        for idx in ocr_targets:
-            page = doc[idx - 1]
-            pix = page.get_pixmap(dpi=150)
-            page_images.append((idx, pix.tobytes("png")))
-            
-        def _do_ocr(item):
-            p_idx, bts = item
-            res = ocr_page_image(bts, page_num=p_idx)
-            res["method"] = "vision_ocr"
-            return p_idx, res
 
-        with ThreadPoolExecutor(max_workers=3) as executor:
-            future_to_page = {executor.submit(_do_ocr, item): item[0] for item in page_images}
-            for future in as_completed(future_to_page):
-                p_idx, page_res = future.result()
-                results[p_idx] = page_res
-                if page_res["status"] == "success":
-                    print(f"   ✅ หน้า {p_idx}: Vision OCR สำเร็จ ({len(page_res['text'])} ตัวอักษร)")
-                else:
-                    print(f"   ⚠️ หน้า {p_idx}: Vision OCR ไม่สำเร็จ ({page_res['error']})")
-                    
-    doc.close()
+    if HAS_PYMUPDF:
+        doc = pymupdf.open(str(pdf_path))
+        total_pages = len(doc)
+        pages_to_process = min(total_pages, max_pages)
+        print(f"   จำนวนหน้าทั้งหมด: {total_pages} หน้า (ประมวลผลหน้าเนื้อหาหลัก {pages_to_process} หน้า ด้วย PyMuPDF)")
+        
+        pages_needing_ocr = []
+        total_direct_chars = 0
+        
+        for idx in range(1, pages_to_process + 1):
+            page = doc[idx - 1]
+            direct_text = page.get_text().strip()
+            if len(direct_text) >= 50:
+                total_direct_chars += len(direct_text)
+                print(f"   ⚡ หน้า {idx}/{pages_to_process}: สกัดข้อความดิจิทัลตรง ({len(direct_text)} ตัวอักษร)")
+                results[idx] = {"page": idx, "text": direct_text, "status": "success", "error": None, "method": "direct_text"}
+            else:
+                pages_needing_ocr.append(idx)
+                
+        if total_direct_chars >= 250:
+            print(f"   ✨ พบข้อความดิจิทัลสมบูรณ์ ({total_direct_chars} ตัวอักษร) พร้อมใช้งานทันทีโดยไม่ต้องรอ Vision OCR")
+        elif pages_needing_ocr:
+            ocr_targets = pages_needing_ocr[:5]
+            print(f"   ⏳ กำลังทำ Vision OCR แบบคู่ขนาน (Parallel) สำหรับหน้า {ocr_targets}...")
+            
+            page_images = []
+            for idx in ocr_targets:
+                page = doc[idx - 1]
+                pix = page.get_pixmap(dpi=150)
+                page_images.append((idx, pix.tobytes("png")))
+                
+            def _do_ocr(item):
+                p_idx, bts = item
+                res = ocr_page_image(bts, page_num=p_idx)
+                res["method"] = "vision_ocr"
+                return p_idx, res
+
+            with ThreadPoolExecutor(max_workers=3) as executor:
+                future_to_page = {executor.submit(_do_ocr, item): item[0] for item in page_images}
+                for future in as_completed(future_to_page):
+                    p_idx, page_res = future.result()
+                    results[p_idx] = page_res
+                    if page_res["status"] == "success":
+                        print(f"   ✅ หน้า {p_idx}: Vision OCR สำเร็จ ({len(page_res['text'])} ตัวอักษร)")
+                    else:
+                        print(f"   ⚠️ หน้า {p_idx}: Vision OCR ไม่สำเร็จ ({page_res['error']})")
+                        
+        doc.close()
+    else:
+        # Fallback to pure-Python pypdf
+        reader = pypdf.PdfReader(str(pdf_path))
+        total_pages = len(reader.pages)
+        pages_to_process = min(total_pages, max_pages)
+        print(f"   จำนวนหน้าทั้งหมด: {total_pages} หน้า (ประมวลผลหน้าเนื้อหาหลัก {pages_to_process} หน้า ด้วย pypdf)")
+        
+        pages_needing_ocr = []
+        total_direct_chars = 0
+        
+        for idx in range(1, pages_to_process + 1):
+            page = reader.pages[idx - 1]
+            try:
+                direct_text = (page.extract_text() or "").strip()
+            except Exception:
+                direct_text = ""
+                
+            if len(direct_text) >= 50:
+                total_direct_chars += len(direct_text)
+                print(f"   ⚡ หน้า {idx}/{pages_to_process}: สกัดข้อความดิจิทัลตรง ({len(direct_text)} ตัวอักษร)")
+                results[idx] = {"page": idx, "text": direct_text, "status": "success", "error": None, "method": "direct_text"}
+            else:
+                pages_needing_ocr.append(idx)
+                
+        if total_direct_chars >= 250:
+            print(f"   ✨ พบข้อความดิจิทัลสมบูรณ์ ({total_direct_chars} ตัวอักษร) พร้อมใช้งานทันที")
+        elif pages_needing_ocr:
+            ocr_targets = pages_needing_ocr[:5]
+            print(f"   ⏳ กำลังตรวจรูปภาพและทำ Vision OCR สำหรับหน้า {ocr_targets}...")
+            
+            for idx in ocr_targets:
+                page = reader.pages[idx - 1]
+                ocr_done = False
+                if hasattr(page, "images") and len(page.images) > 0:
+                    for img in page.images:
+                        res = ocr_page_image(img.data, page_num=idx)
+                        res["method"] = "vision_ocr"
+                        results[idx] = res
+                        ocr_done = True
+                        break
+                if not ocr_done:
+                    results[idx] = {"page": idx, "text": direct_text, "status": "success", "error": None, "method": "sparse_text"}
     
-    # Sort results by page order
     sorted_results = [results[k] for k in sorted(results.keys())]
     success_count = sum(1 for r in sorted_results if r.get("status") == "success" and r.get("text"))
     
-    # Write JSONL
     with open(out_file, "w", encoding="utf-8") as f:
         for res in sorted_results:
             f.write(json.dumps(res, ensure_ascii=False) + "\n")
             
     print(f"\n🎉 บันทึกผลลัพธ์ OCR สำเร็จ: {out_file} ({success_count}/{pages_to_process} หน้า)")
     
-    # Clean up original PDF to save disk space
     if not keep_pdf:
         try:
             pdf_path.unlink()
-            print(f"🗑️  [Cleanup] ลบไฟล์ PDF ต้นฉบับเรียบร้อยแล้ว: {pdf_path.name} (ประหยัดพื้นที่ดิสก์)")
+            print(f"🗑️  [Cleanup] ลบไฟล์ PDF ต้นฉบับเรียบร้อยแล้ว: {pdf_path.name}")
         except Exception as e:
             print(f"⚠️  [Warning] ไม่สามารถลบไฟล์ PDF ได้: {e}")
     else:
@@ -163,38 +211,26 @@ def process_pdf(pdf_path: Path, output_dir: Path, keep_pdf: bool = False, max_pa
 
 
 def main():
-    parser = argparse.ArgumentParser(description="PTM-OCR Batch & Auto-cleanup Runner")
-    parser.add_argument("pdf_path", nargs="?", help="Path to specific PDF file (optional)")
-    parser.add_argument("-o", "--output", default=str(DEFAULT_OUTPUT_DIR), help="Output directory")
-    parser.add_argument("-i", "--input-dir", default=str(DEFAULT_INPUT_DIR), help="Input directory containing PDFs")
-    parser.add_argument("--keep-pdf", action="store_true", help="Keep source PDF file after OCR (do not delete)")
+    parser = argparse.ArgumentParser(description="PTM-OCR PDF Pipeline Runner (TokenMind olmocr)")
+    parser.add_argument("pdf_path", type=Path, help="Path to target PDF file")
+    parser.add_argument("-o", "--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR, help="Directory to save JSONL output")
+    parser.add_argument("-k", "--keep-pdf", action="store_true", help="Keep source PDF file after processing")
+    parser.add_argument("-p", "--max-pages", type=int, default=8, help="Max pages to process from PDF (default: 8)")
+    
     args = parser.parse_args()
     
-    if not API_KEY:
-        print("❌ [Error] OCR_API_KEY is not set in .env")
+    try:
+        out_file = process_pdf(
+            pdf_path=args.pdf_path,
+            output_dir=args.output_dir,
+            keep_pdf=args.keep_pdf,
+            max_pages=args.max_pages
+        )
+        print(f"\n✅ All tasks completed successfully. Output: {out_file}")
+    except Exception as e:
+        print(f"\n❌ Error during processing: {e}", file=sys.stderr)
         sys.exit(1)
-        
-    out_dir = Path(args.output)
-    
-    if args.pdf_path:
-        pdf_file = Path(args.pdf_path)
-        process_pdf(pdf_file, out_dir, keep_pdf=args.keep_pdf)
-    else:
-        in_dir = Path(args.input_dir)
-        pdfs = list(in_dir.glob("*.pdf"))
-        if not pdfs:
-            print(f"ℹ️  ไม่พบไฟล์ PDF ในโฟลเดอร์: {in_dir}")
-            print(f"👉 กรุณาวางไฟล์ PDF ลงใน: {in_dir}")
-            print("   หรือรันโดยระบุไฟล์: python scripts/run_ocr.py <path-to-pdf>")
-            return
-            
-        print(f"🔍 พบไฟล์ PDF ทั้งหมด {len(pdfs)} ไฟล์ ใน {in_dir}")
-        for p in pdfs:
-            process_pdf(p, out_dir, keep_pdf=args.keep_pdf)
-            
-    print("\n🚀 [Next Step] ส่งไฟล์ .jsonl ในโฟลเดอร์ output/ เข้า Skill 1 เพื่อวิเคราะห์เนื้อหาได้ทันที!")
 
 
 if __name__ == "__main__":
     main()
-

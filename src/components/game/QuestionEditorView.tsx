@@ -26,7 +26,7 @@ interface QuestionEditorViewProps {
   templateId: GameTemplateId;
   selectedCategories: DisabilityCategoryId[];
   onViewLessonContent: () => void;
-  onProceedToGame: () => void;
+  onProceedToGame?: () => void;
 }
 
 export const QuestionEditorView: React.FC<QuestionEditorViewProps> = ({
@@ -401,8 +401,6 @@ export const QuestionEditorView: React.FC<QuestionEditorViewProps> = ({
           <div className="space-y-3.5">
             {questions.map((q, qIdx) => {
               const pair = getPairFromItem(q);
-              const emojis = ['⭐', '💡', '🎯', '📦', '🧩', '🚀', '🔥', '🏆', '💎', '✨', '🐾', '🎈', '🍎', '🌻'];
-              const pairEmoji = (q as any).emoji || emojis[qIdx % emojis.length];
 
               return (
                 <div
@@ -415,7 +413,6 @@ export const QuestionEditorView: React.FC<QuestionEditorViewProps> = ({
                       <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#DCA446] to-[#A07026] text-[#2C1A06] border border-[#5E4225] text-xs font-extrabold flex items-center justify-center shrink-0">
                         {qIdx + 1}
                       </span>
-                      <span className="text-base select-none">{pairEmoji}</span>
                       <span className="text-xs font-extrabold text-[#38250C]">
                         คู่แผ่นป้ายที่ {qIdx + 1}
                       </span>
@@ -437,9 +434,8 @@ export const QuestionEditorView: React.FC<QuestionEditorViewProps> = ({
                     {/* Card A (Left) */}
                     <div className="md:col-span-5 bg-[#F3E7CE] border border-[#8A6A45] rounded-xl p-3 space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-extrabold text-[#38250C] flex items-center gap-1.5">
-                          <span>🎴</span>
-                          <span>แผ่นป้าย A (คำศัพท์ / สัญลักษณ์)</span>
+                        <span className="text-[11px] font-extrabold text-[#38250C]">
+                          แผ่นป้าย A (คำศัพท์ / สัญลักษณ์)
                         </span>
                         <span className="text-[10px] font-bold text-[#5E4225] bg-[#EBD9B2] px-2 py-0.5 rounded-md border border-[#8A6A45]">
                           การ์ดใบที่ 1
@@ -467,9 +463,8 @@ export const QuestionEditorView: React.FC<QuestionEditorViewProps> = ({
                     {/* Card B (Right) */}
                     <div className="md:col-span-5 bg-[#EBD9B2] border border-[#8A6A45] rounded-xl p-3 space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-extrabold text-[#38250C] flex items-center gap-1.5">
-                          <span>🎴</span>
-                          <span>แผ่นป้าย B (ความหมาย / คำคู่กัน)</span>
+                        <span className="text-[11px] font-extrabold text-[#38250C]">
+                          แผ่นป้าย B (ความหมาย / คำคู่กัน)
                         </span>
                         <span className="text-[10px] font-bold text-[#5E4225] bg-[#FFFDF7] px-2 py-0.5 rounded-md border border-[#8A6A45]">
                           การ์ดใบที่ 2
@@ -489,184 +484,149 @@ export const QuestionEditorView: React.FC<QuestionEditorViewProps> = ({
             })}
           </div>
         ) : (
-        questions.map((q, qIdx) => (
-          <div
-            key={q.id || qIdx}
-            className="p-3.5 rounded-xl border-2 border-[#8A6A45] bg-[#FFFDF7] hover:border-[#5E4225] transition-all shadow-[0_1.5px_0_#8A6A45] space-y-3"
-          >
-            {/* Question Card Top */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 flex-1">
-                <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#DCA446] to-[#A07026] text-[#2C1A06] border border-[#5E4225] text-xs font-extrabold flex items-center justify-center shrink-0">
-                  {qIdx + 1}
-                </span>
-                <input
-                  type="text"
-                  value={q.title}
-                  onChange={e => handleUpdateQuestionTitle(qIdx, e.target.value)}
-                  placeholder="พิมพ์ข้อความคำถาม..."
-                  className="flex-1 font-bold text-sm text-[#38250C] bg-[#FBF6E9] border border-[#8A6A45] rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#DCA446]/40"
-                />
+          questions.map((q, qIdx) => (
+            <div
+              key={q.id || qIdx}
+              className="p-3.5 rounded-xl border-2 border-[#8A6A45] bg-[#FFFDF7] hover:border-[#5E4225] transition-all shadow-[0_1.5px_0_#8A6A45] space-y-3"
+            >
+              {/* Question Card Top */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 flex-1">
+                  <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#DCA446] to-[#A07026] text-[#2C1A06] border border-[#5E4225] text-xs font-extrabold flex items-center justify-center shrink-0">
+                    {qIdx + 1}
+                  </span>
+                  <input
+                    type="text"
+                    value={q.title}
+                    onChange={e => handleUpdateQuestionTitle(qIdx, e.target.value)}
+                    placeholder="พิมพ์ข้อความคำถาม..."
+                    className="flex-1 min-w-0 font-bold text-sm text-[#38250C] bg-[#FBF6E9] border border-[#8A6A45] rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#DCA446]/40"
+                  />
+                </div>
 
-                {q.choices && q.choices.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => handleAutoGenerateTitleFromChoices(qIdx)}
-                    disabled={loadingTitleIdx === qIdx}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#EBD9B2] hover:bg-[#E4CF9F] border border-[#8A6A45] text-[#38250C] text-xs font-extrabold transition flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50"
-                    title="ให้ AI ช่วยตั้งคำถามให้เข้ากับตัวเลือกและเฉลยของข้อนี้"
-                  >
-                    {loadingTitleIdx === qIdx ? (
-                      <RefreshCw className="w-3.5 h-3.5 text-[#5E4225] animate-spin" />
-                    ) : (
-                      <Sparkles className="w-3.5 h-3.5 text-[#DCA446]" />
-                    )}
-                    <span className="hidden sm:inline">เจนคำถามให้เข้ากับตัวเลือก</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => handleDeleteQuestion(qIdx)}
+                  className="p-1.5 rounded-lg text-[#8A6A45] hover:text-red-700 hover:bg-red-100 transition-colors cursor-pointer"
+                  title="ลบคำถามข้อนี้"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleDeleteQuestion(qIdx)}
-                className="p-1.5 rounded-lg text-[#8A6A45] hover:text-red-700 hover:bg-red-100 transition-colors cursor-pointer"
-                title="ลบคำถามข้อนี้"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
+              {/* Choices Grid (for MCQ, Subway Runner, Audio Mole, etc.) */}
+              {q.choices && q.choices.length > 0 && (
+                <div className="space-y-1.5 pt-1">
+                  <span className="text-[11px] font-bold text-[#5E4225]">
+                    ตัวเลือกคำตอบ (คลิกที่ปุ่มวงกลม เพื่อเลือกคำตอบที่ถูกต้อง):
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {q.choices.map((choice, cIdx) => {
+                      const isCorrect = choice.id === q.correctChoiceId;
 
-            {/* Choices Grid (for MCQ, Subway Runner, Audio Mole, etc.) */}
-            {q.choices && q.choices.length > 0 && (
-              <div className="space-y-1.5 pt-1">
-                <span className="text-[11px] font-bold text-[#5E4225]">
-                  ตัวเลือกคำตอบ (คลิกที่ปุ่มวงกลม เพื่อเลือกคำตอบที่ถูกต้อง):
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {q.choices.map((choice, cIdx) => {
-                    const isCorrect = choice.id === q.correctChoiceId;
-
-                    return (
-                      <div
-                        key={choice.id || cIdx}
-                        className={`p-2 rounded-xl border-2 flex items-center justify-between gap-2 transition-all ${
-                          isCorrect
-                            ? 'bg-[#EBD9B2] border-[#5E4225] ring-1 ring-[#DCA446]'
+                      return (
+                        <div
+                          key={choice.id || cIdx}
+                          className={`p-2 rounded-xl border-2 flex items-center justify-between gap-2 transition-all ${isCorrect
+                            ? 'bg-[#EBF7EE] border-[#2D7A4D] ring-1 ring-[#2D7A4D]/40 shadow-xs'
                             : 'bg-white border-[#8A6A45]'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 flex-1">
-                          <button
-                            type="button"
-                            onClick={() => handleSetCorrectChoice(qIdx, choice.id)}
-                            className={`w-6 h-6 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
-                              isCorrect
-                                ? 'bg-gradient-to-br from-[#DCA446] to-[#A07026] text-[#2C1A06] border border-[#5E4225] shadow-xs'
-                                : 'bg-[#EBD9B2] text-[#5E4225] hover:bg-[#DFCA9E] border border-[#8A6A45]'
                             }`}
-                            title={isCorrect ? 'คำตอบที่ถูกต้อง' : 'คลิกเพื่อตั้งเป็นคำตอบที่ถูกต้อง'}
-                          >
-                            {isCorrect ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : cIdx + 1}
-                          </button>
-                          <input
-                            type="text"
-                            value={choice.text}
-                            onChange={e => handleUpdateChoiceText(qIdx, cIdx, e.target.value)}
-                            className="flex-1 text-xs font-bold text-[#38250C] bg-transparent border-0 focus:outline-none focus:ring-0"
-                            placeholder={`ตัวเลือกที่ ${cIdx + 1}`}
-                          />
+                        >
+                          <div className="flex items-center gap-2 flex-1 min-w-0">
+                            <button
+                              type="button"
+                              onClick={() => handleSetCorrectChoice(qIdx, choice.id)}
+                              className={`w-6 h-6 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 transition-colors cursor-pointer ${isCorrect
+                                ? 'bg-gradient-to-br from-[#2E8B57] to-[#1E6B3E] text-white border border-[#185330] shadow-xs'
+                                : 'bg-[#EBD9B2] text-[#5E4225] hover:bg-[#DFCA9E] border border-[#8A6A45]'
+                                }`}
+                              title={isCorrect ? 'คำตอบที่ถูกต้อง' : 'คลิกเพื่อตั้งเป็นคำตอบที่ถูกต้อง'}
+                            >
+                              {isCorrect ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : cIdx + 1}
+                            </button>
+                            <input
+                              type="text"
+                              value={choice.text}
+                              onChange={e => handleUpdateChoiceText(qIdx, cIdx, e.target.value)}
+                              className="flex-1 min-w-0 w-full text-xs font-bold text-[#38250C] bg-transparent border-0 focus:outline-none focus:ring-0"
+                              placeholder={`ตัวเลือกที่ ${cIdx + 1}`}
+                            />
+                          </div>
+
+                          {isCorrect && (
+                            <span className="text-[10px] font-extrabold text-[#0D381E] bg-[#D1F2D9] border border-[#2D7A4D] px-2 py-0.5 rounded-md shrink-0 shadow-2xs">
+                              เฉลยถูก
+                            </span>
+                          )}
                         </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
-                        {isCorrect && (
-                          <span className="text-[10px] font-extrabold text-[#2C1A06] bg-[#DCA446] border border-[#5E4225] px-1.5 py-0.5 rounded shrink-0">
-                            เฉลยถูก
-                          </span>
-                        )}
+              {/* Pairs preview if matching game */}
+              {q.pairs && q.pairs.length > 0 && (
+                <div className="space-y-1.5 pt-1">
+                  <span className="text-[11px] font-bold text-[#5E4225]">
+                    คู่คำศัพท์และภาพ/ความหมาย (Memory Pairs):
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {q.pairs.map((p, pIdx) => (
+                      <div key={p.pair_id || pIdx} className="p-2 rounded-lg bg-[#FBF6E9] border border-[#8A6A45] flex items-center justify-between gap-2 text-xs">
+                        <input
+                          type="text"
+                          value={p.left?.text || ''}
+                          onChange={e => {
+                            const updated = [...questions];
+                            const newPairs = [...(updated[qIdx].pairs || [])];
+                            newPairs[pIdx] = { ...newPairs[pIdx], left: { text: e.target.value } };
+                            updated[qIdx] = { ...updated[qIdx], pairs: newPairs };
+                            onQuestionsChange(updated);
+                          }}
+                          className="flex-1 font-bold text-[#38250C] bg-white border border-[#8A6A45] rounded px-2 py-1 focus:outline-none"
+                          placeholder="คำศัพท์ / ข้อความซ้าย"
+                        />
+                        <span className="text-[#5E4225] font-extrabold">↔</span>
+                        <input
+                          type="text"
+                          value={p.right?.text || ''}
+                          onChange={e => {
+                            const updated = [...questions];
+                            const newPairs = [...(updated[qIdx].pairs || [])];
+                            newPairs[pIdx] = { ...newPairs[pIdx], right: { text: e.target.value } };
+                            updated[qIdx] = { ...updated[qIdx], pairs: newPairs };
+                            onQuestionsChange(updated);
+                          }}
+                          className="flex-1 font-bold text-[#38250C] bg-white border border-[#8A6A45] rounded px-2 py-1 focus:outline-none"
+                          placeholder="ความหมาย / ภาพขวา"
+                        />
                       </div>
-                    );
-                  })}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Pairs preview if matching game */}
-            {q.pairs && q.pairs.length > 0 && (
-              <div className="space-y-1.5 pt-1">
-                <span className="text-[11px] font-bold text-[#5E4225]">
-                  คู่คำศัพท์และภาพ/ความหมาย (Memory Pairs):
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {q.pairs.map((p, pIdx) => (
-                    <div key={p.pair_id || pIdx} className="p-2 rounded-lg bg-[#FBF6E9] border border-[#8A6A45] flex items-center justify-between gap-2 text-xs">
-                      <input
-                        type="text"
-                        value={p.left?.text || ''}
-                        onChange={e => {
-                          const updated = [...questions];
-                          const newPairs = [...(updated[qIdx].pairs || [])];
-                          newPairs[pIdx] = { ...newPairs[pIdx], left: { text: e.target.value } };
-                          updated[qIdx] = { ...updated[qIdx], pairs: newPairs };
-                          onQuestionsChange(updated);
-                        }}
-                        className="flex-1 font-bold text-[#38250C] bg-white border border-[#8A6A45] rounded px-2 py-1 focus:outline-none"
-                        placeholder="คำศัพท์ / ข้อความซ้าย"
-                      />
-                      <span className="text-[#5E4225] font-extrabold">↔</span>
-                      <input
-                        type="text"
-                        value={p.right?.text || ''}
-                        onChange={e => {
-                          const updated = [...questions];
-                          const newPairs = [...(updated[qIdx].pairs || [])];
-                          newPairs[pIdx] = { ...newPairs[pIdx], right: { text: e.target.value } };
-                          updated[qIdx] = { ...updated[qIdx], pairs: newPairs };
-                          onQuestionsChange(updated);
-                        }}
-                        className="flex-1 font-bold text-[#38250C] bg-white border border-[#8A6A45] rounded px-2 py-1 focus:outline-none"
-                        placeholder="ความหมาย / ภาพขวา"
-                      />
-                    </div>
-                  ))}
+              {/* Missing word if fill in blank */}
+              {q.missingLetterWord !== undefined && (
+                <div className="pt-1 flex items-center gap-2 text-xs">
+                  <span className="font-extrabold text-[#38250C]">คำศัพท์ที่ต้องเติม:</span>
+                  <input
+                    type="text"
+                    value={q.missingLetterWord}
+                    onChange={e => {
+                      const updated = [...questions];
+                      updated[qIdx] = { ...updated[qIdx], missingLetterWord: e.target.value };
+                      onQuestionsChange(updated);
+                    }}
+                    className="font-bold text-[#38250C] bg-white border border-[#8A6A45] rounded-lg px-2 py-1 focus:outline-none"
+                    placeholder="คำที่ถูกต้อง..."
+                  />
                 </div>
-              </div>
-            )}
-
-            {/* Missing word if fill in blank */}
-            {q.missingLetterWord !== undefined && (
-              <div className="pt-1 flex items-center gap-2 text-xs">
-                <span className="font-extrabold text-[#38250C]">คำศัพท์ที่ต้องเติม:</span>
-                <input
-                  type="text"
-                  value={q.missingLetterWord}
-                  onChange={e => {
-                    const updated = [...questions];
-                    updated[qIdx] = { ...updated[qIdx], missingLetterWord: e.target.value };
-                    onQuestionsChange(updated);
-                  }}
-                  className="font-bold text-[#38250C] bg-white border border-[#8A6A45] rounded-lg px-2 py-1 focus:outline-none"
-                  placeholder="คำที่ถูกต้อง..."
-                />
-              </div>
-            )}
-          </div>
-        ))
-      )}
-      </div>
-
-      {/* Bottom Sticky Action Banner */}
-      <div className="p-3 sm:p-4 bg-[#EBD9B2] border-t-2 border-[#5E4225] flex items-center justify-between text-xs text-[#38250C]">
-        <div className="flex items-center gap-2">
-          <span className="font-extrabold text-[#38250C]">👈 ขั้นตอนถัดไป:</span>
-          <span>ตรวจสอบหรือแก้ไขคำถามเรียบร้อยแล้ว กด <b>"สร้างเกม"</b> ที่แถบด้านซ้าย เพื่อเริ่มทดลองเล่น</span>
-        </div>
-        <button
-          type="button"
-          onClick={onProceedToGame}
-          className="px-4 py-2 bg-gradient-to-r from-[#DCA446] to-[#C9933B] hover:from-[#E5BA5A] hover:to-[#DCA446] text-[#2C1A06] text-xs font-extrabold rounded-xl border-2 border-[#5E4225] flex items-center gap-1.5 cursor-pointer shadow-[0_2px_0_#5E4225] shrink-0 active:translate-y-0.5 transition-all"
-        >
-          <Gamepad2 className="w-4 h-4" />
-          <span>สร้างเกมและทดลองเล่น</span>
-        </button>
+              )}
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

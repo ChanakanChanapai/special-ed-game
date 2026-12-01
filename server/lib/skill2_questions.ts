@@ -7,7 +7,6 @@
 import * as https from 'https';
 import * as http from 'http';
 import { URL } from 'url';
-import type { CanonicalSource } from './skill1_extract.js';
 
 const LLM_BASE = (process.env.OCR_BASE_URL || 'https://tokenmind.pathumma.in.th/v1').replace(/\/$/, '');
 const LLM_KEY = process.env.OCR_API_KEY || '';

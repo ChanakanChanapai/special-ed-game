@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { GameConfig, PlayLogEntry, ExtractedLesson, GameTemplateId } from '../../types';
 import { GameSummaryModal } from './GameSummaryModal';
 import { ExtractedContentPreview } from './ExtractedContentPreview';
@@ -407,6 +408,16 @@ export const GameContainer: React.FC<GameContainerProps> = ({
               )}
             </button>
 
+            <button
+              type="button"
+              onClick={() => setIsFullscreen(true)}
+              className="px-2.5 py-1 rounded-md text-white bg-[#8C2418] hover:bg-[#701B11] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-xs"
+              title="เปิดเล่นเกมแบบเต็มจอ 100% (กด Esc เพื่อออก)"
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+              <span>เล่นเต็มจอ</span>
+            </button>
+
             {/* Toggle Split View (ครึ่งหน้า) vs Full Width View (เต็มหน้า) - อยู่ขวาสุดข้างปุ่มแชร์ */}
             {onToggleExpandFullWidth && (
               <button
@@ -486,37 +497,37 @@ export const GameContainer: React.FC<GameContainerProps> = ({
         )}
       </div>
 
-      {/* FULLSCREEN OVERLAY VIEW (ขยายเล่นเต็มจอ 100vw x 100vh) */}
-      {isFullscreen && (
-        <div className="fixed inset-0 z-50 bg-black flex flex-col w-screen h-screen overflow-hidden font-['Noto_Sans_Thai',sans-serif]">
+      {/* FULLSCREEN OVERLAY VIEW (ขยายเล่นเต็มจอ 100vw x 100vh หลุดพ้นจากกรอบสมุด 100%) */}
+      {isFullscreen && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[999999] bg-[#0c121e] flex flex-col w-screen h-screen overflow-hidden font-['Noto_Sans_Thai',sans-serif]">
           {/* Top Fullscreen Toolbar */}
-          <div className="h-12 sm:h-14 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between px-3 sm:px-6 shrink-0 z-10 text-white">
-            <div className="flex items-center gap-2 sm:gap-3">
+          <div className="h-12 sm:h-14 bg-gradient-to-r from-[#172238] via-[#1E2E4B] to-[#172238] border-b-2 border-[#D4A247]/60 flex items-center justify-between px-3 sm:px-6 shrink-0 z-10 text-white shadow-lg">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setIsFullscreen(false)}
-                className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs sm:text-sm font-bold border border-zinc-700 transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-[#253655] hover:bg-[#324872] active:bg-[#1D2B44] text-[#F5D273] border-2 border-[#D4A247]/70 text-xs sm:text-sm font-extrabold shadow-[0_2px_0_#0F172A] active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer"
                 title="ย่อจอกลับหน้าหลัก (Esc)"
               >
                 <Minimize2 className="w-4 h-4" />
                 <span>ออกจากเต็มจอ (Esc)</span>
               </button>
-              <div className="h-5 w-px bg-zinc-700 hidden sm:block" />
+              <div className="h-5 w-px bg-[#D4A247]/30 hidden sm:block" />
               <div className="hidden sm:flex items-center gap-2">
-                <span className="font-bold text-sm text-white leading-tight">
+                <span className="font-bold text-sm text-[#F4E6C8] leading-tight truncate">
                   {config.lesson.title}
                 </span>
-                <span className="text-[11px] px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-300 font-semibold">
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#C9883E] border border-[#5E4225] text-[#FFF7E8] font-bold shrink-0">
                   {config.lesson.items?.length || 0} ข้อ
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={handleRestart}
-                className="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-[#253655] hover:bg-[#324872] border border-[#D4A247]/40 text-[#F4E6C8] text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
                 title="เริ่มเกมใหม่ (Reload)"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -527,7 +538,7 @@ export const GameContainer: React.FC<GameContainerProps> = ({
                 type="button"
                 onClick={handleShareHtml}
                 disabled={isExporting || !templateHtml}
-                className="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-900 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#DCA446] to-[#C9933B] hover:from-[#E5BA5A] hover:to-[#DCA446] text-[#2E1C08] text-xs font-extrabold border-2 border-[#4A3414] transition flex items-center gap-1.5 cursor-pointer shadow-xs"
                 title="ดาวน์โหลด export เป็นไฟล์ HTML เดี่ยว เล่นได้ทันทีแบบออฟไลน์"
               >
                 {isExporting ? (
@@ -546,7 +557,7 @@ export const GameContainer: React.FC<GameContainerProps> = ({
               <button
                 type="button"
                 onClick={() => setIsFullscreen(false)}
-                className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 hover:text-white transition cursor-pointer ml-1"
+                className="p-1.5 rounded-lg bg-[#253655] hover:bg-[#324872] border border-[#D4A247]/40 text-[#F4E6C8] hover:text-white transition cursor-pointer ml-1"
                 title="ปิดเต็มจอ (Esc)"
               >
                 <X className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -554,8 +565,8 @@ export const GameContainer: React.FC<GameContainerProps> = ({
             </div>
           </div>
 
-          {/* Fullscreen Iframe */}
-          <div className="flex-1 w-full h-full bg-white relative overflow-hidden">
+          {/* Fullscreen Iframe - Clean 100% display with ZERO book borders */}
+          <div className="flex-1 w-full h-full bg-slate-950 relative overflow-hidden">
             <iframe
               srcDoc={templateHtml}
               className="w-full h-full border-0 block"
@@ -565,7 +576,8 @@ export const GameContainer: React.FC<GameContainerProps> = ({
               onLoad={handleTemplateIframeLoad}
             />
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Export Notification Toast */}

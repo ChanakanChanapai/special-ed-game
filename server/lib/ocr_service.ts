@@ -8,9 +8,17 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const BASE_URL = (process.env.OCR_BASE_URL || 'https://tokenmind.pathumma.in.th/v1').replace(/\/$/, '');
-const API_KEY = process.env.OCR_API_KEY || '';
-const OCR_MODEL = process.env.OCR_MODEL || 'ocr/olmocr';
+function getBaseUrl(): string {
+  return (process.env.OCR_BASE_URL || 'https://tokenmind.pathumma.in.th/v1').replace(/["']/g, '').replace(/\/$/, '').trim();
+}
+
+function getApiKey(): string {
+  return (process.env.OCR_API_KEY || '').replace(/["']/g, '').trim();
+}
+
+function getOcrModel(): string {
+  return (process.env.OCR_MODEL || 'ocr/olmocr').replace(/["']/g, '').trim();
+}
 
 // Path to Python venv in d:\WORK\ptm_ocr\.venv or system python
 const PYTHON_VENV_PATH = fs.existsSync('d:/WORK/ptm_ocr/.venv/Scripts/python.exe')
@@ -46,9 +54,12 @@ export async function extractEpubFile(epubPath: string): Promise<string> {
  */
 export async function ocrImageBuffer(imgBuffer: Buffer, mimeType: string = 'image/jpeg'): Promise<string> {
   const b64 = imgBuffer.toString('base64');
+  const apiKey = getApiKey();
+  const baseUrl = getBaseUrl();
+  const model = getOcrModel();
 
   const payload = JSON.stringify({
-    model: OCR_MODEL,
+    model,
     messages: [
       {
         role: 'user',
@@ -64,7 +75,7 @@ export async function ocrImageBuffer(imgBuffer: Buffer, mimeType: string = 'imag
 
   return new Promise((resolve, reject) => {
     try {
-      const parsed = new URL(`${BASE_URL}/chat/completions`);
+      const parsed = new URL(`${baseUrl}/chat/completions`);
       const client = parsed.protocol === 'https:' ? https : http;
 
       const req = client.request({
@@ -74,7 +85,7 @@ export async function ocrImageBuffer(imgBuffer: Buffer, mimeType: string = 'imag
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${API_KEY}`,
+          'Authorization': `Bearer ${apiKey}`,
           'Content-Length': Buffer.byteLength(payload)
         },
         timeout: 90000
