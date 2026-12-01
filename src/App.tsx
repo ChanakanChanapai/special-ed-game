@@ -17,6 +17,7 @@ import { GameContainer } from './components/game/GameContainer';
 import { ExtractedLessonView } from './components/game/ExtractedLessonView';
 import { QuestionEditorView } from './components/game/QuestionEditorView';
 import { TeacherHelpModal } from './components/TeacherHelpModal';
+import { FieldJournalTooltip } from './components/FieldJournalTooltip';
 import { FileText, Sparkles, Gamepad2, ArrowRight, Columns2, Maximize } from 'lucide-react';
 import { BearMascot } from './components/BearMascot';
 import {
@@ -202,6 +203,9 @@ export default function App() {
       {isHelpModalOpen && (
         <TeacherHelpModal onClose={() => setIsHelpModalOpen(false)} />
       )}
+
+      {/* Unified Field Journal Tooltip Layer */}
+      <FieldJournalTooltip />
     </div>
   );
 }

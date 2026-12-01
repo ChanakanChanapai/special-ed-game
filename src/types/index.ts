@@ -53,7 +53,8 @@ export type GameTemplateId =
   | 'answer_meteor'
   | 'escape_the_school'
   | 'quiz_jenga_3d'
-  | 'bear_cashier';
+  | 'bear_cashier'
+  | 'midnight_hangman';
 
 export interface GameTemplateMeta {
   id: GameTemplateId;

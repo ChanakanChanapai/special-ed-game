@@ -528,17 +528,9 @@
 
 <body>
   <div class="container">
-    <!-- Top Title Area with View Mode Toggle -->
+    <!-- Top Title Area -->
     <div class="header-wrap">
       <h1 class="header-title">Accessible Educational Game Showcase</h1>
-      <div class="view-switcher">
-        <button id="btn-carousel" class="view-btn active" onclick="setViewMode('carousel')">
-          <span>↔ สไลด์เลื่อน (Slider)</span>
-        </button>
-        <button id="btn-grid" class="view-btn" onclick="setViewMode('grid')">
-          <span>⊞ ตาราง (Grid)</span>
-        </button>
-      </div>
     </div>
 
     <!-- Section 1 Navigation & Slider (7 Special Ed Games) -->
@@ -911,6 +903,37 @@
                 onclick="openGameModal('template/escape-the-school.html', 'Zombie Escape: Escape The School')">▶
                 เล่นตัวอย่าง</button>
               <a class="btn-link" href="template/escape-the-school.html" target="_blank"
+                title="เปิดเต็มหน้าต่างใหม่">↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12. Midnight Hangman -->
+        <div class="game-card">
+          <div class="card-media">
+            <span class="order-pill">#12</span>
+            <span class="disability-badge" style="background: rgba(25, 65, 110, 0.9);">คำศัพท์อังกฤษ / ทายคำ</span>
+            <img src="images/templates/midnight_hangman.png"
+              onerror="this.src='public/images/templates/midnight_hangman.png'" alt="Midnight Hangman">
+          </div>
+          <div class="card-body">
+            <div class="title-row">
+              <div class="game-title-en">Midnight Hangman</div>
+              <div class="game-title-th">เกมทายคำศัพท์ภาษาอังกฤษ</div>
+            </div>
+            <p class="game-desc">
+              เกมทายคำศัพท์ภาษาอังกฤษพร้อมคำใบ้ทีละขั้น เสียงอ่านออกเสียง และภาพประกอบนิทานแสนอบอุ่น
+            </p>
+            <div class="tag-row">
+              <span class="feature-tag">คำศัพท์อังกฤษ</span>
+              <span class="feature-tag">ทายตัวอักษร</span>
+              <span class="feature-tag">เสียงอ่าน</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn-play"
+                onclick="openGameModal('template/midnight-hangman.html', 'Midnight Hangman')">▶
+                เล่นตัวอย่าง</button>
+              <a class="btn-link" href="template/midnight-hangman.html" target="_blank"
                 title="เปิดเต็มหน้าต่างใหม่">↗</a>
             </div>
           </div>

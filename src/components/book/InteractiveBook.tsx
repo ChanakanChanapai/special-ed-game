@@ -574,6 +574,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
     SHOWCASE_TEMPLATES.find(t => t.id === 'bear_cashier')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'quiz_jenga_3d')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'escape_the_school')!,
+    SHOWCASE_TEMPLATES.find(t => t.id === 'midnight_hangman')!,
   ].filter(Boolean);
 
   // Field Journal Warm Ivory-Cream Parchment Paper Style
@@ -938,7 +939,6 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
               pointerEvents: animPhase === 'closed' ? 'auto' : 'none',
               boxShadow: '0 0 0 3px #C49845, 0 25px 60px rgba(0,0,0,0.85)'
             }}
-            title="คลิกตัวล็อกเพื่อเปิดตำรา"
           >
             {/* 4 Antique Brass Filigree Corner Brackets */}
             <GrimoireCorner position="top-left" />
@@ -1028,7 +1028,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
 
                 {/* Tooltip Badge - positioned safely extending inward to the left, NEVER clipped */}
                 <div
-                  className={`absolute top-full mt-2.5 right-0 px-3 py-1 bg-[#F8F0DC] border-2 border-[#543D1A] rounded-full shadow-[0_2.5px_0_#543D1A] whitespace-nowrap text-xs font-extrabold text-[#38250C] tracking-tight pointer-events-none z-30 ${animPhase === 'unclasping' || animPhase === 'opening'
+                  className={`absolute top-full mt-2.5 right-0 px-3 py-1.5 bg-[#FAF3E2] border-2 border-[#5E4225] rounded-xl shadow-[0_2.5px_0_#5E4225,0_8px_18px_rgba(30,18,9,0.28)] whitespace-nowrap text-xs font-extrabold text-[#3A2618] tracking-tight pointer-events-none z-30 ${animPhase === 'unclasping' || animPhase === 'opening'
                     ? 'animate-tooltip-fade'
                     : 'hover:translate-y-0.5 transition-transform'
                     }`}
@@ -1609,37 +1609,11 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                         </span>
                       </div>
 
-                      {/* เกมที่ 11 */}
-                      <div className="py-2 shrink-0">
-                        {orderedGames.slice(10, 11).map((game, idx) =>
-                          renderStorybookGameItem(game, 11, idx, 1)
+                      {/* เกมที่ 11 - 12 */}
+                      <div className="flex-1 min-h-0 flex flex-col justify-start space-y-2.5 py-2 overflow-y-auto">
+                        {orderedGames.slice(10, 12).map((game, idx) =>
+                          renderStorybookGameItem(game, idx + 11, idx, 2)
                         )}
-                      </div>
-
-                      {/* การ์ดเชิญชวนไปหน้าสร้างเกม */}
-                      <div className="flex-1 min-h-0 flex flex-col items-center justify-center text-center p-3 sm:p-4 bg-[#8C2418]/5 border border-dashed border-[#7A2E1D]/35 rounded-xl my-1">
-                        <div className="relative flex items-center justify-center mb-2">
-                          <div className="w-12 h-12 rounded-full bg-[#9E2A2B]/85 border-2 border-[#5C1A1B]/50 shadow-inner flex items-center justify-center">
-                            <Wand2 className="w-6 h-6 text-[#FFF7E8]" />
-                          </div>
-                          <div className="absolute w-16 h-16 rounded-full border border-dashed border-[#7A2E1D]/50 pointer-events-none" />
-                        </div>
-
-                        <h3 className="font-extrabold text-sm sm:text-base text-[#8C2418] mb-1">
-                          สร้างเกมการเรียนรู้เฉพาะบุคคล
-                        </h3>
-                        <p className="text-[11px] sm:text-xs text-[#4A3216] max-w-xs leading-relaxed mb-3">
-                          นำเนื้อหาบทเรียนจากลิงก์ OKRP, PDF หรือวิดีโอ มาสร้างชุดคำถามและประกอบเป็นเกม HTML เฉพาะกลุ่มได้ทันที
-                        </p>
-
-                        <button
-                          type="button"
-                          onClick={() => handleFlipToSpread(4)}
-                          className="px-3.5 py-1.5 bg-[#8C2418] hover:bg-[#701B11] text-[#FFF7E8] border-2 border-[#4A140E] rounded-xl text-xs font-extrabold shadow-[0_2px_0_#4A140E] active:translate-y-0.5 transition-all flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Sparkles className="w-3.5 h-3.5 text-[#F5D273]" />
-                          <span>เปิดหน้าสร้างเกม (หน้า 7–8)</span>
-                        </button>
                       </div>
                     </div>
 

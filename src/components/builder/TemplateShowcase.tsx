@@ -201,6 +201,20 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplateItem[] = [
     icon: Skull,
     orderNumber: 11,
     previewImage: '/images/templates/escape_the_school.png'
+  },
+  {
+    id: 'midnight_hangman',
+    name: 'เกมทายคำศัพท์ Midnight Hangman',
+    englishTitle: 'Midnight Hangman',
+    categoryKey: 'general',
+    categoryLabel: 'เกมทั่วไป',
+    targetDisability: 'เกมฝึกคำศัพท์ภาษาอังกฤษ (ยังไม่ระบุกลุ่มเฉพาะ)',
+    description: 'เกมทายคำศัพท์ภาษาอังกฤษพร้อมคำใบ้ทีละขั้น เสียงอ่านออกเสียง และภาพประกอบนิทานแสนอบอุ่น',
+    filename: 'midnight-hangman.html',
+    tags: ['คำศัพท์อังกฤษ', 'ทายตัวอักษร', 'เสียงอ่าน', 'คำใบ้'],
+    icon: BookOpen,
+    orderNumber: 12,
+    previewImage: '/images/templates/midnight_hangman.png'
   }
 ];
 
