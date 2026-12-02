@@ -111,6 +111,9 @@ export const GameContainer: React.FC<GameContainerProps> = ({
           title: config.lesson?.title || 'แบบทดสอบบทเรียน',
           template: config.templateId,
           disabilityType: config.targetDisabilities?.[0] || 'intellectual',
+          targetDisabilities: config.targetDisabilities || [],
+          subTraits: config.subTraits || [],
+          mediaFeatures: config.mediaFeatures || null,
           questions: rawItems,
           theme: guardedTheme,
           uiSpec
@@ -124,6 +127,7 @@ export const GameContainer: React.FC<GameContainerProps> = ({
     window.INJECTED_GAME_DATA = ${serializedGameData};
     window.THEME_DOMAIN = ${JSON.stringify(guardedTheme.domain)};
   </script>
+  <script src="/template/accessibility-runtime.js"></script>
   ${themeCss}
   <style>
     /* ซ่อนเฉพาะแถบระดับ/ด่านจำลองที่ไม่เกี่ยวกับการเล่นจริง */

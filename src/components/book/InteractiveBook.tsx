@@ -11,7 +11,8 @@ import {
   GameTemplateId,
   DifficultyLevel,
   GameConfig,
-  ContentItem
+  ContentItem,
+  MediaFeaturesConfig
 } from '../../types';
 import { ContentSection } from '../builder/ContentSection';
 import { LearnerTypeSection } from '../builder/LearnerTypeSection';
@@ -48,7 +49,9 @@ export interface InteractiveBookProps {
   isExtracting: boolean;
   setIsExtracting: (extracting: boolean) => void;
   selectedCategories: DisabilityCategoryId[];
+  selectedSubTraits?: string[];
   features: Record<AccessibilityFeatureKey, boolean>;
+  mediaFeatures?: MediaFeaturesConfig;
   autoEnabledKeys: AccessibilityFeatureKey[];
   difficulty: DifficultyLevel;
   choicesCount: 2 | 3 | 4;
@@ -62,7 +65,9 @@ export interface InteractiveBookProps {
   activeGameConfig: GameConfig | null;
   onLessonExtracted: (lesson: ExtractedLesson | null) => void;
   onCategoriesChange: (categories: DisabilityCategoryId[]) => void;
+  onSubTraitsChange?: (subTraits: string[]) => void;
   onFeaturesChange: (features: Record<AccessibilityFeatureKey, boolean>) => void;
+  onMediaFeaturesChange?: (mediaFeatures: MediaFeaturesConfig) => void;
   onDifficultyChange: (difficulty: DifficultyLevel) => void;
   onChoicesCountChange: (count: 2 | 3 | 4) => void;
   onHintTimeChange: (sec: number) => void;
@@ -186,7 +191,9 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
   isExtracting,
   setIsExtracting,
   selectedCategories,
+  selectedSubTraits = [],
   features,
+  mediaFeatures,
   autoEnabledKeys,
   difficulty,
   choicesCount,
@@ -200,7 +207,9 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
   activeGameConfig,
   onLessonExtracted,
   onCategoriesChange,
+  onSubTraitsChange,
   onFeaturesChange,
+  onMediaFeaturesChange,
   onDifficultyChange,
   onChoicesCountChange,
   onHintTimeChange,
@@ -575,6 +584,7 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
     SHOWCASE_TEMPLATES.find(t => t.id === 'quiz_jenga_3d')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'escape_the_school')!,
     SHOWCASE_TEMPLATES.find(t => t.id === 'midnight_hangman')!,
+    SHOWCASE_TEMPLATES.find(t => t.id === 'community_shop')!,
   ].filter(Boolean);
 
   // Field Journal Warm Ivory-Cream Parchment Paper Style
@@ -1609,9 +1619,9 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                         </span>
                       </div>
 
-                      {/* เกมที่ 11 - 12 */}
+                      {/* เกมที่ 11 - 13 */}
                       <div className="flex-1 min-h-0 flex flex-col justify-start space-y-2.5 py-2 overflow-y-auto">
-                        {orderedGames.slice(10, 12).map((game, idx) =>
+                        {orderedGames.slice(10, 13).map((game, idx) =>
                           renderStorybookGameItem(game, idx + 11, idx, 2)
                         )}
                       </div>
@@ -1864,8 +1874,12 @@ export const InteractiveBook: React.FC<InteractiveBookProps> = ({
                   <LearnerTypeSection
                     selectedCategories={selectedCategories}
                     onCategoriesChange={onCategoriesChange}
+                    selectedSubTraits={selectedSubTraits}
+                    onSubTraitsChange={onSubTraitsChange}
                     features={features}
                     onFeaturesChange={onFeaturesChange}
+                    mediaFeatures={mediaFeatures}
+                    onMediaFeaturesChange={onMediaFeaturesChange}
                     autoEnabledKeys={autoEnabledKeys}
                     difficulty={difficulty}
                     onDifficultyChange={onDifficultyChange}

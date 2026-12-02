@@ -12,18 +12,25 @@ import {
 import {
   DisabilityCategoryId,
   AccessibilityFeatureKey,
-  DifficultyLevel
+  DifficultyLevel,
+  MediaFeaturesConfig
 } from '../../types';
 import {
   DISABILITY_CATEGORIES,
-  computeAutoFeatures
+  LEARNER_SUB_TRAITS,
+  computeAutoFeatures,
+  computeMediaFeaturesPreset
 } from '../../services/gameService';
 
 interface LearnerTypeSectionProps {
   selectedCategories: DisabilityCategoryId[];
   onCategoriesChange: (cats: DisabilityCategoryId[]) => void;
+  selectedSubTraits?: string[];
+  onSubTraitsChange?: (traits: string[]) => void;
   features: Record<AccessibilityFeatureKey, boolean>;
   onFeaturesChange: (features: Record<AccessibilityFeatureKey, boolean>) => void;
+  mediaFeatures?: MediaFeaturesConfig;
+  onMediaFeaturesChange?: (mf: MediaFeaturesConfig) => void;
   autoEnabledKeys: AccessibilityFeatureKey[];
   difficulty: DifficultyLevel;
   onDifficultyChange: (diff: DifficultyLevel) => void;
@@ -51,8 +58,12 @@ const CATEGORY_DISPLAY_NAMES: Record<string, { title: string; subtitle?: string 
 export const LearnerTypeSection: React.FC<LearnerTypeSectionProps> = ({
   selectedCategories,
   onCategoriesChange,
+  selectedSubTraits = [],
+  onSubTraitsChange,
   features,
   onFeaturesChange,
+  mediaFeatures,
+  onMediaFeaturesChange,
   autoEnabledKeys,
   difficulty,
   onDifficultyChange,
@@ -96,6 +107,15 @@ export const LearnerTypeSection: React.FC<LearnerTypeSectionProps> = ({
     }
     onCategoriesChange(nextCategories);
 
+    // Filter out sub-traits whose category was deselected
+    const validTraitIds = new Set(
+      nextCategories.flatMap(id => (LEARNER_SUB_TRAITS[id] || []).map(t => t.id))
+    );
+    const nextTraits = selectedSubTraits.filter(t => validTraitIds.has(t));
+    if (onSubTraitsChange && nextTraits.length !== selectedSubTraits.length) {
+      onSubTraitsChange(nextTraits);
+    }
+
     const { features: nextFeatures } = computeAutoFeatures(nextCategories);
     if (nextCategories.includes('intellectual') || nextCategories.includes('autism')) {
       onChoicesCountChange(2);
@@ -103,6 +123,10 @@ export const LearnerTypeSection: React.FC<LearnerTypeSectionProps> = ({
       onTimerEnabledChange(false);
     }
     onFeaturesChange(nextFeatures);
+
+    if (onMediaFeaturesChange) {
+      onMediaFeaturesChange(computeMediaFeaturesPreset(nextCategories, nextTraits));
+    }
   };
 
   return (

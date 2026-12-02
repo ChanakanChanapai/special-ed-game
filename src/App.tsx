@@ -27,10 +27,12 @@ import {
   GameTemplateId,
   DifficultyLevel,
   GameConfig,
-  ContentItem
+  ContentItem,
+  MediaFeaturesConfig
 } from './types';
 import {
   computeAutoFeatures,
+  computeMediaFeaturesPreset,
   generateGame,
   generateQuestionsForTemplate,
   GAME_TEMPLATES
@@ -43,10 +45,14 @@ export default function App() {
 
   // Section 2: Selected learner types & Accessibility features
   const [selectedCategories, setSelectedCategories] = useState<DisabilityCategoryId[]>([]);
+  const [selectedSubTraits, setSelectedSubTraits] = useState<string[]>([]);
   const [features, setFeatures] = useState<Record<AccessibilityFeatureKey, boolean>>(() => {
     const { features: initialFeatures } = computeAutoFeatures([]);
     return initialFeatures;
   });
+  const [mediaFeatures, setMediaFeatures] = useState<MediaFeaturesConfig>(() =>
+    computeMediaFeaturesPreset([])
+  );
   const [autoEnabledKeys, setAutoEnabledKeys] = useState<AccessibilityFeatureKey[]>([]);
   const [difficulty, setDifficulty] = useState<DifficultyLevel>('adaptive');
   const [choicesCount, setChoicesCount] = useState<2 | 3 | 4>(3);
@@ -83,6 +89,12 @@ export default function App() {
     setSelectedCategories(nextCats);
     const { autoKeys } = computeAutoFeatures(nextCats);
     setAutoEnabledKeys(autoKeys);
+    setMediaFeatures(computeMediaFeaturesPreset(nextCats, selectedSubTraits));
+  };
+
+  const handleSubTraitsChange = (nextTraits: string[]) => {
+    setSelectedSubTraits(nextTraits);
+    setMediaFeatures(computeMediaFeaturesPreset(selectedCategories, nextTraits));
   };
 
   // When lesson is extracted (Stage 1: Content First)
@@ -129,7 +141,9 @@ export default function App() {
     const newConfig: GameConfig = {
       lesson: lessonWithQuestions,
       targetDisabilities: selectedCategories,
+      subTraits: selectedSubTraits,
       features,
+      mediaFeatures,
       autoEnabledFeatures: autoEnabledKeys,
       templateId: selectedTemplateId,
       difficulty,
@@ -172,7 +186,9 @@ export default function App() {
           isExtracting={isExtracting}
           setIsExtracting={setIsExtracting}
           selectedCategories={selectedCategories}
+          selectedSubTraits={selectedSubTraits}
           features={features}
+          mediaFeatures={mediaFeatures}
           autoEnabledKeys={autoEnabledKeys}
           difficulty={difficulty}
           choicesCount={choicesCount}
@@ -186,7 +202,9 @@ export default function App() {
           activeGameConfig={activeGameConfig}
           onLessonExtracted={handleLessonExtracted}
           onCategoriesChange={handleCategoriesChange}
+          onSubTraitsChange={handleSubTraitsChange}
           onFeaturesChange={setFeatures}
+          onMediaFeaturesChange={setMediaFeatures}
           onDifficultyChange={setDifficulty}
           onChoicesCountChange={setChoicesCount}
           onHintTimeChange={setHintTimeSec}

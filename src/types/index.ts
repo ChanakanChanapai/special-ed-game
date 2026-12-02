@@ -14,6 +14,22 @@ export interface DisabilityCategory {
   iconName: string;
 }
 
+export type MediaFeatureKey =
+  | 'image'
+  | 'speech'
+  | 'voiceCommand'
+  | 'text'
+  | 'bgm'
+  | 'animation'
+  | 'sfx';
+
+export type MediaFeaturesConfig = Record<MediaFeatureKey, boolean>;
+
+export interface LearnerSubTrait {
+  id: string;
+  label: string;
+}
+
 export type AccessibilityFeatureKey =
   | 'tts'
   | 'highContrastLargeFont'
@@ -54,7 +70,8 @@ export type GameTemplateId =
   | 'escape_the_school'
   | 'quiz_jenga_3d'
   | 'bear_cashier'
-  | 'midnight_hangman';
+  | 'midnight_hangman'
+  | 'community_shop';
 
 export interface GameTemplateMeta {
   id: GameTemplateId;
@@ -133,7 +150,9 @@ export type DifficultyLevel = 'easy' | 'medium' | 'hard' | 'adaptive';
 export interface GameConfig {
   lesson: ExtractedLesson;
   targetDisabilities: DisabilityCategoryId[];
+  subTraits?: string[];
   features: Record<AccessibilityFeatureKey, boolean>;
+  mediaFeatures?: MediaFeaturesConfig;
   autoEnabledFeatures: AccessibilityFeatureKey[];
   templateId: GameTemplateId;
   matchingSubMode?: 'image_image' | 'sound_image' | 'spot_diff' | 'count_number';

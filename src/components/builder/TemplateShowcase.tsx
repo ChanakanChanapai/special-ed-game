@@ -215,6 +215,20 @@ export const SHOWCASE_TEMPLATES: ShowcaseTemplateItem[] = [
     icon: BookOpen,
     orderNumber: 12,
     previewImage: '/images/templates/midnight_hangman.png'
+  },
+  {
+    id: 'community_shop',
+    name: 'ร้านน้อยในชุมชน — เกมรับออเดอร์แสนอบอุ่น',
+    englishTitle: 'Little Town Shop: Pick the Order',
+    categoryKey: 'general',
+    categoryLabel: 'เกมทั่วไป',
+    targetDisability: 'ทักษะการสื่อความหมาย และการใช้แหล่งบริการชุมชน',
+    description: 'รับบทพนักงานร้านน้อยในชุมชน ฟังและอ่านออเดอร์จากลูกค้า แล้วหยิบสินค้าจากชั้นวางให้ครบถ้วนแบบไม่จับเวลา',
+    filename: 'community-shop.html',
+    tags: ['รับออเดอร์', 'สื่อความหมาย', 'แหล่งบริการชุมชน', 'ไม่จับเวลา'],
+    icon: BookOpen,
+    orderNumber: 13,
+    previewImage: '/images/templates/community_shop.png'
   }
 ];
 

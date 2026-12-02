@@ -7,6 +7,9 @@ import {
   GameConfig,
   DisabilityCategoryId,
   ContentItem,
+  MediaFeatureKey,
+  MediaFeaturesConfig,
+  LearnerSubTrait,
 } from '../types';
 
 /**
@@ -278,6 +281,131 @@ export function computeAutoFeatures(categories: DisabilityCategoryId[]): {
   }
 
   return { features, autoKeys };
+}
+
+export const LEARNER_SUB_TRAITS: Record<DisabilityCategoryId, LearnerSubTrait[]> = {
+  visual: [
+    { id: 'visual_blur', label: 'ภาพเบลอ' },
+    { id: 'visual_narrow_field', label: 'ลานสายตาแคบ' },
+    { id: 'visual_central_loss', label: 'สูญเสียการมองเห็นตรงกลาง' },
+    { id: 'visual_cloudy', label: 'ภาพขุ่นมัว' },
+    { id: 'visual_low_light', label: 'มองเห็นที่แสงน้อยได้ยาก' },
+    { id: 'visual_light_sensitive', label: 'ไวต่อแสง' },
+    { id: 'visual_color_blind', label: 'การแยกแยะสีผิดปกติ' },
+  ],
+  hearing: [
+    { id: 'hearing_hard', label: 'คนหูตึง' },
+    { id: 'hearing_deaf', label: 'คนหูหนวก' },
+    { id: 'hearing_comm', label: 'บกพร่องทางการสื่อความหมาย' },
+    { id: 'hearing_speech', label: 'บกพร่องทางการพูด' },
+  ],
+  physical: [
+    { id: 'physical_limb', label: 'อวัยวะไม่สมส่วนหรือขาดหาย' },
+    { id: 'physical_musculoskeletal', label: 'ความผิดปกติของกระดูก กล้ามเนื้อ และข้อต่อ' },
+    { id: 'physical_neuro', label: 'ความผิดปกติของระบบประสาทและสมอง' },
+    { id: 'physical_chronic', label: 'ความพิการแต่กำเนิดหรือโรคเรื้อรัง' },
+  ],
+  intellectual: [
+    { id: 'iq_mild', label: 'ระดับน้อย (IQ 50-70)' },
+    { id: 'iq_moderate', label: 'ระดับปานกลาง (IQ 35-49)' },
+    { id: 'iq_severe', label: 'ระดับรุนแรง (IQ 20-34)' },
+    { id: 'iq_profound', label: 'ระดับรุนแรงมาก (IQ ต่ำกว่า 20)' },
+  ],
+  ld: [
+    { id: 'ld_decoding', label: 'อ่านคำหรือถอดเสียงยาก' },
+    { id: 'ld_fluency', label: 'อ่านช้าหรือไม่คล่อง' },
+    { id: 'ld_spelling', label: 'สะกดคำยาก' },
+    { id: 'ld_writing', label: 'เขียนหรือเรียบเรียงข้อความยาก' },
+  ],
+  behavioral: [
+    { id: 'adhd_attention', label: 'รักษาความสนใจต่อเนื่องยาก' },
+    { id: 'adhd_distractible', label: 'วอกแวกง่าย' },
+    { id: 'adhd_restless', label: 'อยู่ไม่นิ่งหรือกระสับกระส่าย' },
+    { id: 'adhd_impulsive', label: 'หุนหันพลันแล่นหรือรอคอยยาก' },
+    { id: 'adhd_sequencing', label: 'จัดลำดับและทำงานให้เสร็จยาก' },
+  ],
+  autism: [
+    { id: 'autism_social', label: 'การสื่อสารและปฏิสัมพันธ์ทางสังคมแตกต่าง' },
+    { id: 'autism_cues', label: 'เข้าใจภาษานัยหรือสัญญาณทางสังคมยาก' },
+    { id: 'autism_routine', label: 'ต้องการกิจวัตรที่คาดเดาได้' },
+    { id: 'autism_repetitive', label: 'พฤติกรรมหรือความสนใจซ้ำ ๆ' },
+    { id: 'autism_sensory', label: 'ตอบสนองต่อเสียง แสง หรือสัมผัสแตกต่าง' },
+  ],
+};
+
+export const MEDIA_FEATURES_META: Array<{
+  key: MediaFeatureKey;
+  label: string;
+  group: 'recommended' | 'optional';
+}> = [
+  { key: 'image', label: 'ภาพ', group: 'recommended' },
+  { key: 'speech', label: 'เสียงพูด', group: 'recommended' },
+  { key: 'voiceCommand', label: 'สั่งการด้วยเสียง', group: 'recommended' },
+  { key: 'text', label: 'ข้อความ', group: 'recommended' },
+  { key: 'bgm', label: 'ดนตรีประกอบ', group: 'optional' },
+  { key: 'animation', label: 'อนิเมชัน', group: 'optional' },
+  { key: 'sfx', label: 'เอฟเฟค', group: 'optional' },
+];
+
+export const DEFAULT_MEDIA_FEATURES_BY_CATEGORY: Record<DisabilityCategoryId, MediaFeaturesConfig> = {
+  visual:       { image: true,  speech: true,  voiceCommand: true,  text: true, bgm: true,  animation: false, sfx: true  },
+  hearing:      { image: true,  speech: false, voiceCommand: false, text: true, bgm: true,  animation: true,  sfx: true  },
+  physical:     { image: true,  speech: true,  voiceCommand: true,  text: true, bgm: true,  animation: true,  sfx: true  },
+  intellectual: { image: true,  speech: true,  voiceCommand: true,  text: true, bgm: true,  animation: false, sfx: true  },
+  ld:           { image: true,  speech: true,  voiceCommand: false, text: true, bgm: true,  animation: false, sfx: true  },
+  behavioral:   { image: true,  speech: true,  voiceCommand: false, text: true, bgm: false, animation: false, sfx: true  },
+  autism:       { image: false, speech: true,  voiceCommand: false, text: true, bgm: true,  animation: false, sfx: false },
+};
+
+/**
+ * คำนวณค่าเริ่มต้นของ 7 ฟีเจอร์ (ภาพ, เสียงพูด, สั่งการด้วยเสียง, ข้อความ, ดนตรีประกอบ, อนิเมชัน, เอฟเฟค)
+ * เมื่อเลือกหลายประเภทพร้อมกัน:
+ * - ฟีเจอร์ลดสิ่งเร้า (image, bgm, animation, sfx) ใช้ค่าปลอดภัย (false ถ้ามีกลุ่มใดปิดไว้)
+ * - ฟีเจอร์การสื่อสาร (speech, voiceCommand, text) เปิดถ้ามีกลุ่มที่ต้องการ (ยกเว้นเลือก hearing กลุ่มเดียวจะปิด speech/voiceCommand)
+ */
+export function computeMediaFeaturesPreset(
+  categories: DisabilityCategoryId[],
+  subTraits: string[] = []
+): MediaFeaturesConfig {
+  if (categories.length === 0) {
+    return {
+      image: true,
+      speech: true,
+      voiceCommand: false,
+      text: true,
+      bgm: true,
+      animation: true,
+      sfx: true,
+    };
+  }
+
+  const first = DEFAULT_MEDIA_FEATURES_BY_CATEGORY[categories[0]];
+  const result: MediaFeaturesConfig = { ...first };
+
+  for (let i = 1; i < categories.length; i++) {
+    const cfg = DEFAULT_MEDIA_FEATURES_BY_CATEGORY[categories[i]];
+    result.image = result.image && cfg.image;
+    result.bgm = result.bgm && cfg.bgm;
+    result.animation = result.animation && cfg.animation;
+    result.sfx = result.sfx && cfg.sfx;
+
+    result.speech = result.speech || cfg.speech;
+    result.voiceCommand = result.voiceCommand || cfg.voiceCommand;
+    result.text = result.text || cfg.text;
+  }
+
+  // Sub-trait refinements (e.g. autism_sensory / adhd_distractible -> extra calm)
+  if (subTraits.includes('autism_sensory')) {
+    result.animation = false;
+    result.sfx = false;
+    result.bgm = false;
+  }
+  if (subTraits.includes('adhd_distractible')) {
+    result.bgm = false;
+    result.animation = false;
+  }
+
+  return result;
 }
 
 export interface GenerateQuestionsResponse {

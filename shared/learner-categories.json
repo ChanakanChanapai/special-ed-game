@@ -17,49 +17,159 @@
       "name_th": "ความบกพร่องทางการมองเห็น",
       "short_name_th": "การมองเห็น",
       "aliases_th": ["มองเห็น", "ตาบอด", "สายตาเลือนราง", "สายตา"],
-      "description_th": "ต้องการเสียงพากย์ (TTS) คอนทราสต์สูง และการนำทางด้วยเสียง/คีย์บอร์ด"
+      "description_th": "ต้องการเสียงพากย์ (TTS) คอนทราสต์สูง และการนำทางด้วยเสียง/คีย์บอร์ด",
+      "subTraits": [
+        { "id": "visual_blur", "label_th": "ภาพเบลอ" },
+        { "id": "visual_narrow_field", "label_th": "ลานสายตาแคบ" },
+        { "id": "visual_central_loss", "label_th": "สูญเสียการมองเห็นตรงกลาง" },
+        { "id": "visual_cloudy", "label_th": "ภาพขุ่นมัว" },
+        { "id": "visual_low_light", "label_th": "มองเห็นที่แสงน้อยได้ยาก" },
+        { "id": "visual_light_sensitive", "label_th": "ไวต่อแสง" },
+        { "id": "visual_color_blind", "label_th": "การแยกแยะสีผิดปกติ" }
+      ],
+      "defaultMediaFeatures": {
+        "image": true,
+        "speech": true,
+        "voiceCommand": true,
+        "text": true,
+        "bgm": true,
+        "animation": false,
+        "sfx": true
+      }
     },
     {
       "id": "hearing",
       "name_th": "ความบกพร่องทางการได้ยินหรือสื่อความหมาย",
       "short_name_th": "การได้ยิน",
       "aliases_th": ["ได้ยิน", "หูตึง", "หูหนวก"],
-      "description_th": "เน้นสื่อสารด้วยภาพ คำบรรยาย (Captions) และไม่พึ่งเสียงในการเล่น"
+      "description_th": "เน้นสื่อสารด้วยภาพ คำบรรยาย (Captions) และไม่พึ่งเสียงในการเล่น",
+      "subTraits": [
+        { "id": "hearing_hard", "label_th": "คนหูตึง" },
+        { "id": "hearing_deaf", "label_th": "คนหูหนวก" },
+        { "id": "hearing_comm", "label_th": "บกพร่องทางการสื่อความหมาย" },
+        { "id": "hearing_speech", "label_th": "บกพร่องทางการพูด" }
+      ],
+      "defaultMediaFeatures": {
+        "image": true,
+        "speech": false,
+        "voiceCommand": false,
+        "text": true,
+        "bgm": true,
+        "animation": true,
+        "sfx": true
+      }
     },
     {
       "id": "physical",
       "name_th": "ความบกพร่องทางร่างกายหรือการเคลื่อนไหว",
       "short_name_th": "ร่างกาย",
       "aliases_th": ["ร่างกายและการเคลื่อนไหว", "กล้ามเนื้อ"],
-      "description_th": "ต้องการปุ่มขนาดใหญ่ แตะแทนลาก และสวิตช์เดี่ยว (Single Switch)"
+      "description_th": "ต้องการปุ่มขนาดใหญ่ แตะแทนลาก และสวิตช์เดี่ยว (Single Switch)",
+      "subTraits": [
+        { "id": "physical_limb", "label_th": "อวัยวะไม่สมส่วนหรือขาดหาย" },
+        { "id": "physical_musculoskeletal", "label_th": "ความผิดปกติของกระดูก กล้ามเนื้อ และข้อต่อ" },
+        { "id": "physical_neuro", "label_th": "ความผิดปกติของระบบประสาทและสมอง" },
+        { "id": "physical_chronic", "label_th": "ความพิการแต่กำเนิดหรือโรคเรื้อรัง" }
+      ],
+      "defaultMediaFeatures": {
+        "image": true,
+        "speech": true,
+        "voiceCommand": true,
+        "text": true,
+        "bgm": true,
+        "animation": true,
+        "sfx": true
+      }
     },
     {
       "id": "behavioral",
       "name_th": "ความบกพร่องทางจิตใจหรือพฤติกรรม (รวมสมาธิสั้น)",
       "short_name_th": "สมาธิสั้น/พฤติกรรม",
       "aliases_th": ["สมาธิสั้น", "พฤติกรรม", "ADHD"],
-      "description_th": "ต้องการลดสิ่งเร้า รอบเล่นสั้น ตัดสินใจเร็ว และคำชมเสริมแรงเชิงบวก"
+      "description_th": "ต้องการลดสิ่งเร้า รอบเล่นสั้น ตัดสินใจเร็ว และคำชมเสริมแรงเชิงบวก",
+      "subTraits": [
+        { "id": "adhd_attention", "label_th": "รักษาความสนใจต่อเนื่องยาก" },
+        { "id": "adhd_distractible", "label_th": "วอกแวกง่าย" },
+        { "id": "adhd_restless", "label_th": "อยู่ไม่นิ่งหรือกระสับกระส่าย" },
+        { "id": "adhd_impulsive", "label_th": "หุนหันพลันแล่นหรือรอคอยยาก" },
+        { "id": "adhd_sequencing", "label_th": "จัดลำดับและทำงานให้เสร็จยาก" }
+      ],
+      "defaultMediaFeatures": {
+        "image": true,
+        "speech": true,
+        "voiceCommand": false,
+        "text": true,
+        "bgm": false,
+        "animation": false,
+        "sfx": true
+      }
     },
     {
       "id": "intellectual",
       "name_th": "ความบกพร่องทางสติปัญญา",
       "short_name_th": "สติปัญญา",
       "aliases_th": ["พัฒนาการช้า", "สติปัญญา"],
-      "description_th": "ต้องการเนื้อหาเรียบง่าย ตัวเลือกน้อย สาธิตนำ และ Hint ชัดเจน"
+      "description_th": "ต้องการเนื้อหาเรียบง่าย ตัวเลือกน้อย สาธิตนำ และ Hint ชัดเจน",
+      "subTraits": [
+        { "id": "iq_mild", "label_th": "ระดับน้อย (IQ 50-70)" },
+        { "id": "iq_moderate", "label_th": "ระดับปานกลาง (IQ 35-49)" },
+        { "id": "iq_severe", "label_th": "ระดับรุนแรง (IQ 20-34)" },
+        { "id": "iq_profound", "label_th": "ระดับรุนแรงมาก (IQ ต่ำกว่า 20)" }
+      ],
+      "defaultMediaFeatures": {
+        "image": true,
+        "speech": true,
+        "voiceCommand": true,
+        "text": true,
+        "bgm": true,
+        "animation": false,
+        "sfx": true
+      }
     },
     {
       "id": "autism",
       "name_th": "ออทิสติก",
       "short_name_th": "ออทิสติก",
       "aliases_th": ["ออทิซึม", "Autism"],
-      "description_th": "ต้องการขั้นตอนและตัวละครคงที่ ลดสิ่งเร้าฉูดฉาด และเสียงที่คุ้นเคย"
+      "description_th": "ต้องการขั้นตอนและตัวละครคงที่ ลดสิ่งเร้าฉูดฉาด และเสียงที่คุ้นเคย",
+      "subTraits": [
+        { "id": "autism_social", "label_th": "การสื่อสารและปฏิสัมพันธ์ทางสังคมแตกต่าง" },
+        { "id": "autism_cues", "label_th": "เข้าใจภาษานัยหรือสัญญาณทางสังคมยาก" },
+        { "id": "autism_routine", "label_th": "ต้องการกิจวัตรที่คาดเดาได้" },
+        { "id": "autism_repetitive", "label_th": "พฤติกรรมหรือความสนใจซ้ำ ๆ" },
+        { "id": "autism_sensory", "label_th": "ตอบสนองต่อเสียง แสง หรือสัมผัสแตกต่าง" }
+      ],
+      "defaultMediaFeatures": {
+        "image": false,
+        "speech": true,
+        "voiceCommand": false,
+        "text": true,
+        "bgm": true,
+        "animation": false,
+        "sfx": false
+      }
     },
     {
       "id": "ld",
       "name_th": "ความบกพร่องทางการเรียนรู้ (LD)",
       "short_name_th": "การอ่านเขียน/LD",
       "aliases_th": ["อ่านเขียน", "LD", "การเรียนรู้", "ดิสเล็กเซีย"],
-      "description_th": "ต้องการฟอนต์อ่านง่าย ระยะบรรทัดกว้าง และเสียงอ่านคู่ข้อความ"
+      "description_th": "ต้องการฟอนต์อ่านง่าย ระยะบรรทัดกว้าง และเสียงอ่านคู่ข้อความ",
+      "subTraits": [
+        { "id": "ld_decoding", "label_th": "อ่านคำหรือถอดเสียงยาก" },
+        { "id": "ld_fluency", "label_th": "อ่านช้าหรือไม่คล่อง" },
+        { "id": "ld_spelling", "label_th": "สะกดคำยาก" },
+        { "id": "ld_writing", "label_th": "เขียนหรือเรียบเรียงข้อความยาก" }
+      ],
+      "defaultMediaFeatures": {
+        "image": true,
+        "speech": true,
+        "voiceCommand": false,
+        "text": true,
+        "bgm": true,
+        "animation": false,
+        "sfx": true
+      }
     }
   ]
 }

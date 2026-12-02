@@ -289,9 +289,10 @@ export async function bundleStandaloneGameHtml(
   let bundled = rawHtml;
 
   try {
-    const [cssRes, jsRes] = await Promise.all([
+    const [cssRes, jsRes, runtimeRes] = await Promise.all([
       fetch('/template/shared-ui.css').then(r => r.ok ? r.text() : '').catch(() => ''),
-      fetch('/template/fit-text.js').then(r => r.ok ? r.text() : '').catch(() => '')
+      fetch('/template/fit-text.js').then(r => r.ok ? r.text() : '').catch(() => ''),
+      fetch('/template/accessibility-runtime.js').then(r => r.ok ? r.text() : '').catch(() => '')
     ]);
 
     if (cssRes) {
@@ -301,6 +302,10 @@ export async function bundleStandaloneGameHtml(
     if (jsRes) {
       const inlineJs = `<script>\n/* Inlined fit-text.js */\n${jsRes}\n</script>`;
       bundled = bundled.replace(/<script[^>]*src=["'][^"']*fit-text\.js["'][^>]*><\/script>/gi, inlineJs);
+    }
+    if (runtimeRes) {
+      const inlineRuntime = `<script>\n/* Inlined accessibility-runtime.js */\n${runtimeRes}\n</script>`;
+      bundled = bundled.replace(/<script[^>]*src=["'][^"']*accessibility-runtime\.js["'][^>]*><\/script>/gi, inlineRuntime);
     }
   } catch (err) {
     console.warn('Asset inlining fallback:', err);

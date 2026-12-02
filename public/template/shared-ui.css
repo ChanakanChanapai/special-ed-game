@@ -565,3 +565,63 @@
     width: 100%;
   }
 }
+
+/* --------------------------------------------------------------------------
+   LAYER: PROFILE (Learner Sub-Traits & 7-Feature Runtime Modes)
+   -------------------------------------------------------------------------- */
+@layer profile {
+  body.mode-no-anim *,
+  body.mode-no-anim *::before,
+  body.mode-no-anim *::after {
+    animation-duration: 0.001ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.001ms;
+    scroll-behavior: auto;
+  }
+
+  body.mode-no-images .decorative-image,
+  body.mode-no-images [data-decorative-image="true"] {
+    display: none;
+  }
+
+  body.mode-low-glare {
+    --color-bg: #111827;
+    --color-surface: #1f2937;
+    --color-surface-hover: #374151;
+    --color-text-primary: #f9fafb;
+    --color-text-secondary: #d1d5db;
+    --color-border: #4b5563;
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+  }
+
+  body.mode-blur-friendly {
+    --font-choice-min: 20px;
+    --font-prompt-min: 24px;
+    --line-height-base: 1.7;
+  }
+
+  body.mode-narrow-field .game-container,
+  body.mode-narrow-field main {
+    max-width: 680px;
+    margin-inline: auto;
+  }
+
+  body.mode-colorblind-safe {
+    --color-blue: #0072B2;
+    --color-green: #009E73;
+    --color-coral: #D55E00;
+    --color-yellow: #F0E442;
+  }
+
+  body.mode-dyslexia {
+    --line-height-base: 1.8;
+    --letter-spacing-base: 0.04em;
+    font-style: normal;
+  }
+  body.mode-dyslexia em,
+  body.mode-dyslexia i {
+    font-style: normal;
+    text-decoration: none;
+  }
+}
