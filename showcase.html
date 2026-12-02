@@ -125,42 +125,7 @@
       gap: 8px;
     }
 
-    .nav-arrows {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .arrow-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: #EEDCBA;
-      border: 2px solid var(--parchment-border);
-      color: var(--wood-dark);
-      font-size: 1.05rem;
-      font-weight: bold;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 2px 0 var(--parchment-border);
-      transition: all 0.16s ease;
-      user-select: none;
-    }
-
-    .arrow-btn:hover {
-      background: #E5D0A7;
-      color: var(--crimson);
-      transform: scale(1.08);
-    }
-
-    .arrow-btn:active {
-      transform: scale(0.95);
-      box-shadow: none;
-    }
-
-    /* Slider Carousel Track (Default Mode: อยากให้เคลื่อนได้) */
+    /* Grid Layout (แบบตาราง) */
     .slider-container {
       position: relative;
       width: 100%;
@@ -168,56 +133,15 @@
     }
 
     .cards-track {
-      display: flex;
-      gap: 20px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      padding: 8px 4px 22px;
-      -webkit-overflow-scrolling: touch;
-      cursor: grab;
-    }
-
-    .cards-track.active {
-      cursor: grabbing;
-      user-select: none;
-      scroll-behavior: auto;
-    }
-
-    /* Custom scrollbar for track */
-    .cards-track::-webkit-scrollbar {
-      height: 8px;
-    }
-
-    .cards-track::-webkit-scrollbar-track {
-      background: rgba(216, 189, 142, 0.25);
-      border-radius: 4px;
-    }
-
-    .cards-track::-webkit-scrollbar-thumb {
-      background: #C9A26A;
-      border-radius: 4px;
-    }
-
-    .cards-track::-webkit-scrollbar-thumb:hover {
-      background: #A87D44;
-    }
-
-    /* Grid Mode (When user switches) */
-    .cards-track.grid-mode {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
       gap: 22px;
-      overflow-x: visible;
-      scroll-snap-type: none;
-      cursor: default;
+      padding: 8px 4px 22px;
     }
 
     /* Storybook Game Card */
     .game-card {
-      flex: 0 0 340px;
-      width: 340px;
-      scroll-snap-align: start;
+      width: 100%;
       background: var(--parchment);
       border: 2px solid var(--parchment-border);
       border-radius: 20px;
@@ -227,12 +151,6 @@
       box-shadow: var(--shadow-card);
       transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
       position: relative;
-      user-select: none;
-    }
-
-    .cards-track.grid-mode .game-card {
-      flex: initial;
-      width: 100%;
     }
 
     .game-card:hover {
@@ -533,14 +451,10 @@
       <h1 class="header-title">Accessible Educational Game Showcase</h1>
     </div>
 
-    <!-- Section 1 Navigation & Slider (7 Special Ed Games) -->
+    <!-- Section 1 (7 Special Ed Games) -->
     <div class="section-nav-bar">
       <div class="section-label">
         <span>7 เกมการศึกษาพิเศษ</span>
-      </div>
-      <div class="nav-arrows" id="arrows-1">
-        <button class="arrow-btn" onclick="slideTrack('track-1', -1)" title="เลื่อนซ้าย">◀</button>
-        <button class="arrow-btn" onclick="slideTrack('track-1', 1)" title="เลื่อนขวา">▶</button>
       </div>
     </div>
 
@@ -771,14 +685,10 @@
     <!-- เส้นคั่นระหว่าง 7 เกมบน กับเกมที่เหลือด้านล่าง -->
     <div class="simple-divider"></div>
 
-    <!-- Section 2 Navigation & Slider (Remaining Games) -->
+    <!-- Section 2 (Remaining Games) -->
     <div class="section-nav-bar">
       <div class="section-label">
         <span>เกมเสริมทักษะทั่วไป &amp; เกมฝึกคิดเลข</span>
-      </div>
-      <div class="nav-arrows" id="arrows-2">
-        <button class="arrow-btn" onclick="slideTrack('track-2', -1)" title="เลื่อนซ้าย">◀</button>
-        <button class="arrow-btn" onclick="slideTrack('track-2', 1)" title="เลื่อนขวา">▶</button>
       </div>
     </div>
 
@@ -960,88 +870,30 @@
   </div>
 
   <script>
-    function slideTrack(trackId, direction) {
-      var track = document.getElementById(trackId);
-      if (!track) return;
-      var scrollDistance = 360 * direction;
-      track.scrollBy({ left: scrollDistance, behavior: 'smooth' });
-    }
-
-    function setViewMode(mode) {
-      var track1 = document.getElementById('track-1');
-      var track2 = document.getElementById('track-2');
-      var btnCarousel = document.getElementById('btn-carousel');
-      var btnGrid = document.getElementById('btn-grid');
-      var arrows1 = document.getElementById('arrows-1');
-      var arrows2 = document.getElementById('arrows-2');
-
-      if (mode === 'grid') {
-        track1.classList.add('grid-mode');
-        track2.classList.add('grid-mode');
-        btnGrid.classList.add('active');
-        btnCarousel.classList.remove('active');
-        arrows1.style.display = 'none';
-        arrows2.style.display = 'none';
-      } else {
-        track1.classList.remove('grid-mode');
-        track2.classList.remove('grid-mode');
-        btnCarousel.classList.add('active');
-        btnGrid.classList.remove('active');
-        arrows1.style.display = 'flex';
-        arrows2.style.display = 'flex';
+    function resolveAssetUrl(url) {
+      if (window.location.protocol === 'file:' && !window.location.pathname.includes('/public/') && !url.startsWith('public/')) {
+        return 'public/' + url;
       }
+      return url;
     }
 
-    // Drag to scroll / Touch support
-    function setupDragScroll(trackId) {
-      var slider = document.getElementById(trackId);
-      if (!slider) return;
-      var isDown = false;
-      var startX;
-      var scrollLeft;
-
-      slider.addEventListener('mousedown', function (e) {
-        if (slider.classList.contains('grid-mode')) return;
-        // Ignore if clicking on button or link
-        if (e.target.closest('button, a')) return;
-        isDown = true;
-        slider.classList.add('active');
-        startX = e.pageX - slider.offsetLeft;
-        scrollLeft = slider.scrollLeft;
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('a.btn-link[href^="template/"]').forEach(function (link) {
+        link.href = resolveAssetUrl(link.getAttribute('href'));
       });
-
-      slider.addEventListener('mouseleave', function () {
-        isDown = false;
-        slider.classList.remove('active');
-      });
-
-      slider.addEventListener('mouseup', function () {
-        isDown = false;
-        slider.classList.remove('active');
-      });
-
-      slider.addEventListener('mousemove', function (e) {
-        if (!isDown) return;
-        e.preventDefault();
-        var x = e.pageX - slider.offsetLeft;
-        var walk = (x - startX) * 1.5;
-        slider.scrollLeft = scrollLeft - walk;
-      });
-    }
-
-    setupDragScroll('track-1');
-    setupDragScroll('track-2');
+    });
 
     // Modal functions
     function openGameModal(url, title) {
+      var resolvedUrl = resolveAssetUrl(url);
       var modal = document.getElementById('game-modal');
       var iframe = document.getElementById('modal-iframe');
       var titleEl = document.getElementById('modal-game-name');
       var newTabEl = document.getElementById('modal-new-tab');
 
       titleEl.textContent = title || 'ตัวอย่างเกม';
-      newTabEl.href = url;
-      iframe.src = url;
+      newTabEl.href = resolvedUrl;
+      iframe.src = resolvedUrl;
       modal.classList.add('open');
       document.body.style.overflow = 'hidden';
     }
